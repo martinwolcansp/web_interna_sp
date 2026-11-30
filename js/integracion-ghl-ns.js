@@ -73,6 +73,12 @@ const IG_ETAPAS = {
   '8133262f-3c1b-47c9-8113-76350e6d6641': 'Visitas · Respondió al recontacto',
   '7068ac99-7f3a-4e57-ae7c-088acf5b629f': 'Visitas · Venta ganada',
   'e2adaf6d-79d7-4dcc-ae0e-616f3e16d965': 'Visitas · Venta perdida',
+  // Comercial (pipeline único desde el 27/11/2026)
+  '8ad83518-bb67-44c0-a5c4-50dfc9f09542': 'Comercial · New Lead',
+  'b3cc022d-586b-45c2-8473-bff439a4360f': 'Comercial · Conv. iniciada',
+  '660bde2d-03cf-43b4-bce7-80cfadc526ea': 'Comercial · Recontacto automático',
+  '254e54c6-f02d-4c4d-a9ed-1935730bd8e8': 'Comercial · Seguimiento',
+  '30ca3588-238d-42b5-b167-63fc95d44bcf': 'Comercial · Visita agendada',
 };
 
 // Vendedores de GHL (assignedTo). Misma fuente que VENDEDOR_GHL_IDS de

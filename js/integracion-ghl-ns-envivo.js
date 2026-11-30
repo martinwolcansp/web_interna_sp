@@ -41,6 +41,7 @@ const EV_ORIGENES = { ghl: 'GHL', netsuite: 'NetSuite', local: 'Sitio interno', 
 const EV_RESULTADOS = {
   created: ['Creado', 'ok'],
   updated: ['Actualizado', 'ok'],
+  adopted: ['Adoptada', 'ok'],
   skipped: ['Ya existía', 'rev'],
   already_exists: ['Ya existía', 'rev'],
   already_updated: ['Sin cambios', 'rev'],
@@ -51,7 +52,7 @@ const EV_RESULTADOS = {
 };
 
 const EV_GRUPOS_RESULTADO = {
-  ok: ['created', 'updated', 'skipped', 'already_exists', 'already_updated', 'simulado'],
+  ok: ['created', 'updated', 'adopted', 'skipped', 'already_exists', 'already_updated', 'simulado'],
   error: ['error', 'rechazado'],
   aviso: ['aviso'],
 };

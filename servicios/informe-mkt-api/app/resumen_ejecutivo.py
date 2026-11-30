@@ -135,6 +135,12 @@ PIPELINE_STAGE_NAMES = {
     "8133262f-3c1b-47c9-8113-76350e6d6641": "Respondio al recontacto",
     "7068ac99-7f3a-4e57-ae7c-088acf5b629f": "Venta ganada",
     "e2adaf6d-79d7-4dcc-ae0e-616f3e16d965": "Venta perdida",
+    # Comercial (pipeline único desde el 27/11/2026)
+    "8ad83518-bb67-44c0-a5c4-50dfc9f09542": "New Lead",
+    "b3cc022d-586b-45c2-8473-bff439a4360f": "Conv. iniciada",
+    "660bde2d-03cf-43b4-bce7-80cfadc526ea": "Recontacto automatico",
+    "254e54c6-f02d-4c4d-a9ed-1935730bd8e8": "Seguimiento",
+    "30ca3588-238d-42b5-b167-63fc95d44bcf": "Visita agendada",
 }
 
 PALETTE = ["#1F3864", "#2a78d6", "#2a9d5c", "#8e6bb0", "#eb6834", "#9AA0A6", "#c9a227", "#6b6b6b"]
