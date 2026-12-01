@@ -43,6 +43,9 @@ import unicodedata
 TAGS_ORIGEN = [
     ("fbadleadwhatsapp", "Facebook Ads"),
     ("instagramadleadwhatsapp", "Instagram Ads"),
+    # 01/12/2026: etiqueta de grupo de los anuncios de Meta. Viene siempre junto
+    # con la del anuncio (fb / instagram), asi que solo decide si esa falta.
+    ("origenmeta", "Meta"),
     ("formwebaclho", "Formulario ACLHO"),
     ("formweb", "Formulario web"),
     ("web", "WhatsApp del sitio web"),
@@ -62,6 +65,22 @@ TAGS_GENERICOS = {"whatsappmissedcall", "inboundwhatsapp"}
 PREFIJOS_ORIGEN = [
     ("wa", "WhatsApp (sin anuncio)"),
 ]
+
+# Grupo de cada canal para los graficos del informe (01/12/2026, documento
+# "Mapeo de etiquetas de origen - Informe MKT"). Los valores del campo Origen
+# del Cliente (Referido, Ya es Cliente...) van a "Campo Origen del Cliente".
+GRUPOS_CANAL = {
+    "Facebook Ads": "Meta",
+    "Instagram Ads": "Meta",
+    "Meta": "Meta",
+    "Formulario ACLHO": "Sitio web",
+    "Formulario web": "Sitio web",
+    "WhatsApp del sitio web": "Sitio web",
+    "Orgánico": "Orgánico",
+    "Repesca NetSuite": "Repesca NetSuite",
+    "Llamada perdida WhatsApp": "WhatsApp directo",
+    "WhatsApp (sin anuncio)": "WhatsApp directo",
+}
 
 _PRIORIDAD = {clave: i for i, (clave, _) in enumerate(TAGS_ORIGEN)}
 _CANAL = dict(TAGS_ORIGEN)
@@ -148,3 +167,16 @@ def origen_combinado(tags, origen_cliente=None, forma_contacto=None):
     if canal:
         return canal, "forma_contacto"
     return "Sin dato", None
+
+
+def grupo_canal(canal):
+    """Canal -> grupo de los graficos: 'Instagram Ads' -> 'Meta';
+    'Telefono (forma de contacto)' -> 'Forma de contacto'; vacio -> 'Sin dato';
+    un valor del campo Origen del Cliente -> 'Campo Origen del Cliente'."""
+    if canal is None or normalizar_tag(canal) in VALORES_VACIOS or canal == "Sin etiqueta de origen":
+        return "Sin dato"
+    if canal in GRUPOS_CANAL:
+        return GRUPOS_CANAL[canal]
+    if str(canal).endswith("(forma de contacto)"):
+        return "Forma de contacto"
+    return "Campo Origen del Cliente"

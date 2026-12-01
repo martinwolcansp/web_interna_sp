@@ -65,6 +65,17 @@ def nombre_de_contacto(crudo):
             or crudo.get("contactName") or crudo.get("name") or None)
 
 
+def _origen_contacto(crudo):
+    from app.canales_origen import grupo_canal, origen_combinado
+    from app.resumen_ejecutivo import CF_FORMA, CF_ORIGEN, cf_value
+    if not crudo:
+        return {}
+    cfs = crudo.get("customFields") or []
+    canal, _ = origen_combinado(crudo.get("tags") or [], cf_value(cfs, CF_ORIGEN), cf_value(cfs, CF_FORMA))
+    return {"tags": crudo.get("tags") or [], "origen_cliente": cf_value(cfs, CF_ORIGEN),
+            "forma_contacto": cf_value(cfs, CF_FORMA), "canal": canal, "grupo_origen": grupo_canal(canal)}
+
+
 def generar(citas, presupuestos, contactos_por_id, desde, hasta):
     """citas: crudas de GHL (todas las del rango, cualquier estado).
     presupuestos: filas de netsuite.traer_presupuestos (etiquetas).
@@ -119,6 +130,9 @@ def generar(citas, presupuestos, contactos_por_id, desde, hasta):
             "contact_id": cid,
             "cliente": nombre_de_contacto(contactos_por_id.get(cid)) or c.get("title") or cid,
             "titulo": c.get("title"),
+            # Origen del contacto visitado (01/12/2026): grafico "Visitas por
+            # canal" del Informe general, aunque el contacto no este en el informe.
+            **_origen_contacto(contactos_por_id.get(cid)),
             "presupuestos": [],
         })
 

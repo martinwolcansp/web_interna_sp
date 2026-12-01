@@ -59,7 +59,7 @@ CF_INTERESADO = "69JMvwOeep8gnaQTiDTD"
 # Mapeo etiqueta -> canal de origen (prioridades, nombres normalizados) y
 # respaldo por 'Forma de Contacto': app/canales_origen.py, copia de
 # Desarrollo/canales_origen.py (24/10/2026).
-from app.canales_origen import canal_por_tags, canal_por_forma_contacto, origen_combinado
+from app.canales_origen import canal_por_tags, canal_por_forma_contacto, origen_combinado, grupo_canal
 
 # Mapa de ID de usuario de GHL -> nombre real, confirmado con el usuario el
 # 21/09/2026 (antes de esta fecha no se reconstruía por precaución: una
@@ -142,6 +142,91 @@ PIPELINE_STAGE_NAMES = {
     "254e54c6-f02d-4c4d-a9ed-1935730bd8e8": "Seguimiento",
     "30ca3588-238d-42b5-b167-63fc95d44bcf": "Visita agendada",
 }
+
+# Pipeline de cada etapa (01/12/2026): el detalle de oportunidades de GHL del
+# Informe general muestra pipeline y etapa. Desde el 27/11/2026 se usan solo
+# Comercial y Visitas; las etapas de los pipelines anteriores quedan con su
+# nombre para las oportunidades viejas.
+_ETAPAS_POR_PIPELINE = {
+    "Comercial": ["8ad83518-bb67-44c0-a5c4-50dfc9f09542", "b3cc022d-586b-45c2-8473-bff439a4360f",
+                  "660bde2d-03cf-43b4-bce7-80cfadc526ea", "254e54c6-f02d-4c4d-a9ed-1935730bd8e8",
+                  "30ca3588-238d-42b5-b167-63fc95d44bcf"],
+    "Visitas": ["71989c58-aeee-4c5a-bfc6-02997375065b", "5dc95c7f-0b33-4a04-aa45-d078cc571920",
+                "3bcc1dd2-70de-47af-b123-2aaa6e6bc818", "ba115218-902b-4901-a90c-ec99c738d856",
+                "47fd6dde-dffe-490e-a6af-ffd8937b81bd", "4f06b795-184a-440b-a1f4-10ffe22acfb6",
+                "8133262f-3c1b-47c9-8113-76350e6d6641", "7068ac99-7f3a-4e57-ae7c-088acf5b629f",
+                "e2adaf6d-79d7-4dcc-ae0e-616f3e16d965"],
+    "Comercio (anterior)": ["a6586695-8b79-4dd1-bb26-8d5bc945b752", "5924cb77-2282-42a7-9e01-ed0bb20281dc",
+                            "91532fbc-ffda-4604-bc25-ca58166bbf53", "7946f5d4-a474-4697-a8c2-92db83b71346",
+                            "8594e0fb-cd79-4581-8fa3-f4b56c63ee7e", "501228e9-133a-4c4d-92aa-cee9baefcc15"],
+    "Hogar (anterior)": ["af8aa8c4-1141-454e-b5d4-606751557363", "65b86f8d-0b18-4d8b-b8d5-b9f1266dc5ba",
+                         "54761431-ce5a-4a53-a539-b7a6be676ccc", "e790f05a-60f9-4e82-acd5-0f2f9d67c675",
+                         "7a58bb96-bff2-4d59-8634-0bd6995f905e", "a93a44cf-67dd-4d7c-b90b-af8aa75dcceb"],
+    "Leads Orgánicos (anterior)": ["8558af67-2063-46c5-9f5f-e6d92484eba8", "a9220c7f-6425-4f7d-a416-b68b169e0460",
+                                   "70798112-34b0-4205-aa91-0c74643f4339", "4ffdb32c-ec89-487d-9a21-d6a2a9dfc866",
+                                   "5c3d6fa3-9356-4a7f-b4c0-91e36455f495", "972780bc-874c-4705-b421-e1726a443f6a",
+                                   "d01d69c3-b7f5-493c-b198-94e0e26508c7"],
+    "Obra Segura (anterior)": ["b3b82029-7d98-458a-bf6f-7218b821ca27", "08520929-2de3-45ec-b4d6-d24df3403bbe",
+                               "453fe183-ff64-4f6b-90a9-36177944229d", "610a5abb-d67b-47a7-8f84-6b764cb28074",
+                               "8f6976cc-f022-4c9c-a3de-af859e054046"],
+}
+PIPELINE_POR_ETAPA = {e: p for p, etapas in _ETAPAS_POR_PIPELINE.items() for e in etapas}
+ORDEN_ETAPA = {e: i for etapas in _ETAPAS_POR_PIPELINE.values() for i, e in enumerate(etapas)}
+
+# Custom field de la oportunidad con el ID de la oportunidad de NetSuite.
+CF_OPP_ID_NETSUITE = "tUshSe9uBgbbWpBxf1wG"
+# Unidad de negocio de la oportunidad de GHL (unidad_comercial_ns: Hogar Seguro /
+# Comercio Seguro / Obra Segura; en Visitas tambien "Otro"). Se reconoce por el
+# valor, para no depender del ID del custom field, y se normaliza a los nombres
+# del Tipo de establecimiento de NetSuite.
+UNIDADES_GHL = {"hogar": "Hogar", "hogarseguro": "Hogar", "comercio": "Comercio", "comercioseguro": "Comercio",
+                "obra": "Obra", "obrasegura": "Obra", "otro": "Otro", "otros": "Otro"}
+
+
+def _norm(v):
+    import unicodedata
+    s = unicodedata.normalize("NFKD", str(v or "")).encode("ascii", "ignore").decode("ascii")
+    return re.sub(r"[^a-z0-9]", "", s.lower())
+
+
+def unidad_normalizada(valor):
+    """'Hogar Seguro' -> 'Hogar'; 'Obra Segura' -> 'Obra'; otro valor -> el mismo."""
+    if valor is None or not str(valor).strip():
+        return None
+    return UNIDADES_GHL.get(_norm(valor), str(valor).strip())
+
+
+def _unidad_de_opp(o):
+    for cf in o.get("customFields") or []:
+        v = cf.get("fieldValueString") or cf.get("fieldValue") or cf.get("value")
+        if isinstance(v, str) and _norm(v) in UNIDADES_GHL:
+            return UNIDADES_GHL[_norm(v)]
+    return None
+
+
+def oportunidad_ghl_resumida(o):
+    """Oportunidad cruda de GHL -> dict chico para el detalle del informe."""
+    fechas = [o.get(k) for k in ("lastStageChangeAt", "lastStatusChangeAt", "updatedAt", "createdAt") if o.get(k)]
+    try:
+        monto = float(o.get("monetaryValue") or 0) or None
+    except (TypeError, ValueError):
+        monto = None
+    etapa_id = o.get("pipelineStageId")
+    return {
+        "id": o.get("id"),
+        "nombre": o.get("name"),
+        "pipeline": PIPELINE_POR_ETAPA.get(etapa_id, "Otro pipeline"),
+        "etapa": PIPELINE_STAGE_NAMES.get(etapa_id, etapa_id or "Sin etapa"),
+        "orden_etapa": ORDEN_ETAPA.get(etapa_id, 99),
+        "estado": o.get("status") or "open",
+        "monto": monto,
+        "creada": o.get("createdAt"),
+        "ultimo_mov": max(fechas) if fechas else None,
+        "id_ns": cf_value(o.get("customFields"), CF_OPP_ID_NETSUITE),
+        "unidad": _unidad_de_opp(o),
+        "vendedor": VENDEDOR_GHL_IDS.get(o.get("assignedTo")) or ("Otro usuario" if o.get("assignedTo") else None),
+    }
+
 
 PALETTE = ["#1F3864", "#2a78d6", "#2a9d5c", "#8e6bb0", "#eb6834", "#9AA0A6", "#c9a227", "#6b6b6b"]
 
@@ -436,6 +521,7 @@ def generar(contactos, oportunidades, ventas_df, old_contacts, periodo_inicio, p
         # Origen cruzando tags de GHL con el campo Origen del Cliente (26/10/2026,
         # ver canales_origen.origen_combinado): grafico de origen de las ganadas.
         origen_comb, origen_comb_fuente = origen_combinado(tags, origen_ns or origen_ghl, forma_ns or forma_ghl)
+        ghl_opps = sorted((oportunidad_ghl_resumida(o) for o in opps_ghl), key=lambda x: x["creada"] or "")
         reg = {
             "contact_id": contact_id,
             "nombre": nombre,
@@ -462,6 +548,10 @@ def generar(contactos, oportunidades, ventas_df, old_contacts, periodo_inicio, p
             "fecha_creacion_oportunidad": fecha_oportunidad,
             "fecha_cierre": None,
             "etapa_pipeline": etapa_pipeline,
+            # Informe general reorganizado (01/12/2026): oportunidades de GHL del
+            # contacto (pipeline, etapa, estado...) y grupo del origen.
+            "ghl_oportunidades": ghl_opps,
+            "grupo_origen": grupo_canal(origen_comb),
             # Si hay filas del cliente con ID de GHL propio (la matriz) y de sus
             # establecimientos, se muestra el numero de la matriz.
             "nro_cliente_netsuite": primero(filas_propias, "ID"),
