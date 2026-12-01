@@ -167,6 +167,24 @@ a.accion-link:hover { text-decoration: underline; }
 .ig-modo button { appearance: none; border: 0; background: #fff; font: inherit; font-size: 13px; padding: 6px 12px; cursor: pointer; color: var(--second); }
 .ig-modo button + button { border-left: 1px solid var(--rule); }
 .ig-modo button.activo { background: var(--navy); color: #fff; font-weight: 600; }
+.ig-base { font-size: 12.5px; color: var(--second); margin: -4px 0 10px; }
+.ig-i { display: inline-flex; align-items: center; justify-content: center; width: 15px; height: 15px; border-radius: 50%; border: 1px solid #9AA6BB; color: #5B6A85; font-size: 10px; font-weight: 700; font-style: normal; margin-left: 5px; cursor: help; vertical-align: 1px; background: var(--surface); line-height: 1; }
+.ig-i:hover, .ig-i:focus { border-color: var(--navy); color: var(--navy); outline: none; }
+.ig-tooltip { position: fixed; z-index: 1000; max-width: 300px; background: #1F2A3D; color: #fff; font-size: 12.5px; line-height: 1.45; padding: 8px 10px; border-radius: 6px; white-space: pre-line; pointer-events: none; box-shadow: 0 4px 14px rgba(0,0,0,.18); }
+.ig-conc { background: #F1F4F9; border-left: 3px solid var(--blue); border-radius: 0 6px 6px 0; padding: 8px 12px; margin: 12px 0 0; font-size: 13px; line-height: 1.6; }
+.ig-conc-barra { display: flex; height: 10px; border-radius: 3px; overflow: hidden; margin: 4px 0; max-width: 520px; }
+.ig-conc-barra span { display: block; height: 10px; }
+.ig-subtitulo { margin: 14px 0 6px; font-size: 13.5px; color: var(--navy); }
+.ig-tabla { margin: 0; font-size: 13.5px; }
+.ig-tabla th { position: static; }
+.ig-tabla td { padding: 6px 12px; }
+.ig-tabla td:nth-child(2), .ig-tabla td:nth-child(3) { width: 32%; white-space: nowrap; }
+.ig-tabla .num { text-align: right; }
+.ig-tabla tr.ig-fila { cursor: pointer; }
+.ig-tabla tr.ig-fila:hover td { background: var(--light-fill); }
+.ig-tabla tr.ig-fila.activo td { background: #dfe7f5; font-weight: 700; }
+.ig-tabla tfoot td { font-weight: 700; border-top: 2px solid var(--rule); }
+.ig-mini { display: inline-block; height: 10px; border-radius: 2px; vertical-align: middle; min-width: 2px; margin-right: 4px; }
 @media (max-width: 900px) { .ig-embudo { grid-template-columns: repeat(3, minmax(0, 1fr)); } .ig-barra { grid-template-columns: 120px minmax(0, 1fr) 80px; } }
 /* ---- Menu de reportes y matriz por vendedor ---- */
 nav.tabs.reportes { margin: 10px 0 4px; }
@@ -2086,8 +2104,8 @@ window.iniciarInforme = function (CONTACTS, OPTS) {
   function igKpi(num, label, sub, extra) {
     extra = extra || {};
     var cls = "kpi-card ig-kpi" + (extra.win ? " win" : "") + (extra.onclick ? " clickable" : "") + (extra.activo ? " activo" : "");
-    return '<div class="' + cls + '"' + (extra.onclick ? ' onclick="' + extra.onclick + '" title="Click para filtrar"' : "") + '><div class="kpi-num">' + num +
-      '</div><div class="kpi-label">' + esc(label) + "</div>" + (sub ? '<div class="kpi-sub">' + esc(sub) + "</div>" : "") + "</div>";
+    return '<div class="' + cls + '"' + (extra.onclick ? ' onclick="' + extra.onclick + '"' : "") + '><div class="kpi-num">' + num +
+      '</div><div class="kpi-label">' + esc(label) + (extra.tip ? igInfo(extra.tip) : "") + "</div>" + (sub ? '<div class="kpi-sub">' + esc(sub) + "</div>" : "") + "</div>";
   }
   // items: [{k, segs: [[n, color]], txt}]; filtro: clave de GF que fija el click (o null)
   function igBarras(items, filtro, vacio) {
@@ -2096,8 +2114,9 @@ window.iniciarInforme = function (CONTACTS, OPTS) {
     return items.map(function (it) {
       var activo = filtro && GF[filtro] === it.k;
       return '<div class="ig-barra' + (filtro ? " clickable" : "") + (activo ? " activo" : "") + '"' +
-        (filtro ? ' data-v="' + esc(it.k) + '" onclick="igFiltro(\'' + filtro + '\', this.getAttribute(\'data-v\'))" title="Click para filtrar"' : "") +
-        '><span class="ig-nombre" title="' + esc(it.k) + '">' + esc(it.k) + '</span><span class="ig-pista">' +
+        (filtro ? ' data-v="' + esc(it.k) + '" onclick="igFiltro(\'' + filtro + '\', this.getAttribute(\'data-v\'))"' : "") +
+        (it.tip ? ' data-tip="' + esc(it.tip + (filtro ? "\nClick para filtrar" : "")) + '"' : "") +
+        '><span class="ig-nombre">' + esc(it.k) + '</span><span class="ig-pista">' +
         it.segs.map(function (s) { return '<span style="width:' + (100 * s[0] / max).toFixed(2) + "%;background:" + s[1] + '"></span>'; }).join("") +
         '</span><span class="ig-num">' + it.txt + "</span></div>";
     }).join("");
@@ -2110,62 +2129,132 @@ window.iniciarInforme = function (CONTACTS, OPTS) {
   }
 
   // ---- Embudo ----
+  // Tooltips (02/12/2026): cada (i) y cada fila/barra con data-tip muestra su
+  // definicion; ver igTooltips() mas abajo.
+  function igInfo(texto) {
+    return ' <span class="ig-i" tabindex="0" role="button" aria-label="Más información" data-tip="' + esc(texto) + '">i</span>';
+  }
+  function igBase(texto) { return '<p class="ig-base">' + esc(texto) + "</p>"; }
+  var IG_TIPS_EMBUDO = {
+    recibidos: "Contactos creados en GHL en el período (fecha de alta). Es la base del embudo. No incluye clientes sin contacto en GHL.",
+    calificados: "Contactos del período sin las etiquetas nocalificado(cv) ni nocalificado(otros). Incluye contactos todavía no evaluados.",
+    ghl: "Contactos del período con al menos una oportunidad en GHL (pipeline Comercial o Visitas), en cualquier estado.",
+    visitas: "Contactos del período cuya oportunidad de GHL ya está en el pipeline Visitas (se confirmó la cita).",
+    ns: "Contactos del período (clientes, no oportunidades) con al menos una oportunidad en NetSuite con fecha en el período. Las oportunidades de NetSuite de todos los clientes están en el bloque 1; ver la conciliación debajo.",
+    venta: "Contactos del período (clientes) con al menos una oportunidad ganada en NetSuite en el período. Las oportunidades ganadas de todos los clientes están en el bloque 1; ver la conciliación debajo."
+  };
+  // Clientes del bloque 1 separados en contactos nuevos del periodo y el resto.
+  function igEsNuevo(c) { return c.contacto_del_periodo && !c.sin_contacto_ghl; }
   function igRenderEmbudo() {
     var coh = igCohorte(), n = coh.length;
-    var h = '<div class="ig-embudo">';
+    var h = igBase("Base: " + n + " contacto" + (n === 1 ? "" : "s") + " creado" + (n === 1 ? "" : "s") + " en GHL en el período · cuenta clientes, no oportunidades") +
+      '<div class="ig-embudo">';
     IG_EMBUDO.forEach(function (e) {
       var sinDatoGhl = !IG_HAY_GHL && (e[0] === "ghl" || e[0] === "visitas");
       var v = sinDatoGhl ? null : coh.filter(e[2]).length;
       h += '<div class="ig-etapa' + (e[0] === "venta" ? " venta" : "") + (GF.embudo === e[0] ? " activo" : "") + '"' +
-        (sinDatoGhl ? "" : ' onclick="igEmbudo(\'' + e[0] + '\')" title="Click para ver estos clientes en el detalle"') + ">" +
-        '<div class="n">' + (v === null ? "—" : v) + '</div><div class="l">' + esc(e[1]) + '</div><div class="p">' +
+        (sinDatoGhl ? "" : ' onclick="igEmbudo(\'' + e[0] + '\')"') + ">" +
+        '<div class="n">' + (v === null ? "—" : v) + '</div><div class="l">' + esc(e[1]) + igInfo(IG_TIPS_EMBUDO[e[0]]) + '</div><div class="p">' +
         (v === null ? "sin datos en esta actualización" : (e[0] === "recibidos" ? "contactos del período" : pct(v, n) + " de los recibidos")) + "</div></div>";
     });
-    document.getElementById("ig-embudo").innerHTML = h + "</div>";
+    h += "</div>";
+
+    // Conciliacion con el bloque 1 (mismos filtros globales).
+    var rows = CONTACTS.filter(function (c) { return c.tiene_oportunidad && igPasa(c); });
+    var t = { ops: 0, gan: 0, opsN: 0, ganN: 0, cliN: 0, cliGanN: 0, cli: rows.length };
+    rows.forEach(function (c) {
+      var nuevo = igEsNuevo(c);
+      t.ops += c.n_oportunidades || 0; t.gan += c.n_ganadas || 0;
+      if (nuevo) { t.opsN += c.n_oportunidades || 0; t.ganN += c.n_ganadas || 0; t.cliN++; if (c.n_ganadas) t.cliGanN++; }
+    });
+    if (t.ops) {
+      var anchoN = (100 * t.ganN / (t.gan || 1)).toFixed(1);
+      h += '<div class="ig-conc"><b>Cómo se relaciona con las oportunidades de NetSuite (bloque 1)</b>' +
+        igInfo("El embudo sigue a las personas que entraron a GHL en el período. El bloque 1 cuenta todas las oportunidades de NetSuite con fecha en el período, también las de clientes que entraron antes (leads de meses anteriores, clientes de cartera) y las de clientes sin contacto en GHL. Un cliente puede tener más de una oportunidad.") +
+        '<div><b>' + t.gan + "</b> oportunidad" + (t.gan === 1 ? "" : "es") + " ganada" + (t.gan === 1 ? "" : "s") + " = <b>" + t.ganN + "</b> de contactos nuevos del período (" +
+        t.cliGanN + " cliente" + (t.cliGanN === 1 ? "" : "s") + ") + <b>" + (t.gan - t.ganN) + "</b> de clientes anteriores o sin contacto en GHL</div>" +
+        (t.gan ? '<div class="ig-conc-barra"><span style="width:' + anchoN + "%;background:" + IG_COLOR.venta + '"></span><span style="width:' + (100 - anchoN) + "%;background:" + IG_COLOR.nocalif + '"></span></div>' : "") +
+        "<div><b>" + t.ops + "</b> oportunidades en el período = <b>" + t.opsN + "</b> de contactos nuevos (" + t.cliN + " cliente" + (t.cliN === 1 ? "" : "s") + ") + <b>" + (t.ops - t.opsN) +
+        "</b> de clientes anteriores o sin contacto en GHL</div>" +
+        '<div class="ig-leyenda"><span><span class="swatch" style="background:' + IG_COLOR.venta + '"></span> contactos nuevos del período</span>' +
+        '<span><span class="swatch" style="background:' + IG_COLOR.nocalif + '"></span> clientes anteriores o sin contacto en GHL</span></div></div>';
+    }
+    document.getElementById("ig-embudo").innerHTML = h;
   }
 
-  // ---- Bloque 1: oportunidades de NetSuite, ventas y visitas por canal ----
+  // ---- Bloque 1: oportunidades de NetSuite y tabla por origen ----
   function igRenderBloque1() {
     var rows = CONTACTS.filter(function (c) { return c.tiene_oportunidad && igPasa(c); });
-    var nOps = 0, nGan = 0, cliGan = 0, abiertos = 0, perdidos = 0;
+    var nOps = 0, nGan = 0, nGanN = 0, cliGan = 0, abiertos = 0, perdidos = 0;
     rows.forEach(function (c) {
       nOps += c.n_oportunidades || 0; nGan += c.n_ganadas || 0;
+      if (igEsNuevo(c)) nGanN += c.n_ganadas || 0;
       if (c.n_ganadas) cliGan++;
       if (c.grupo_venta === "Abierta / en proceso") abiertos++;
       if (c.grupo_venta === "Perdida") perdidos++;
     });
     var vis = IG_VIS ? IG_VIS.filter(function (x) { return igPasa(x); }) : null;
-    var visVenta = vis ? vis.filter(function (x) { return x.conVenta; }).length : 0;
-    var h = '<div class="kpi-row">' +
-      igKpi(nGan, "Oportunidades ganadas", cliGan + " cliente" + (cliGan === 1 ? "" : "s") + " con venta", { win: true }) +
-      igKpi(nOps, "Oportunidades en el período", rows.length + " clientes") +
-      igKpi(abiertos, "Clientes con oportunidad abierta") +
-      igKpi(perdidos, "Clientes con oportunidad perdida") +
-      igKpi(vis ? vis.length : "—", "Visitas concretadas", vis ? pct(visVenta, vis.length) + " terminaron en venta" : "sin datos de visitas") +
+    // Clientes visitados (distintos) y cuantos de ellos tienen venta en el periodo.
+    var visitados = {};
+    (vis || []).forEach(function (x) {
+      var k = x.v.contact_id || ("cita-" + x.v.id);
+      if (!visitados[k]) visitados[k] = x;
+    });
+    var listaVis = Object.keys(visitados).map(function (k) { return visitados[k]; });
+    var visConVenta = listaVis.filter(function (x) { return x.conVenta; }).length;
+
+    var h = igBase("Base: " + nOps + " oportunidad" + (nOps === 1 ? "" : "es") + " de NetSuite con fecha de oportunidad en el período, de " + rows.length + " cliente" + (rows.length === 1 ? "" : "s") +
+      " · incluye clientes de cualquier fecha de alta") +
+      '<div class="kpi-row">' +
+      igKpi(nGan, "Oportunidades ganadas", nGanN + " de contactos nuevos · " + (nGan - nGanN) + " de anteriores",
+        { win: true, tip: "Oportunidades de NetSuite en estado Compra o Venta cerrada concretada, con fecha de oportunidad en el período. Un cliente puede tener más de una." }) +
+      igKpi(cliGan, "Clientes con venta", "es el total de la columna Ventas de la tabla",
+        { tip: "Clientes con al menos una oportunidad ganada en el período. Coincide con el total de la columna \"Clientes con venta\" de la tabla por origen." }) +
+      igKpi(nOps, "Oportunidades en el período", rows.length + " clientes · " + abiertos + " con abierta · " + perdidos + " con perdida",
+        { tip: "Todas las oportunidades de NetSuite con fecha en el período, en cualquier estado. Abiertas y perdidas cuentan clientes (según el estado de sus oportunidades)." }) +
+      igKpi(vis ? vis.length : "—", "Visitas concretadas", vis ? listaVis.length + " clientes visitados" : "sin datos de visitas",
+        { tip: "Citas de GHL con fecha en el período, ya pasadas y no canceladas ni marcadas No asistió. Un cliente puede tener más de una visita." }) +
+      igKpi(vis ? pct(visConVenta, listaVis.length) : "—", "Conversión visita → venta", vis ? visConVenta + " de " + listaVis.length + " clientes visitados" : "",
+        { tip: "Clientes visitados en el período que tienen al menos una oportunidad ganada en el período." }) +
       "</div>";
 
-    var dim = igDimOrigen(), gan = {}, vs = {}, vsV = {}, tot = {};
-    rows.forEach(function (c) { if (c.n_ganadas) { gan[c[dim.campo]] = (gan[c[dim.campo]] || 0) + 1; tot[c[dim.campo]] = (tot[c[dim.campo]] || 0) + 1; } });
-    (vis || []).forEach(function (x) {
-      var k = x[dim.campo];
-      vs[k] = (vs[k] || 0) + 1; tot[k] = (tot[k] || 0) + 1;
-      if (x.conVenta) vsV[k] = (vsV[k] || 0) + 1;
+    // Tabla por origen: clientes visitados, clientes con venta y conversion.
+    var dim = igDimOrigen(), f = {};
+    function fila(k) { return f[k] || (f[k] = { vis: 0, visV: 0, cli: 0, gan: 0, cliN: 0 }); }
+    listaVis.forEach(function (x) { var r = fila(x[dim.campo]); r.vis++; if (x.conVenta) r.visV++; });
+    rows.forEach(function (c) {
+      if (!c.n_ganadas) return;
+      var r = fila(c[dim.campo]); r.cli++; r.gan += c.n_ganadas; if (igEsNuevo(c)) r.cliN++;
     });
-    var claves = igOrdenar(Object.keys(tot), tot, dim.campo);
-    var itemsGan = claves.filter(function (k) { return gan[k]; }).map(function (k) {
-      return { k: k, segs: [[gan[k], IG_COLOR.venta]], txt: gan[k] + " · " + pct(gan[k], cliGan) };
-    });
-    var itemsVis = claves.filter(function (k) { return vs[k]; }).map(function (k) {
-      return { k: k, segs: [[vsV[k] || 0, IG_COLOR.venta], [vs[k] - (vsV[k] || 0), IG_COLOR.visita]], txt: vs[k] + " · " + pct(vsV[k] || 0, vs[k]) + " venta" };
-    });
-    h += '<div class="ig-graficos"><div class="ig-grafico"><h4>Clientes con venta por ' + esc(dim.titulo) + "</h4>" +
-      igBarras(itemsGan, dim.filtro, "No hay clientes con venta para estos filtros.") + "</div>" +
-      '<div class="ig-grafico"><h4>Visitas concretadas por ' + esc(dim.titulo) + "</h4>" +
-      (vis ? igBarras(itemsVis, dim.filtro, "No hay visitas concretadas para estos filtros.") : '<div class="ig-vacio">Esta actualización no tiene datos de visitas.</div>') +
-      '<div class="ig-leyenda"><span><span class="swatch" style="background:' + IG_COLOR.venta + '"></span> cliente con venta en el período</span>' +
-      '<span><span class="swatch" style="background:' + IG_COLOR.visita + '"></span> sin venta (todavía)</span></div></div></div>' +
-      '<p class="ig-hint">' + (GF.grupo ? "Mostrando los canales de " + esc(GF.grupo) + ". " : "Click en una barra para filtrar todo el informe; dentro de un grupo se ven sus canales. ") +
-      "Visita = cita de GHL pasada y no cancelada. Ventas según NetSuite (fecha de oportunidad en el período).</p>";
+    var tot = {}; Object.keys(f).forEach(function (k) { tot[k] = f[k].cli * 1000 + f[k].vis; });
+    var claves = igOrdenar(Object.keys(f), tot, dim.campo);
+    var maxV = Math.max.apply(null, claves.map(function (k) { return f[k].vis; }).concat([1]));
+    var maxC = Math.max.apply(null, claves.map(function (k) { return f[k].cli; }).concat([1]));
+    h += '<h4 class="ig-subtitulo">Por ' + esc(dim.titulo) + igInfo("Una fila por " + (GF.grupo ? "canal" : "grupo de origen") +
+      ". Visitas y ventas cuentan clientes. Conversión = clientes visitados con venta / clientes visitados. Click en una fila para filtrar todo el informe" +
+      (GF.grupo ? "." : "; dentro de un grupo se ven sus canales.")) + "</h4>";
+    if (!claves.length) {
+      h += '<div class="ig-vacio">Sin visitas ni ventas para estos filtros.</div>';
+    } else {
+      h += '<div class="pivot-scroll"><table class="data-table ig-tabla"><thead><tr><th>Origen</th><th>Clientes visitados</th><th>Clientes con venta</th><th class="num">Conversión</th></tr></thead><tbody>';
+      var sV = 0, sVV = 0, sC = 0;
+      claves.forEach(function (k) {
+        var r = f[k]; sV += r.vis; sVV += r.visV; sC += r.cli;
+        var tip = k + " · " + r.vis + " cliente" + (r.vis === 1 ? "" : "s") + " visitado" + (r.vis === 1 ? "" : "s") + " · " + r.cli + " cliente" + (r.cli === 1 ? "" : "s") + " con venta (" +
+          r.gan + " oportunidad" + (r.gan === 1 ? "" : "es") + " ganada" + (r.gan === 1 ? "" : "s") + ")\n" +
+          (r.cli ? r.cliN + " de contactos nuevos, " + (r.cli - r.cliN) + " anteriores\n" + pct(r.cli, cliGan) + " de los clientes con venta del período" : "Sin ventas en el período") +
+          (r.vis ? "\nConversión: " + r.visV + " de " + r.vis + " visitados compraron" : "");
+        h += '<tr class="ig-fila' + (GF[dim.filtro] === k ? " activo" : "") + '" data-v="' + esc(k) + '" data-tip="' + esc(tip) +
+          '" onclick="igFiltro(\'' + dim.filtro + '\', this.getAttribute(\'data-v\'))">' +
+          "<td>" + esc(k) + "</td>" +
+          '<td><span class="ig-mini" style="width:' + (70 * r.vis / maxV).toFixed(1) + "%;background:" + IG_COLOR.visita + '"></span> ' + r.vis + "</td>" +
+          '<td><span class="ig-mini" style="width:' + (70 * r.cli / maxC).toFixed(1) + "%;background:" + IG_COLOR.venta + '"></span> ' + r.cli + "</td>" +
+          '<td class="num">' + (r.vis ? pct(r.visV, r.vis) : "—") + "</td></tr>";
+      });
+      h += '</tbody><tfoot><tr><td>Total</td><td>' + sV + "</td><td>" + sC + (sC === cliGan ? " = clientes con venta" : "") + '</td><td class="num">' + (sV ? pct(sVV, sV) : "—") + "</td></tr></tfoot></table></div>";
+    }
+    h += '<p class="ig-hint">' + (GF.grupo ? "Mostrando los canales de " + esc(GF.grupo) + ". " : "") +
+      "Pasá el mouse por una fila para ver el detalle. Ventas según NetSuite (fecha de oportunidad en el período).</p>";
     document.getElementById("ig-b1").innerHTML = h;
   }
 
@@ -2176,13 +2265,19 @@ window.iniciarInforme = function (CONTACTS, OPTS) {
     var porCalif = {};
     cohSinCalif.forEach(function (c) { porCalif[c._calif] = (porCalif[c._calif] || 0) + 1; });
     var nCal = cohSinCalif.length;
+    var TIPS_CALIF = {
+      "Calificado": "Sin las etiquetas nocalificado(cv) ni nocalificado(otros). Incluye contactos todavía no evaluados. Click para filtrar.",
+      "No calificado (cv)": "Con la etiqueta nocalificado(cv). Click para filtrar.",
+      "No calificado (otros)": "Con la etiqueta nocalificado(otros). Click para filtrar."
+    };
     function kCalif(k, label) {
-      return igKpi(porCalif[k] || 0, label, pct(porCalif[k] || 0, nCal), { onclick: "igFiltro('calif', '" + k + "')", activo: GF.calif === k });
+      return igKpi(porCalif[k] || 0, label, pct(porCalif[k] || 0, nCal), { onclick: "igFiltro('calif', '" + k + "')", activo: GF.calif === k, tip: TIPS_CALIF[k] });
     }
-    var h = '<div class="kpi-row">' + igKpi(n, "Contactos recibidos") +
+    var h = igBase("Base: " + n + " contacto" + (n === 1 ? "" : "s") + " creado" + (n === 1 ? "" : "s") + " en GHL en el período · los mismos del embudo") +
+      '<div class="kpi-row">' + igKpi(n, "Contactos recibidos", "", { tip: "Contactos creados en GHL en el período, con los filtros de arriba." }) +
       kCalif("Calificado", "Calificados") + kCalif("No calificado (cv)", "No calificados (cv)") + kCalif("No calificado (otros)", "No calificados (otros)") +
-      igKpi(IG_HAY_GHL ? coh.filter(function (c) { return c._conOppGhl; }).length : "—", "Con oportunidad en GHL") +
-      igKpi(IG_HAY_GHL ? coh.filter(function (c) { return c._enVisitas; }).length : "—", "Pasaron a Visitas") + "</div>";
+      igKpi(IG_HAY_GHL ? coh.filter(function (c) { return c._conOppGhl; }).length : "—", "Con oportunidad en GHL", "", { tip: IG_TIPS_EMBUDO.ghl }) +
+      igKpi(IG_HAY_GHL ? coh.filter(function (c) { return c._enVisitas; }).length : "—", "Pasaron a Visitas", "", { tip: IG_TIPS_EMBUDO.visitas }) + "</div>";
     if (!n) {
       document.getElementById("ig-b2").innerHTML = h + '<div class="ig-vacio">No hay contactos creados en GHL en el período para estos filtros.</div>';
       return;
@@ -2194,7 +2289,8 @@ window.iniciarInforme = function (CONTACTS, OPTS) {
       if (c._calif === "Calificado") cal[k] = (cal[k] || 0) + 1; else nocal[k] = (nocal[k] || 0) + 1;
     });
     var itemsOrigen = igOrdenar(Object.keys(tot), tot, dim.campo).map(function (k) {
-      return { k: k, segs: [[cal[k] || 0, IG_COLOR.calif], [nocal[k] || 0, IG_COLOR.nocalif]], txt: tot[k] + " · " + pct(cal[k] || 0, tot[k]) + " calif." };
+      return { k: k, segs: [[cal[k] || 0, IG_COLOR.calif], [nocal[k] || 0, IG_COLOR.nocalif]], txt: tot[k] + " · " + pct(cal[k] || 0, tot[k]) + " calif.",
+               tip: k + " · " + tot[k] + " contactos (" + pct(tot[k], n) + " de los recibidos)\n" + (cal[k] || 0) + " calificados, " + (nocal[k] || 0) + " no calificados" };
     });
     var etapas = {};
     if (IG_HAY_GHL) coh.forEach(function (c) { var e = igEtapaComercial(c) || "Sin oportunidad"; etapas[e] = (etapas[e] || 0) + 1; });
@@ -2202,27 +2298,60 @@ window.iniciarInforme = function (CONTACTS, OPTS) {
       var ia = IG_ORDEN_ETAPAS.indexOf(a), ib = IG_ORDEN_ETAPAS.indexOf(b);
       return (ia === -1 ? 50 : ia) - (ib === -1 ? 50 : ib) || etapas[b] - etapas[a];
     }).map(function (k) {
-      return { k: k, segs: [[etapas[k], k === "Pasó a Visitas" ? IG_COLOR.visita : IG_COLOR.navy]], txt: etapas[k] + " · " + pct(etapas[k], n) };
+      return { k: k, segs: [[etapas[k], k === "Pasó a Visitas" ? IG_COLOR.visita : IG_COLOR.navy]], txt: etapas[k] + " · " + pct(etapas[k], n),
+               tip: k + " · " + etapas[k] + " contactos (" + pct(etapas[k], n) + ")" };
     });
     var uni = {};
     igCohorte("unidad").forEach(function (c) { uni[c._unidad] = (uni[c._unidad] || 0) + 1; });
+    var nUni = Object.keys(uni).reduce(function (s, k) { return s + uni[k]; }, 0);
     var itemsUni = Object.keys(uni).sort(function (a, b) {
       var ia = IG_ORDEN_UNIDADES.indexOf(a), ib = IG_ORDEN_UNIDADES.indexOf(b);
       return (ia === -1 ? 50 : ia) - (ib === -1 ? 50 : ib) || uni[b] - uni[a];
-    }).map(function (k) { return { k: k, segs: [[uni[k], IG_COLOR.navy]], txt: uni[k] }; });
+    }).map(function (k) { return { k: k, segs: [[uni[k], IG_COLOR.navy]], txt: uni[k], tip: k + " · " + uni[k] + " contactos (" + pct(uni[k], nUni) + ")" }; });
 
     h += '<div class="ig-graficos">' +
-      '<div class="ig-grafico"><h4>Origen por ' + esc(dim.titulo) + "</h4>" + igBarras(itemsOrigen, dim.filtro) +
+      '<div class="ig-grafico"><h4>Origen por ' + esc(dim.titulo) + igInfo("Canal de origen de cada contacto (etiqueta de GHL, campo Origen del Cliente o Forma de Contacto). Verde: calificados; gris: no calificados. Click en una barra para filtrar.") + "</h4>" + igBarras(itemsOrigen, dim.filtro) +
       '<div class="ig-leyenda"><span><span class="swatch" style="background:' + IG_COLOR.calif + '"></span> calificados</span>' +
       '<span><span class="swatch" style="background:' + IG_COLOR.nocalif + '"></span> no calificados</span></div></div>' +
-      '<div class="ig-grafico"><h4>Situación actual en GHL</h4>' +
-      (IG_HAY_GHL ? igBarras(itemsEtapa, null) : '<div class="ig-vacio">Esta actualización es anterior al 01/12/2026 y no trae las oportunidades de GHL por contacto. Elegí el período en "Período del informe" para recalcularla.</div>') +
-      '<div class="ig-leyenda"><span>Etapa de la oportunidad en Comercial, o si ya pasó a Visitas</span></div></div>' +
-      '<div class="ig-grafico"><h4>Unidad</h4>' + igBarras(itemsUni, "unidad") +
-      '<div class="ig-leyenda"><span>Tipo de establecimiento de NetSuite o unidad de la oportunidad de GHL</span></div></div>' +
+      '<div class="ig-grafico"><h4>Situación actual en GHL' + igInfo("Dónde está hoy la oportunidad de GHL de cada contacto: la etapa en Comercial si sigue ahí, \"Pasó a Visitas\" si ya se confirmó la cita, o su estado si se cerró. Es la foto de la última actualización.") + "</h4>" +
+      (IG_HAY_GHL ? igBarras(itemsEtapa, null) : '<div class="ig-vacio">Esta actualización es anterior al 01/12/2026 y no trae las oportunidades de GHL por contacto. Elegí el período en "Período del informe" para recalcularla.</div>') + "</div>" +
+      '<div class="ig-grafico"><h4>Unidad' + igInfo("Tipo de establecimiento de la oportunidad de NetSuite o, si no hay, la unidad de la oportunidad de GHL (Hogar Seguro → Hogar, Comercio Seguro → Comercio, Obra Segura → Obra). Click en una barra para filtrar.") + "</h4>" + igBarras(itemsUni, "unidad") + "</div>" +
       "</div>" +
       '<div class="pivot-bar"><button type="button" class="explorer-export" onclick="exportarContactosRecibidosExcel(this)">Exportar contactos a Excel</button></div>';
     document.getElementById("ig-b2").innerHTML = h;
+  }
+
+  // Tooltip unico para todo el Informe general: [data-tip] dentro de #ig-root.
+  // Mouse: aparece al pasar; teclado y pantallas tactiles: foco / toque en (i).
+  function igTooltips() {
+    if (window.__igTooltips) return;
+    window.__igTooltips = true;
+    var tip = document.createElement("div");
+    tip.className = "ig-tooltip";
+    tip.setAttribute("role", "tooltip");
+    tip.hidden = true;
+    document.body.appendChild(tip);
+    var actual = null;
+    function mostrar(el) {
+      actual = el;
+      tip.textContent = el.getAttribute("data-tip");
+      tip.hidden = false;
+      var r = el.getBoundingClientRect(), w = tip.offsetWidth, hgt = tip.offsetHeight;
+      var x = Math.min(Math.max(8, r.left + r.width / 2 - w / 2), window.innerWidth - w - 8);
+      var y = r.bottom + 8;
+      if (y + hgt > window.innerHeight - 8) y = r.top - hgt - 8;
+      tip.style.left = x + "px"; tip.style.top = Math.max(8, y) + "px";
+    }
+    function ocultar() { actual = null; tip.hidden = true; }
+    function objetivo(e) { var el = e.target.closest && e.target.closest("[data-tip]"); return el && el.closest("#ig-root") ? el : null; }
+    document.addEventListener("mouseover", function (e) { var el = objetivo(e); if (el && el !== actual) mostrar(el); else if (!el && actual) ocultar(); });
+    document.addEventListener("focusin", function (e) { var el = objetivo(e); if (el) mostrar(el); });
+    document.addEventListener("focusout", ocultar);
+    document.addEventListener("click", function (e) {
+      var el = e.target.closest && e.target.closest(".ig-i");
+      if (el && el.closest("#ig-root")) { e.stopPropagation(); if (actual === el) ocultar(); else mostrar(el); }
+    }, true);
+    window.addEventListener("scroll", ocultar, true);
   }
 
   // ---- Bloque 3: detalle (tabla de clientes con el formato de siempre) ----
@@ -2233,6 +2362,9 @@ window.iniciarInforme = function (CONTACTS, OPTS) {
       '<button type="button" class="' + (IG.modo === "ns" ? "activo" : "") + '" onclick="igModo(\'ns\')">Con oportunidad en NetSuite (' + nNs + ")</button>" +
       '<button type="button" class="' + (IG.modo === "todas" ? "activo" : "") + '" onclick="igModo(\'todas\')"' +
       (IG_HAY_GHL ? "" : ' disabled title="Esta actualización no trae las oportunidades de GHL"') + ">Con oportunidad en NetSuite o en GHL (" + (IG_HAY_GHL ? nTodas : "—") + ")</button></div>" +
+      igBase(IG.modo === "ns"
+        ? "Base: clientes con oportunidad en NetSuite con fecha en el período (los del bloque 1) · cuenta clientes"
+        : "Base: clientes con oportunidad en NetSuite en el período o con oportunidad en GHL · cuenta clientes") +
       '<p class="ig-hint">Click en una fila para ver sus oportunidades de NetSuite y de GHL. La tabla respeta los filtros de arriba y el Excel baja lo que se ve, en dos hojas.</p>';
     document.getElementById("ig-modo").innerHTML = h;
     var titulo = document.querySelector("#explorer-oportunidades .explorer-title");
@@ -2271,7 +2403,7 @@ window.iniciarInforme = function (CONTACTS, OPTS) {
       root.id = "ig-root";
       root.innerHTML =
         '<div class="ig-filtros" id="ig-filtros"></div>' +
-        '<div class="ig-bloque"><h3>Embudo de los contactos del período</h3><p class="ig-hint">Contactos creados en GHL en el período y hasta dónde llegaron. Click en una etapa para ver esos clientes en el detalle.</p><div id="ig-embudo"></div></div>' +
+        '<div class="ig-bloque"><h3>Embudo de los contactos del período</h3><p class="ig-hint">Hasta dónde llegaron los contactos que entraron a GHL en el período. Click en una etapa para ver esos clientes en el detalle.</p><div id="ig-embudo"></div></div>' +
         '<div class="ig-bloque" id="ig-bloque1"><h3>1 · Oportunidades (NetSuite)</h3><div id="ig-b1"></div></div>' +
         '<div class="ig-bloque" id="ig-bloque2"><h3>2 · Contactos recibidos en GHL en el período</h3><div id="ig-b2"></div></div>' +
         '<div class="ig-bloque" id="ig-bloque3"><h3>3 · Detalle de clientes</h3><div id="ig-modo"></div><div id="ig-detalle"></div></div>';
@@ -2279,6 +2411,7 @@ window.iniciarInforme = function (CONTACTS, OPTS) {
       if (caveat && caveat.nextSibling) panel.insertBefore(root, caveat.nextSibling); else panel.appendChild(root);
       if (ex) document.getElementById("ig-detalle").appendChild(ex);
     }
+    igTooltips();
     igRenderFiltros();
     igRenderEmbudo();
     igRenderBloque1();
