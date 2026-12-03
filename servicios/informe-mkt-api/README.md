@@ -77,6 +77,7 @@ La web no expone el código del servicio: `serve.json` en la raíz redirige `/se
 `app/corrida_programada.py` hace lo mismo que el botón, con el rango calculado en hora de Argentina:
 
 - Siempre corre del 1 del mes en curso a hoy.
+- Desde el 03/12/2026 es una **actualización rápida** (como el botón sin la casilla *Incluir visitas, presupuestos y Auditoría*): no trae visitas, presupuestos ni clientes de NetSuite para la Auditoría. Esos datos se cargan con una manual con la casilla tildada o con `--completa`. Se cambió porque los días con dos rangos superaba el Timeout de la tarea en Coolify (300 s por defecto).
 - En los primeros 3 días hábiles del mes (`DIAS_HABILES_MES_ANTERIOR`), antes corre el mes anterior completo para tomar los cierres tardíos. Lo corre primero para que la página muestre el mes en curso.
 - Si hay una actualización manual en curso, espera hasta 20 minutos (`MINUTOS_ESPERA_EN_CURSO`).
 - En el historial figura como **Automática** (columna `origen`, migración 20).
@@ -96,7 +97,7 @@ python -m app.corrida_programada --simular
 python -m app.corrida_programada --desde 2026-10-01 --hasta 2026-10-06
 ```
 
-`--simular` muestra los rangos que correría sin ejecutar nada. `--forzar` corre aunque sea sábado o domingo.
+`--simular` muestra los rangos que correría sin ejecutar nada. `--forzar` corre aunque sea sábado o domingo. `--completa` incluye visitas, presupuestos y Auditoría (conviene subir el Timeout de la tarea si se usa).
 
 ## Prueba rápida sin la web
 

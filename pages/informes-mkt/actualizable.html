@@ -427,7 +427,7 @@ details.cv-det summary { cursor: pointer; color: var(--navy); font-weight: 700; 
         </div>
         <div class="upd-panel-seccion">
           <div class="upd-panel-titulo">Actualizaciones anteriores</div>
-          <div class="upd-panel-ayuda">Además del botón, el informe se actualiza solo de lunes a viernes a las 16 hs (del 1 del mes a hoy). Se conservan las últimas 40. Cada actualización suma sus datos a la base: con <strong>Período del informe</strong> se puede ver cualquier rango ya cargado. Con <strong>Ver</strong> se abre el informe tal como quedó en esa actualización.</div>
+          <div class="upd-panel-ayuda">Además del botón, el informe se actualiza solo de lunes a viernes a las 16 hs (del 1 del mes a hoy, actualización rápida: sin visitas, presupuestos ni Auditoría). Se conservan las últimas 40. Cada actualización suma sus datos a la base: con <strong>Período del informe</strong> se puede ver cualquier rango ya cargado. Con <strong>Ver</strong> se abre el informe tal como quedó en esa actualización.</div>
           <div class="upd-hist-scroll">
             <table class="upd-hist">
               <thead><tr><th>Actualizada el</th><th>Rango</th><th>Tipo</th><th>Estado</th><th>Duración</th><th>Usuario</th><th>Detalle</th><th></th></tr></thead>
@@ -2496,7 +2496,7 @@ window.iniciarInforme = function (CONTACTS, OPTS) {
         "<strong>Auditoría</strong> de la integración."
       : "<strong>Actualización rápida</strong> (solo Informe general): no trae visitas, presupuestos ni Auditoría. " +
         "La tabla <strong>Visitas y presupuestos por vendedor</strong> y la Auditoría muestran lo de la última " +
-        "actualización completa (la automática de las 16 hs o una manual con esta casilla tildada). " +
+        "actualización completa (una manual con esta casilla tildada; la automática de las 16 hs es rápida). " +
         "Tildala si necesitás esos datos al día.";
   }
   function bloquear(b) {

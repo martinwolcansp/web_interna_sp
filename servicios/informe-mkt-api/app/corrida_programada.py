@@ -4,7 +4,13 @@
 # de lunes a viernes a las 16 hs:
 #     python -m app.corrida_programada
 #
-# Hace lo mismo que el boton "Actualizar" de la web, con el rango calculado:
+# Hace lo mismo que el boton "Actualizar" de la web, con el rango calculado.
+# Desde el 03/12/2026 es una actualizacion RAPIDA (igual que el boton sin la
+# casilla "Incluir visitas, presupuestos y Auditoria"): no trae visitas,
+# presupuestos ni clientes de NetSuite para la Auditoria. Asi entra en el
+# Timeout de la tarea de Coolify (los dias con dos rangos se cortaba). Esos
+# datos se cargan con una manual con la casilla tildada, o con --completa.
+#
 #   - Siempre: del 1 del mes en curso a hoy (hora de Argentina).
 #   - En los primeros DIAS_HABILES_MES_ANTERIOR dias habiles del mes, antes
 #     corre el mes anterior completo, para tomar los cierres tardios. Se corre
@@ -21,6 +27,7 @@
 # Prueba manual (desde la carpeta del servicio, con el .env):
 #     python -m app.corrida_programada --simular
 #     python -m app.corrida_programada --desde 2026-10-01 --hasta 2026-10-06
+#     python -m app.corrida_programada --completa   (con visitas, presupuestos y Auditoria)
 #
 # Sale con codigo 1 si alguna corrida termino con error o no se pudo hacer,
 # asi Coolify la marca como fallida.
@@ -78,7 +85,7 @@ def esperar_libre(token):
         time.sleep(SEGUNDOS_ENTRE_CONSULTAS)
 
 
-def correr_rango(desde, hasta):
+def correr_rango(desde, hasta, completa=False):
     """Una corrida completa. Devuelve True si termino OK."""
     # Sesion nueva por rango: el access token de Supabase vence (por defecto en 1 hora).
     token = sb.iniciar_sesion(config.INFORME_BOT_EMAIL, config.INFORME_BOT_PASSWORD)
@@ -98,8 +105,8 @@ def correr_rango(desde, hasta):
             logger.error("No se pudo crear la corrida %s a %s: hay otra en curso.", desde, hasta)
             return False
 
-    logger.info("Corrida %s: %s a %s.", corrida["id"], desde, hasta)
-    job.ejecutar(corrida["id"], token, desde, hasta)  # registra OK/error en la tabla
+    logger.info("Corrida %s: %s a %s (%s).", corrida["id"], desde, hasta, "completa" if completa else "rapida")
+    job.ejecutar(corrida["id"], token, desde, hasta, completa=completa)  # registra OK/error en la tabla
 
     final = sb.estado_corrida(token, corrida["id"]) or {}
     if final.get("estado") == "ok":
@@ -118,6 +125,8 @@ def main(argv=None):
     parser.add_argument("--hasta", type=date.fromisoformat, help="AAAA-MM-DD")
     parser.add_argument("--simular", action="store_true", help="muestra los rangos que correria y termina")
     parser.add_argument("--forzar", action="store_true", help="corre aunque hoy sea sabado o domingo")
+    parser.add_argument("--completa", action="store_true",
+                        help="incluye visitas, presupuestos y Auditoria (por defecto, actualizacion rapida)")
     args = parser.parse_args(argv)
 
     hoy = hoy_argentina()
@@ -133,7 +142,8 @@ def main(argv=None):
             return 0
         rangos = rangos_del_dia(hoy)
 
-    logger.info("Hoy %s. Rangos: %s", hoy, ", ".join(f"{d} a {h}" for d, h in rangos))
+    logger.info("Hoy %s. Rangos: %s. Actualizacion %s.", hoy, ", ".join(f"{d} a {h}" for d, h in rangos),
+                "completa" if args.completa else "rapida")
     if args.simular:
         return 0
 
@@ -144,7 +154,7 @@ def main(argv=None):
     fallidas = 0
     for desde, hasta in rangos:
         try:
-            if not correr_rango(desde, hasta):
+            if not correr_rango(desde, hasta, completa=args.completa):
                 fallidas += 1
         except Exception:
             logger.exception("Fallo la actualizacion %s a %s", desde, hasta)
