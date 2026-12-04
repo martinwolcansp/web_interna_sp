@@ -85,6 +85,14 @@ main { background: var(--surface); border: 1px solid var(--rule); border-radius:
 .chart-legend-wrap { display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
 .legend-item { display: inline-flex; align-items: center; gap: 8px; }
 .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; }
+/* Tortas que filtran el detalle */
+.torta-clic { cursor: pointer; }
+circle.torta-clic:hover { stroke-width: 32; }
+.legend-item.torta-clic { padding: 1px 6px; margin: -1px -6px; border-radius: 4px; }
+.legend-item.torta-clic:hover { background: #dfe6f2; }
+.legend-item.torta-clic.torta-sel, .legend-item.torta-clic.torta-sel:hover { background: var(--orange); color: #fff; }
+.legend-item.torta-sel strong { color: #fff; }
+circle.torta-off, .legend-item.torta-off { opacity: .35; }
 
 /* Filtros con casillas (estilo segmentador de Power BI) */
 .filtros { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 12px; margin: 0 0 18px; background: var(--light-fill); border-left: 4px solid var(--navy); border-radius: 0 6px 6px 0; }
@@ -313,6 +321,7 @@ main.main--cargando { opacity: .35; pointer-events: none; }
         <button type="button" class="xls-btn" id="xls-enc" title="Resumen por mes, encuestas por estado y detalle de encuestas, con el Año y Mes elegidos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg> Descargar Excel</button>
       </div>
       <div class="kpi-row" id="kpi-enc"></div>
+      <p class="bloque-ayuda">Hacé click en un número de la tabla o en una porción (o su leyenda) de las tortas para ver esas encuestas en el detalle de abajo. Los filtros se combinan; otro click en lo mismo lo quita.</p>
 
       <div class="grid-2">
         <div class="bloque">
@@ -330,6 +339,7 @@ main.main--cargando { opacity: .35; pointer-events: none; }
 
       <div class="bloque">
         <h3>Detalle de encuestas</h3>
+        <div class="sel-chip" id="sel-enc" hidden></div>
         <div class="filtros filtros--detalle" id="filtros-detalle-enc">
           <span class="filtros-titulo">Filtrar detalle</span>
         </div>
@@ -557,8 +567,10 @@ main.main--cargando { opacity: .35; pointer-events: none; }
       var attrs = "";
       if (opciones.grupo && n) {
         cls.push("pv-clic");
-        if (SEL && SEL.g === opciones.grupo && SEL.f === fila && SEL.m === mes) cls.push("pv-sel");
-        attrs = ' data-g="' + esc(opciones.grupo) + '" data-f="' + esc(fila) + '" data-m="' + esc(mes) + '" title="Ver estos relevamientos en el detalle"';
+        var sel = "sel" in opciones ? opciones.sel : SEL;
+        if (sel && sel.g === opciones.grupo && sel.f === fila && sel.m === mes) cls.push("pv-sel");
+        attrs = ' data-g="' + esc(opciones.grupo) + '" data-f="' + esc(fila) + '" data-m="' + esc(mes) + '" title="' +
+          esc(opciones.tituloClic || "Ver estos relevamientos en el detalle") + '"';
       }
       return '<td class="' + cls.join(" ") + '"' + attrs + ">" + n + "</td>";
     }
@@ -595,7 +607,10 @@ main.main--cargando { opacity: .35; pointer-events: none; }
   // =====================================================================
   // Torta (mismo dibujo que el informe MKT)
   // =====================================================================
-  function torta(titulo, pares, nLabel, colores) {
+  // opciones.grupo: cada porcion y su leyenda son clickeables (data-tg / data-tv)
+  // y filtran el detalle; opciones.sel = valor elegido (las demas se atenuan).
+  function torta(titulo, pares, nLabel, colores, opciones) {
+    opciones = opciones || {};
     var total = pares.reduce(function (s, p) { return s + p[1]; }, 0);
     if (!total) return '<div class="donut-block"><div class="donut-block-title">' + esc(titulo) + '</div><div class="vacio">Sin datos.</div></div>';
     var r = 76, cx = 90, cy = 90, circ = 2 * Math.PI * r, offset = 0, segs = "", ley = "";
@@ -603,10 +618,15 @@ main.main--cargando { opacity: .35; pointer-events: none; }
       if (!p[1]) return;
       var color = (colores && colores[p[0]]) || PALETA[i % PALETA.length];
       var largo = circ * p[1] / total, porc = (100 * p[1] / total).toFixed(1);
-      segs += '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="' + color + '" stroke-width="28" stroke-dasharray="' +
+      var clic = "", cls = "";
+      if (opciones.grupo) {
+        cls = "torta-clic" + (opciones.sel ? (opciones.sel === p[0] ? " torta-sel" : " torta-off") : "");
+        clic = ' data-tg="' + esc(opciones.grupo) + '" data-tv="' + esc(p[0]) + '"';
+      }
+      segs += '<circle' + (cls ? ' class="' + cls + '"' : "") + clic + ' cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="' + color + '" stroke-width="28" stroke-dasharray="' +
         largo.toFixed(2) + " " + (circ - largo).toFixed(2) + '" stroke-dashoffset="-' + offset.toFixed(2) + '" transform="rotate(-90 ' + cx + " " + cy +
         ')"><title>' + esc(p[0]) + ": " + p[1] + " (" + porc + "%)</title></circle>";
-      ley += '<span class="legend-item"><span class="swatch" style="background:' + color + '"></span>' + esc(p[0]) + ": <strong>" + p[1] + "</strong> (" + porc + "%)</span>";
+      ley += '<span class="legend-item' + (cls ? " " + cls : "") + '"' + clic + (clic ? ' title="Ver estas encuestas en el detalle"' : "") + '><span class="swatch" style="background:' + color + '"></span>' + esc(p[0]) + ": <strong>" + p[1] + "</strong> (" + porc + "%)</span>";
       offset += largo;
     });
     return '<div class="donut-block"><div class="donut-block-title">' + esc(titulo) + " &middot; n=" + total + '</div><div class="donut-flex">' +
@@ -1072,6 +1092,66 @@ main.main--cargando { opacity: .35; pointer-events: none; }
   // =====================================================================
   var filtroEnc, tablaEnc;
 
+  // Filtros del detalle elegidos con click en la tabla y las tortas de arriba.
+  //   matriz: {g, f: estado ("" = todos), m: "AAAA-MM" ("" = todos)}
+  //   estado / calificacion / expectativa: valor de la porcion elegida
+  var SELENC;
+  function limpiarSelEnc() { SELENC = { matriz: null, estado: null, calificacion: null, expectativa: null }; }
+  limpiarSelEnc();
+  var NOMBRE_SEL_ENC = { estado: "Estado", calificacion: "Calificación", expectativa: "Expectativa" };
+
+  function pasaSelEnc(e) {
+    var mz = SELENC.matriz;
+    if (mz && ((mz.f && e.estado !== mz.f) || (mz.m && anioMes(e.fecha) !== mz.m))) return false;
+    if (SELENC.estado && e.estado !== SELENC.estado) return false;
+    // Calificacion y expectativa: las tortas cuentan solo las finalizadas.
+    if (SELENC.calificacion && (e.estado !== "Finalizada" || opcion(e.calificacion, CALIFICACIONES) !== SELENC.calificacion)) return false;
+    if (SELENC.expectativa && (e.estado !== "Finalizada" || opcion(e.expectativa, EXPECTATIVAS) !== SELENC.expectativa)) return false;
+    return true;
+  }
+
+  function pintarSelEnc() {
+    var partes = [], mz = SELENC.matriz;
+    if (mz) partes.push("<strong>" + esc(mz.f || "Todos los estados") + "</strong>" + (mz.m ? " en " + esc(etiquetaMes(mz.m)) : ""));
+    ["estado", "calificacion", "expectativa"].forEach(function (k) {
+      if (SELENC[k]) partes.push(NOMBRE_SEL_ENC[k] + ": <strong>" + esc(SELENC[k]) + "</strong>");
+    });
+    var chip = $("sel-enc");
+    chip.hidden = !partes.length;
+    if (partes.length) {
+      chip.innerHTML = "<span>Filtrado por: " + partes.join(" · ") + "</span>" +
+        '<button type="button" id="sel-enc-quitar">Quitar filtro &times;</button>';
+      $("sel-enc-quitar").addEventListener("click", function () { limpiarSelEnc(); pintarEncuestas(); });
+    }
+  }
+
+  // Lleva la pantalla hasta el elemento si no esta a la vista. La pagina vive en
+  // un iframe sin scroll propio: la posicion se mide en la ventana contenedora.
+  function mostrarEnPantalla(el) {
+    var r = el.getBoundingClientRect(), arriba = r.top, alto = window.innerHeight;
+    try {
+      if (window.frameElement) { arriba += window.frameElement.getBoundingClientRect().top; alto = window.parent.innerHeight; }
+    } catch (err) { /* otro origen: se usa la propia ventana */ }
+    if (arriba > alto - 80 || arriba + r.height < 0) el.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function clicEncuestas(ev) {
+    var td = ev.target.closest("td.pv-clic");
+    var porcion = ev.target.closest("[data-tg]");
+    if (td) {
+      var nueva = { g: td.getAttribute("data-g"), f: td.getAttribute("data-f"), m: td.getAttribute("data-m") };
+      var mz = SELENC.matriz;
+      SELENC.matriz = mz && mz.f === nueva.f && mz.m === nueva.m ? null : nueva;
+    } else if (porcion) {
+      var g = porcion.getAttribute("data-tg"), v = porcion.getAttribute("data-tv");
+      SELENC[g] = SELENC[g] === v ? null : v;
+    } else {
+      return;
+    }
+    pintarEncuestas();
+    if (!$("sel-enc").hidden) mostrarEnPantalla($("sel-enc"));
+  }
+
   // "llamado" si pide llamado; "negativa" si califico Mala o la expectativa
   // es No las cumplió; null si no tiene alerta.
   function alertaEncuesta(e) {
@@ -1103,21 +1183,37 @@ main.main--cargando { opacity: .35; pointer-events: none; }
     });
     [relevPorGhl, relevPorCaso].forEach(function (m) { Object.keys(m).forEach(function (k) { m[k].sort(porFecha); }); });
   }
-  // Si la encuesta tiene caso de instalacion (el mas reciente del cliente
-  // asignado al Jefe de Instalaciones - Alarmas Nuevas), la accion es cualquier
-  // relevamiento Comunicación Cliente de ese caso, sin mirar la fecha: a veces
-  // se agrega la accion a un relevamiento cargado antes de la encuesta.
-  // Sin caso, se busca en cualquier caso del cliente desde la fecha de la encuesta.
+  // Casos de instalacion del cliente (asignados al Jefe de Instalaciones -
+  // Alarmas Nuevas) en orden de busqueda: los creados hasta la fecha de la
+  // encuesta, del mas reciente al mas viejo, y despues los posteriores. Lo arma
+  // el servicio (casos_ns); con datos viejos se usa solo caso_ns_id.
+  function casosDeEncuesta(e) {
+    if (e.casos_ns && e.casos_ns.length) return e.casos_ns;
+    return e.caso_ns_id ? [{ id: e.caso_ns_id, numero: e.caso_ns, fecha: e.caso_ns_fecha }] : [];
+  }
+  // Caso de la encuesta: el primero de la lista que tiene un relevamiento
+  // Comunicación Cliente; si ninguno tiene, el primero (donde cargarla).
+  function casoDeEncuesta(e) {
+    var casos = casosDeEncuesta(e);
+    for (var i = 0; i < casos.length; i++) if (relevPorCaso[casos[i].id]) return casos[i];
+    return casos[0] || null;
+  }
+  // Accion: los relevamientos Comunicación Cliente del caso de la encuesta, sin
+  // mirar la fecha (a veces se agrega la accion a un relevamiento cargado antes
+  // de la encuesta). Sin casos, se busca en cualquier caso del cliente desde la
+  // fecha de la encuesta.
   function accionesDeEncuesta(e) {
-    if (e.caso_ns_id) return (relevPorCaso[e.caso_ns_id] || []).slice();
+    var c = casoDeEncuesta(e);
+    if (c) return (relevPorCaso[c.id] || []).slice();
     return (relevPorGhl[e.contact_id] || []).filter(function (r) {
       return !e.fecha || !r.fecha_creacion || r.fecha_creacion >= e.fecha;
     });
   }
   // Relevamientos que definen la prioridad de la encuesta: todos los del caso de
-  // instalacion de la encuesta; sin caso, los relevamientos de su accion posventa.
+  // la encuesta; sin caso, los relevamientos de su accion posventa.
   function relevPrioridadEncuesta(e) {
-    return e.caso_ns_id ? (relevTodosPorCaso[e.caso_ns_id] || []) : (e._acciones || []);
+    var c = casoDeEncuesta(e);
+    return c ? (relevTodosPorCaso[c.id] || []) : (e._acciones || []);
   }
   function prioridadEncuesta(e) {
     return relevPrioridadEncuesta(e).reduce(function (m, r) { var p = prioDe(r); return p.rango < m.rango ? p : m; }, SIN_PRIORIDAD);
@@ -1131,12 +1227,13 @@ main.main--cargando { opacity: .35; pointer-events: none; }
     return rs.some(function (r) { return filtroPrioEnc.pasa(prioDe(r).id); });
   }
   function htmlCaso(e) {
-    if (!e.caso_ns_id) return "";
-    return '<span class="accion-det">en <a class="accion-link" href="' + URL_CASO + encodeURIComponent(e.caso_ns_id) +
-      '" target="_blank" rel="noopener" title="Caso de instalación más reciente del cliente' +
-      (e.caso_ns_fecha ? " (creado el " + esc(fmtDia(e.caso_ns_fecha)) + ")" : "") +
-      (e.caso_ns_cant > 1 ? "; el cliente tiene " + e.caso_ns_cant + " casos de instalación" : "") + '">' +
-      esc(e.caso_ns || e.caso_ns_id) + " ↗</a></span>";
+    var c = casoDeEncuesta(e), n = casosDeEncuesta(e).length;
+    if (!c) return "";
+    return '<span class="accion-det">en <a class="accion-link" href="' + URL_CASO + encodeURIComponent(c.id) +
+      '" target="_blank" rel="noopener" title="Caso de instalación más reciente del cliente hasta la encuesta' +
+      (c.fecha ? " (creado el " + esc(fmtDia(c.fecha)) + ")" : "") +
+      (n > 1 ? "; ninguno de sus " + n + " casos de instalación tiene la acción" : "") + '">' +
+      esc(c.numero || c.id) + " ↗</a></span>";
   }
   function htmlCliente(e) {
     if (!e.cliente_ns_id) return '<span class="sin-cliente" title="Ningún cliente de NetSuite tiene este ID de GHL">Sin vincular</span>';
@@ -1178,15 +1275,19 @@ main.main--cargando { opacity: .35; pointer-events: none; }
       porEstado[e.estado][m] = (porEstado[e.estado][m] || 0) + 1;
     });
     $("pv-enc-estado").innerHTML = matriz("Estado", ["Enviada", "Finalizada"].filter(function (k) { return porEstado[k]; }),
-      mesesDe(enc, "fecha"), function (k, m) { return porEstado[k][m]; });
+      mesesDe(enc, "fecha"), function (k, m) { return porEstado[k][m]; },
+      { grupo: "enc-estado", sel: SELENC.matriz, tituloClic: "Ver estas encuestas en el detalle" });
 
     $("donut-estado").innerHTML = torta("Estado de las encuestas", ordenarPares(contar(enc, function (e) { return e.estado; }), ["Finalizada", "Enviada"]),
-      "encuestas", { "Finalizada": "#2a9d5c", "Enviada": "#2a78d6" });
+      "encuestas", { "Finalizada": "#2a9d5c", "Enviada": "#2a78d6" }, { grupo: "estado", sel: SELENC.estado });
 
     var resto = ["Otra respuesta", "Sin respuesta"];
     $("donuts-resultado").innerHTML =
-      torta("Calificación", ordenarPares(contar(fin, function (e) { return opcion(e.calificacion, CALIFICACIONES); }), CALIFICACIONES.concat(resto)), "finalizadas", COLOR_RESULTADO) +
-      torta("Expectativa", ordenarPares(contar(fin, function (e) { return opcion(e.expectativa, EXPECTATIVAS); }), EXPECTATIVAS.concat(resto)), "finalizadas", COLOR_RESULTADO);
+      torta("Calificación", ordenarPares(contar(fin, function (e) { return opcion(e.calificacion, CALIFICACIONES); }), CALIFICACIONES.concat(resto)), "finalizadas", COLOR_RESULTADO,
+        { grupo: "calificacion", sel: SELENC.calificacion }) +
+      torta("Expectativa", ordenarPares(contar(fin, function (e) { return opcion(e.expectativa, EXPECTATIVAS); }), EXPECTATIVAS.concat(resto)), "finalizadas", COLOR_RESULTADO,
+        { grupo: "expectativa", sel: SELENC.expectativa });
+    pintarSelEnc();
 
     enc.forEach(function (e) {
       e._alerta = alertaEncuesta(e); e._acciones = accionesDeEncuesta(e); e._accion = e._acciones[0] || null;
@@ -1499,14 +1600,15 @@ main.main--cargando { opacity: .35; pointer-events: none; }
       { titulo: "Realizó la acción", ancho: 24 }, { titulo: "Otros relevamientos Comunicación Cliente", ancho: 16 },
     ], orden.map(function (e) {
       var x = info.get(e), r = x.acciones[0] || null;
-      var pe = relevPrioridadEncuesta({ caso_ns_id: e.caso_ns_id, _acciones: x.acciones })
+      var cx = casoDeEncuesta(e);
+      var pe = relevPrioridadEncuesta(Object.assign({}, e, { _acciones: x.acciones }))
         .reduce(function (m, rr) { var p = prioDe(rr); return p.rango < m.rango ? p : m; }, SIN_PRIORIDAD);
       return [
         pe.color ? pe.nombre : null,
         e.contacto,
         e.cliente_ns_id ? xlLink(e.cliente_ns || e.cliente_ns_id, URL_CLIENTE + encodeURIComponent(e.cliente_ns_id)) : "Sin vincular",
         e.cliente_ns_nombre, xlFecha(e.fecha), e.estado, e.calificacion, e.expectativa, e.comentarios, ALERTA[x.alerta] || null,
-        e.caso_ns_id ? xlLink(e.caso_ns || e.caso_ns_id, URL_CASO + encodeURIComponent(e.caso_ns_id)) : null,
+        cx ? xlLink(cx.numero || cx.id, URL_CASO + encodeURIComponent(cx.id)) : null,
         r ? xlLink(fmtDia(r.fecha_creacion), URL_RELEVAMIENTO + encodeURIComponent(r.relevamiento_id)) : x.alerta ? "Sin acción" : null,
         r ? r.numero_caso : null, r ? r.realizo : null, x.acciones.length > 1 ? x.acciones.length - 1 : null,
       ];
@@ -1561,7 +1663,7 @@ main.main--cargando { opacity: .35; pointer-events: none; }
       // Tabla comun: solo los casos del alcance de Posventa / Instalaciones (asignado 133).
       leerTodo("ind_caso_instalacion", "caso_id,numero,id_inst,fecha_fin_inst,tipo_posventa", "caso_id", ["alcance", "instalaciones"]),
       leerTodo("ind_posventa_relevamiento", "relevamiento_id,fecha_creacion,numero_caso,empresa,nro_cuenta,acciones,comentarios,tipo_posventa,realizo,id_cliente_ghl,caso_id,prioridad_id,prioridad,area_caso,asignado_a,cliente_id,cliente_origen", "relevamiento_id"),
-      leerTodo("ind_posventa_encuesta", "contact_id,contacto,estado,fecha,calificacion,expectativa,comentarios,cliente_ns_id,cliente_ns,cliente_ns_nombre,cliente_ns_cant,caso_ns_id,caso_ns,caso_ns_fecha,caso_ns_cant", "contact_id"),
+      leerTodo("ind_posventa_encuesta", "contact_id,contacto,estado,fecha,calificacion,expectativa,comentarios,cliente_ns_id,cliente_ns,cliente_ns_nombre,cliente_ns_cant,caso_ns_id,caso_ns,caso_ns_fecha,caso_ns_cant,casos_ns", "contact_id"),
       leerTodo("ind_posventa_prioridad", "id,nombre,rango,color", "id"),
     ]);
     DATOS.casos = res[0]; DATOS.relev = res[1]; DATOS.enc = res[2]; DATOS.prio = res[3];
@@ -1574,7 +1676,8 @@ main.main--cargando { opacity: .35; pointer-events: none; }
       DATOS.relev.map(function (r) { return r.fecha_creacion; }).concat(DATOS.casos.map(function (c) { return c.fecha_fin_inst; })),
       cambioPeriodoInst);
     SEL = null;
-    filtroEnc = crearFiltrosPeriodo("filtros-enc", DATOS.enc.map(function (e) { return e.fecha; }), pintarEncuestas);
+    filtroEnc = crearFiltrosPeriodo("filtros-enc", DATOS.enc.map(function (e) { return e.fecha; }), function () { limpiarSelEnc(); pintarEncuestas(); });
+    limpiarSelEnc();
     if (!iniciado) {
       iniciado = true;
       tablaRelev = crearTablaCasos("tabla-relev", "buscar-relev", "cuenta-relev");
@@ -1593,10 +1696,10 @@ main.main--cargando { opacity: .35; pointer-events: none; }
         { titulo: "Acción posventa", html: htmlAccion,
           valor: function (e) { return e._accion ? fmtDia(e._accion.fecha_creacion) : e._alerta ? "Sin acción" : ""; },
           orden: function (e) { return e._accion ? "2" + e._accion.fecha_creacion : e._alerta ? "1" : "0"; } },
-      ], function (e) { return [e.contacto, e.cliente_ns, e.cliente_ns_nombre, e.estado, e.calificacion, e.expectativa, e.comentarios, e.caso_ns, e._accion ? "" : e._alerta ? "sin acción" : ""].join(" "); }, {
+      ], function (e) { return [e.contacto, e.cliente_ns, e.cliente_ns_nombre, e.estado, e.calificacion, e.expectativa, e.comentarios, (casoDeEncuesta(e) || {}).numero, e._accion ? "" : e._alerta ? "sin acción" : ""].join(" "); }, {
         claseFila: function (e) { return [e._alerta ? "fila-" + e._alerta : "", e._prio.color ? "fila-prio" : ""].join(" ").trim(); },
         estiloFila: function (e) { return e._prio.color ? "--prio:" + e._prio.color : ""; },
-        filtro: function (e) { return (!$("solo-llamado-enc").checked || e._alerta === "llamado") && pasaPrioEncuesta(e); },
+        filtro: function (e) { return (!$("solo-llamado-enc").checked || e._alerta === "llamado") && pasaPrioEncuesta(e) && pasaSelEnc(e); },
       });
       $("solo-llamado-enc").addEventListener("change", function () { tablaEnc.repintar(); });
     }
@@ -1754,6 +1857,7 @@ main.main--cargando { opacity: .35; pointer-events: none; }
   // =====================================================================
   function iniciarPestanas() {
     $("panel-instalaciones").addEventListener("click", clicMatriz);
+    $("panel-encuestas").addEventListener("click", clicEncuestas);
     $("xls-inst").addEventListener("click", function () { exportar($("xls-inst"), excelInstalaciones); });
     $("xls-enc").addEventListener("click", function () { exportar($("xls-enc"), excelEncuestas); });
     document.querySelectorAll(".tab-btn").forEach(function (btn) {

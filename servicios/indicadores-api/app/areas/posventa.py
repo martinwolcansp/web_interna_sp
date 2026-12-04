@@ -315,16 +315,25 @@ def asignar_clientes_ns(filas, log):
     log(f"NetSuite: {vinculadas} de {len(filas)} encuestas con cliente vinculado"
         + (f"; {repetidos} ID de GHL estan en mas de un cliente." if repetidos else "."))
 
-    # Caso de instalacion de la encuesta: el mas reciente del cliente creado
-    # hasta la fecha de la encuesta (la encuesta sale despues de instalar).
-    # Si no hay ninguno anterior, el mas reciente. Ahi se busca la accion.
+    # Casos de instalacion de la encuesta, en orden de busqueda de la accion:
+    # primero los creados hasta la fecha de la encuesta, del mas reciente al
+    # mas viejo (la encuesta sale despues de instalar); despues los creados
+    # luego de la encuesta, del mas viejo al mas nuevo. La pagina recorre la
+    # lista (casos_ns) y muestra la accion del primer caso que tenga una.
+    # caso_ns_* es el primero de la lista (donde corresponde cargar la accion).
     casos_por_ghl = {}
     for c in filas_casos:
         casos_por_ghl.setdefault(c["id_ghl"], []).append(c)
     for f in filas:
         casos = sorted(casos_por_ghl.get(f["contact_id"], []), key=lambda c: (c.get("fecha") or "", int(c["caso_id"])))
-        previos = [c for c in casos if f.get("fecha") and (c.get("fecha") or "") <= f["fecha"]]
-        caso = (previos or casos or [{}])[-1]
+        if f.get("fecha"):
+            previos = [c for c in casos if (c.get("fecha") or "") <= f["fecha"]]
+            posteriores = [c for c in casos if (c.get("fecha") or "") > f["fecha"]]
+            orden = previos[::-1] + posteriores
+        else:
+            orden = casos[::-1]
+        f["casos_ns"] = [{"id": int(c["caso_id"]), "numero": _texto(c.get("numero")), "fecha": c.get("fecha")} for c in orden]
+        caso = orden[0] if orden else {}
         f["caso_ns_id"] = int(caso["caso_id"]) if caso.get("caso_id") else None
         f["caso_ns"] = _texto(caso.get("numero"))
         f["caso_ns_fecha"] = caso.get("fecha")
