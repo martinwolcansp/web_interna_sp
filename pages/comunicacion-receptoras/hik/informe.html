@@ -1,9 +1,12 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>Comunicación HIK-IP RECEIVER PRO</title>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Comunicación HIK-IP RECEIVER PRO — SP Seguridad</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
   :root{
     color-scheme: light;
@@ -13,7 +16,7 @@
     --accent:#2a78d6;
     --cat-test:#2a78d6; --cat-ap:#eb6834; --cat-anu:#4a3aa7; --cat-alarma:#e34948;
     --cat-fcom:#eda100; --cat-fenerg:#e87ba4; --cat-rest:#008300; --cat-otros:#1baf7a;
-    --line:#2a78d6;
+    --via-tel:#2a78d6; --via-ip:#1baf7a;
     --good:#0ca30c; --warning:#b8790a; --critical:#d03b3b;
     --good-bg:#e4f5e1; --warning-bg:#fbead0; --critical-bg:#fbe3e1;
     --shadow: 0 1px 2px rgba(11,11,11,0.06), 0 1px 1px rgba(11,11,11,0.04);
@@ -27,7 +30,7 @@
       --accent:#3987e5;
       --cat-test:#3987e5; --cat-ap:#d95926; --cat-anu:#9085e9; --cat-alarma:#e66767;
       --cat-fcom:#c98500; --cat-fenerg:#d55181; --cat-rest:#1f9e1f; --cat-otros:#199e70;
-      --line:#3987e5;
+      --via-tel:#3987e5; --via-ip:#199e70;
       --good:#3fc23f; --warning:#fab219; --critical:#e66767;
       --good-bg:#123018; --warning-bg:#3a2c0d; --critical-bg:#3a1414;
       --shadow: 0 1px 2px rgba(0,0,0,0.5);
@@ -41,24 +44,24 @@
     --accent:#3987e5;
     --cat-test:#3987e5; --cat-ap:#d95926; --cat-anu:#9085e9; --cat-alarma:#e66767;
     --cat-fcom:#c98500; --cat-fenerg:#d55181; --cat-rest:#1f9e1f; --cat-otros:#199e70;
-    --line:#3987e5;
+    --via-tel:#3987e5; --via-ip:#199e70;
     --good:#3fc23f; --warning:#fab219; --critical:#e66767;
     --good-bg:#123018; --warning-bg:#3a2c0d; --critical-bg:#3a1414;
     --shadow: 0 1px 2px rgba(0,0,0,0.5);
   }
-
   *{box-sizing:border-box;}
-  body{background:var(--bg); color:var(--ink); font-family:"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-font-smoothing:antialiased;}
+  body{margin:0; background:var(--bg); color:var(--ink); font-family:"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-font-smoothing:antialiased;}
   h1,h2,h3{font-weight:600; text-wrap:balance; margin:0;}
   .mono{font-family:"IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace; font-variant-numeric:tabular-nums;}
   a{color:var(--accent);}
+  img{max-width:100%;}
 
   .app{max-width:1180px; margin:0 auto; padding-bottom:64px;}
 
   .console{background:linear-gradient(165deg, var(--navy) 0%, var(--navy-2) 100%); color:var(--on-navy); padding:28px 32px 24px; border-radius:0 0 14px 14px;}
   .eyebrow{font-size:12px; letter-spacing:.09em; text-transform:uppercase; color:var(--on-navy-muted); font-weight:600;}
   .console h1{font-size:24px; margin-top:6px; color:var(--on-navy); max-width:760px;}
-  .subtitle{margin:8px 0 0; color:var(--on-navy-muted); font-size:14px; max-width:640px; line-height:1.5;}
+  .subtitle{margin:8px 0 0; color:var(--on-navy-muted); font-size:14px; max-width:680px; line-height:1.5;}
   .kpi-row{display:flex; flex-wrap:wrap; gap:10px; margin-top:22px;}
   .kpi{background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.12); border-radius:10px; padding:12px 18px; min-width:150px; flex:1 1 150px;}
   .kpi.kpi-muted{background:rgba(255,255,255,0.03); border-color:rgba(255,255,255,0.08);}
@@ -67,18 +70,26 @@
   .kpi-label{display:block; font-size:12.5px; color:var(--on-navy-muted); margin-top:2px;}
 
   main{padding:24px 32px 0;}
+  .intro{color:var(--ink-2); font-size:14px; line-height:1.6; max-width:920px; margin:0 0 20px;}
 
   .grid-2{display:grid; grid-template-columns:1fr 1fr; gap:16px; align-items:stretch;}
   @media (max-width:860px){ .grid-2{grid-template-columns:1fr;} }
 
-  .card{background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:20px 22px; box-shadow:var(--shadow); display:flex; flex-direction:column;}
-  .card h2{font-size:15px; margin-bottom:14px;}
+  .card{background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:20px 22px; box-shadow:var(--shadow); display:flex; flex-direction:column; margin-bottom:16px;}
+  .card h2{font-size:15px; margin-bottom:4px;}
+  .card .card-sub{font-size:12px; color:var(--muted); margin:0 0 14px;}
 
   .bar-row{display:grid; grid-template-columns:150px 1fr 70px; align-items:center; gap:10px; margin-bottom:9px;}
   .bar-row .label{font-size:12.5px; color:var(--ink-2); text-align:right;}
   .bar-track{background:var(--surface-2); border-radius:4px; height:16px; overflow:hidden; position:relative;}
   .bar-fill{display:block; height:100%; border-radius:4px 0 0 4px; min-width:2px;}
   .bar-row .count{font-family:"IBM Plex Mono"; font-size:12.5px; color:var(--ink-2); font-variant-numeric:tabular-nums;}
+
+  .mini-bar-row{display:grid; grid-template-columns:110px 1fr 46px; align-items:center; gap:8px; margin-bottom:7px;}
+  .mini-bar-row .label{font-size:12px; color:var(--ink-2); text-align:right;}
+  .mini-bar-track{background:var(--surface-2); border-radius:4px; height:12px; overflow:hidden;}
+  .mini-bar-fill{display:block; height:100%; border-radius:4px 0 0 4px; min-width:2px;}
+  .mini-bar-row .count{font-family:"IBM Plex Mono"; font-size:12px; color:var(--ink-2); font-variant-numeric:tabular-nums; text-align:right;}
 
   .line-chart-wrap{position:relative; flex:1;}
   #trend-svg{width:100%; height:220px; display:block; overflow:visible;}
@@ -87,508 +98,268 @@
   .legend{display:flex; gap:16px; margin-top:10px; font-size:12.5px; color:var(--ink-2);}
   .legend-item{display:flex; align-items:center; gap:6px;}
   .legend-swatch{width:10px; height:10px; border-radius:2px;}
-  .chart-tooltip{position:absolute; pointer-events:none; background:var(--navy); color:var(--on-navy); font-size:11.5px; padding:6px 9px; border-radius:6px; line-height:1.5; box-shadow:var(--shadow); white-space:nowrap; transform:translate(-50%,-115%); z-index:5;}
-  .note{font-size:12px; color:var(--muted); margin-top:12px; line-height:1.5;}
+  .chart-tooltip{position:absolute; pointer-events:none; background:var(--navy); color:var(--on-navy); font-size:11.5px; padding:6px 9px; border-radius:6px; box-shadow:var(--shadow); white-space:nowrap; transform:translate(-50%,-115%); opacity:0; transition:opacity .1s;}
+  .chart-tooltip.visible{opacity:1;}
 
-  .table-card{margin-top:16px;}
-  .table-header{display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:4px;}
-  .table-header h2{margin-bottom:0;}
-  .filters{display:flex; flex-wrap:wrap; gap:8px;}
-  .filters input, .filters select{
-    font-family:inherit; font-size:13px; padding:7px 10px; border-radius:7px; border:1px solid var(--border);
-    background:var(--surface-2); color:var(--ink); outline:none;
-  }
-  .filters input{width:220px;}
-  .filters input:focus, .filters select:focus{border-color:var(--accent); box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);}
-  .btn-export{
-    display:inline-flex; align-items:center; gap:7px; font-family:inherit; font-size:13px; font-weight:500;
-    padding:7px 13px 7px 11px; border-radius:7px; border:1px solid var(--accent); background:var(--accent); color:#fff;
-    cursor:pointer; white-space:nowrap;
-  }
-  .btn-export:hover{filter:brightness(1.07);}
-  .btn-export:disabled{opacity:0.45; cursor:default; filter:none;}
-  .btn-export svg{flex:none;}
-  .export-msg{font-size:12px; color:var(--muted); margin:8px 0 0;}
-  .export-msg.is-error{color:var(--critical);}
-  .export-msg.is-ok{color:var(--good);}
-  .result-count{font-size:12.5px; color:var(--muted); margin:10px 0; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;}
+  .sinsenal-kpis{display:flex; gap:14px; flex-wrap:wrap; margin-bottom:16px;}
+  .sinsenal-kpi{background:var(--surface-2); border-radius:10px; padding:10px 16px; min-width:130px;}
+  .sinsenal-kpi .v{font-family:"IBM Plex Mono"; font-weight:600; font-size:19px;}
+  .sinsenal-kpi .l{font-size:11.5px; color:var(--muted); margin-top:2px;}
+  .sinsenal-grid{display:grid; grid-template-columns:1fr 1fr; gap:24px;}
+  @media (max-width:860px){ .sinsenal-grid{grid-template-columns:1fr;} }
+  .sinsenal-note{font-size:12px; color:var(--muted); margin:0 0 16px; line-height:1.6;}
 
-  .table-scroll{overflow-x:auto; border:1px solid var(--border); border-radius:10px;}
-  table{width:100%; border-collapse:collapse; font-size:13px; min-width:820px;}
-  thead th{
-    text-align:left; font-size:11px; text-transform:uppercase; letter-spacing:.05em; color:var(--muted);
-    font-weight:600; padding:10px 12px; border-bottom:1px solid var(--border); background:var(--surface-2);
-    position:sticky; top:0; cursor:pointer; user-select:none; white-space:nowrap;
-  }
-  thead th[data-sortable]:hover{color:var(--ink);}
-  thead th .arrow{opacity:0.5; font-size:10px; margin-left:3px;}
-  tbody td{padding:9px 12px; border-bottom:1px solid var(--border); vertical-align:top;}
-  tbody tr:last-child td{border-bottom:none;}
-  tbody tr.client-row{cursor:pointer;}
-  tbody tr.client-row:hover{background:var(--surface-2);}
-  .name-cell .name{font-weight:500;}
-  .name-cell .sub{font-size:11.5px; color:var(--muted); font-family:"IBM Plex Mono"; margin-top:1px;}
-  .status-pill{display:inline-flex; align-items:center; gap:6px; font-size:12px; padding:3px 9px; border-radius:99px; font-weight:500; white-space:nowrap;}
-  .status-dot{width:7px; height:7px; border-radius:50%; flex:none;}
-  .status-good{background:var(--good-bg); color:var(--good);}
-  .status-warning{background:var(--warning-bg); color:var(--warning);}
-  .status-critical{background:var(--critical-bg); color:var(--critical);}
-  .num-cell{font-family:"IBM Plex Mono"; font-variant-numeric:tabular-nums; text-align:right;}
-  .detail-row td{background:var(--surface-2); padding:16px 20px;}
-  .detail-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:14px;}
-  .detail-stat .k{font-size:11px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted);}
-  .detail-stat .v{font-family:"IBM Plex Mono"; font-size:14px; margin-top:2px; font-variant-numeric:tabular-nums;}
-  .chev{display:inline-block; transition:transform .15s ease; color:var(--muted); font-size:11px;}
-  tr.expanded .chev{transform:rotate(90deg);}
-
-  .pagination{display:flex; align-items:center; justify-content:center; gap:6px; margin-top:14px; font-size:13px;}
-  .pagination button{
-    font-family:"IBM Plex Mono"; border:1px solid var(--border); background:var(--surface); color:var(--ink-2);
-    padding:5px 11px; border-radius:6px; cursor:pointer;
-  }
-  .pagination button:hover:not(:disabled){border-color:var(--accent); color:var(--accent);}
-  .pagination button:disabled{opacity:0.35; cursor:default;}
-  .pagination .pg-info{color:var(--muted); font-family:"IBM Plex Mono"; padding:0 6px;}
-
-  .notes{margin:28px 0 8px; padding:18px 22px; background:var(--surface); border:1px solid var(--border); border-radius:12px;}
+  .notes{margin:0 0 16px; padding:18px 22px; background:var(--surface); border:1px solid var(--border); border-radius:12px;}
   .notes h3{font-size:13px; margin-bottom:10px;}
   .notes ul{margin:0; padding-left:18px; color:var(--ink-2); font-size:12.5px; line-height:1.7;}
   .notes li{margin-bottom:4px;}
 
-  @media (prefers-reduced-motion: reduce){ *{transition:none !important; animation:none !important;} }
-</style>
+  .links-card{margin:0 0 16px; padding:18px 22px; background:var(--surface); border:1px solid var(--border); border-radius:12px;}
+  .links-card h3{font-size:13px; margin-bottom:6px;}
+  .links-card p{font-size:12.5px; color:var(--ink-2); margin:0 0 12px; line-height:1.6;}
+  .links-card ul{margin:0; padding:0; list-style:none;}
+  .links-card li{margin-bottom:8px; font-size:13.5px;}
+  .links-card a{font-weight:500; text-decoration:none;}
+  .links-card a:hover{text-decoration:underline;}
 
+  .site-footer{padding:18px 32px 0; color:var(--muted); font-size:12px; display:flex; flex-wrap:wrap; gap:6px 18px; justify-content:space-between; border-top:1px solid var(--border); margin-top:8px;}
+  .site-footer a{color:var(--muted);}
+
+  @media (max-width:640px){ .console{padding:22px 18px 20px;} main{padding:20px 18px 0;} .site-footer{padding:18px 18px 0;} }
+
+  .tbl-wrap{overflow-x:auto;}
+  table.tbl{width:100%; border-collapse:collapse; font-size:12.5px;}
+  .tbl th{text-align:left; font-weight:600; color:var(--muted); font-size:11.5px; text-transform:uppercase; letter-spacing:.04em; padding:8px 10px; border-bottom:1px solid var(--border); white-space:nowrap; cursor:pointer; user-select:none;}
+  .tbl td{padding:8px 10px; border-bottom:1px solid var(--border); color:var(--ink-2); vertical-align:top;}
+  .tbl td.num, .tbl th.num{text-align:right; font-family:"IBM Plex Mono"; font-variant-numeric:tabular-nums;}
+  .tbl tr:last-child td{border-bottom:none;}
+  .rec-name{display:flex; align-items:center; gap:8px; color:var(--ink); font-weight:500;}
+  .rec-dot{width:9px; height:9px; border-radius:2px; flex:none;}
+  .rec-sub{font-size:11.5px; color:var(--muted); margin-top:2px;}
+  .delta-up{color:var(--good);} .delta-down{color:var(--critical);} .delta-na{color:var(--muted);}
+  .pill{display:inline-block; font-size:11px; padding:2px 8px; border-radius:20px; font-weight:500; white-space:nowrap;}
+  .pill-w{background:var(--warning-bg); color:var(--warning);} .pill-c{background:var(--critical-bg); color:var(--critical);}
+  .alerts{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media (max-width:860px){ .alerts{grid-template-columns:1fr;} }
+  .alert{border:1px solid var(--border); border-left:3px solid var(--warning); border-radius:10px; padding:12px 14px; background:var(--surface-2);}
+  .alert.crit{border-left-color:var(--critical);} .alert.info{border-left-color:var(--accent);}
+  .alert b{display:block; font-size:13px; color:var(--ink); margin-bottom:4px;}
+  .alert p{margin:0; font-size:12.5px; color:var(--ink-2); line-height:1.55;}
+  .toolbar{display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:12px;}
+  .toolbar input, .toolbar select{font:inherit; font-size:13px; padding:7px 10px; border:1px solid var(--border); border-radius:8px; background:var(--surface); color:var(--ink);}
+  .toolbar input{flex:1 1 220px;}
+  .btn{font:inherit; font-size:13px; padding:7px 12px; border-radius:8px; border:1px solid var(--navy); background:var(--navy); color:var(--on-navy); cursor:pointer;}
+  .list-scroll{max-height:440px; overflow:auto;}
+  .muted-note{font-size:12px; color:var(--muted); margin:10px 0 0;}
+
+  .alert.good{border-left-color:var(--good);}
+  .alerts.single{grid-template-columns:1fr;}
+  .tbl tbody tr.row{cursor:pointer;} .tbl tbody tr.row:hover td{background:var(--surface-2);}
+  .tbl tr.det td{background:var(--surface-2); padding:12px 16px;}
+  .det-grid{display:grid; grid-template-columns:1fr 1.4fr; gap:20px;}
+  @media (max-width:760px){ .det-grid{grid-template-columns:1fr;} }
+  .det-kv{font-size:12.5px; color:var(--ink-2); line-height:1.8;} .det-kv b{color:var(--ink); font-weight:500;}
+  .pill-g{background:var(--good-bg); color:var(--good);}
+  .more{display:block; margin:12px auto 0;}
+  .btn.ghost{background:transparent; color:var(--ink); border-color:var(--border);}
+  .legend{flex-wrap:wrap;}
+  #cli td.mono{white-space:nowrap;}
+</style>
+</head>
+<body>
 <div class="app">
   <header class="console">
-    <span class="eyebrow">ByKom · Receptora HIK-IP RECEIVER PRO (vía IP)</span>
-    <h1>Comunicación de clientes — Receptora HIK-IP RECEIVER PRO</h1>
-    <p class="subtitle">Señales recibidas por la receptora HIK-IP RECEIVER PRO. Período 01/08/2026 – 31/08/2026. Elaborado a partir del reporte de eventos exportado de ByKom.</p>
-    <div class="kpi-row" id="kpi-row"></div>
+    <p class="eyebrow">SP Seguridad Privada · Comunicación Receptoras</p>
+    <h1 id="h-title"></h1>
+    <p class="subtitle" id="h-sub"></p>
+    <p class="subtitle" style="margin-top:2px; opacity:0.8;">Fuente: reportes de eventos exportados de ByKom · Análisis generado el 14/12/2026</p>
+    <div class="kpi-row" id="kpi1"></div>
+    <div class="kpi-row" id="kpi2"></div>
   </header>
 
   <main>
-    <section class="grid-2">
+    <div class="card">
+      <h2>Puntos a revisar</h2>
+      <p class="card-sub">Hallazgos del período que conviene verificar antes de sacar conclusiones</p>
+      <div class="alerts" id="alerts"></div>
+    </div>
+
+    <div class="grid-2">
       <div class="card">
         <h2>Señales por tipo de evento</h2>
+        <p class="card-sub" id="cat-sub"></p>
         <div id="cat-chart"></div>
       </div>
       <div class="card">
-        <h2>Clientes comunicados por día</h2>
+        <h2>Tendencia diaria de clientes comunicados</h2>
+        <p class="card-sub" id="trend-sub"></p>
         <div class="line-chart-wrap">
           <svg id="trend-svg" viewBox="0 0 560 220" preserveAspectRatio="none"></svg>
-          <div class="chart-tooltip" id="trend-tooltip" hidden></div>
+          <div class="chart-tooltip" id="trend-tooltip"></div>
         </div>
-        <div class="legend">
-          <span class="legend-item"><span class="legend-swatch" style="background:var(--line)"></span>HIK-IP RECEIVER PRO</span>
-        </div>
-        <p class="note" id="trend-note"></p>
+        <div class="legend" id="trend-legend"></div>
       </div>
-    </section>
+    </div>
 
-    <section class="card table-card">
-      <div class="table-header">
-        <h2>Detalle por cliente</h2>
-        <div class="filters">
-          <input id="search" type="text" placeholder="Buscar por nombre, cuenta o código…" />
-          <select id="filter-estado">
-            <option value="">Todos los estados</option>
-            <option value="good">Comunicando</option>
-            <option value="warning">Atención</option>
-            <option value="critical">Sin señal reciente</option>
-          </select>
-        </div>
-      </div>
-      <div class="result-count">
-        <span id="result-count-text"></span>
-        <button id="export-xlsx" class="btn-export" type="button">
-          <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M8 1.5v8.5m0 0L5 7m3 3 3-3M2.5 11v2a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          Exportar a Excel
-        </button>
-      </div>
-      <p class="export-msg" id="export-msg" hidden></p>
-      <div class="table-scroll">
-        <table id="client-table">
-          <thead>
-            <tr>
-              <th></th>
-              <th data-sort="nombre_abo" data-sortable>Cliente <span class="arrow"></span></th>
-              <th data-sort="total" data-sortable style="text-align:right">Señales <span class="arrow"></span></th>
-              <th data-sort="alarma" data-sortable style="text-align:right">Alarmas <span class="arrow"></span></th>
-              <th data-sort="dias_con_senal" data-sortable style="text-align:right">Días activos <span class="arrow"></span></th>
-              <th data-sort="ultima" data-sortable>Última señal <span class="arrow"></span></th>
-              <th data-sort="estado" data-sortable>Estado <span class="arrow"></span></th>
-            </tr>
-          </thead>
-          <tbody id="client-tbody"></tbody>
-        </table>
-      </div>
-      <div class="pagination" id="pagination"></div>
-    </section>
+    <div class="card" id="subs-card">
+      <h2>Por sub-receptora de ByKom</h2>
+      <p class="card-sub">Un cliente con equipos en más de una sub-receptora se cuenta en cada una</p>
+      <div class="tbl-wrap"><table class="tbl" id="subs-tbl"><thead><tr><th>Sub-receptora</th><th class="num">Clientes</th><th class="num">Señales</th><th class="num">Sin identificar (excluidas)</th></tr></thead><tbody></tbody></table></div>
+    </div>
 
-    <footer class="notes">
+    <div class="card">
+      <h2>Detalle por cliente</h2>
+      <p class="card-sub">Hacé clic en una fila para ver el desglose. Estado contra el cierre del período (30/11 23:59): Comunicando ≤1 día · Atención 1–3 días · Sin señal reciente &gt;3 días.</p>
+      <div class="toolbar">
+        <input type="search" id="q" placeholder="Buscar por código o nombre…">
+        <select id="f-estado"><option value="">Todos los estados</option><option value="good">Comunicando</option><option value="warning">Atención</option><option value="critical">Sin señal reciente</option></select>
+        <select id="f-sub"><option value="">Todas las sub-receptoras</option></select>
+        <select id="f-otra"><option value="">Con o sin otra receptora</option><option value="si">Comunica por otra receptora</option><option value="no">Sólo por esta receptora</option></select>
+        <button class="btn" id="btn-xls">Exportar a Excel</button>
+      </div>
+      <div class="tbl-wrap"><table class="tbl" id="cli">
+        <thead><tr><th data-k="c">Código</th><th data-k="n">Cliente</th><th data-k="sub">Sub-receptora</th><th data-k="s" class="num">Señales</th><th data-k="d" class="num">Días c/ señal</th><th data-k="l">Última señal</th><th data-k="gap" class="num">Estado</th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+      <p class="muted-note" id="cli-count"></p>
+      <button class="btn ghost more" id="btn-more">Mostrar más</button>
+    </div>
+
+    <div class="card" id="noise-card">
+      <h2>Señales sin identificar (excluidas)</h2>
+      <p class="card-sub" id="noise-sub"></p>
+      <div class="tbl-wrap list-scroll"><table class="tbl" id="noise-tbl"><thead><tr><th>Sub-receptora</th><th>Detalle</th><th class="num">Señales</th><th>Primera</th><th>Última</th></tr></thead><tbody></tbody></table></div>
+    </div>
+
+    <div class="notes">
       <h3>Notas metodológicas</h3>
-      <ul>
-        <li><strong>Universo:</strong> este informe cuenta clientes que efectivamente emitieron al menos una señal hacia la receptora HIK-IP RECEIVER PRO en el período exportado (01/08/2026 – 31/08/2026); no representa el total de abonados configurados con equipos HIK.</li>
-        <li><strong>Vía de comunicación:</strong> la receptora HIK-IP RECEIVER PRO recibe señales por IP (campo <code>tipo_rec</code> = "IP" en el 100% de las filas), por lo que este informe no clasifica clientes por vía telefónica ni detecta ingreso por central Panasonic — esos criterios no aplican a esta tecnología.</li>
-        <li><strong>Grupo de cliente:</strong> el 100% de los 140 clientes de este informe tiene código de abonado con prefijo "42-" (grupo SP); no se registró ningún cliente ATEMPO (AT-) comunicando por esta receptora en el período.</li>
-        <li><strong>Señales excluidas:</strong> se excluyeron 34 señales de la cuenta interna "99-99999/0" (HIK-IP RECEIVER PRO), que corresponde al autochequeo de la propia receptora y no a un cliente real — mismo criterio ya aplicado en el informe de Bosch.</li>
-        <li><strong>Categorización de eventos:</strong> los códigos de evento presentes en el reporte se agruparon en 8 categorías según su significado — Apertura/Cierre (armado/desarmado, incl. keyswitch, apertura temprana y auto-apertura), Test periódico (señal de testeo especial y test de expansión), Anulación de zona, Alarma (robo, pánico, emergencia médica, tamper, incendio, asalto), Falla de comunicación (falla de LAN/TCP-IP, interferencia de radio, pérdida de supervisión de dispositivo, red desconectada), Falla de energía/batería (corte y restablecimiento de 220V, batería baja o sin uso), Restauración (de zona, tamper, expansión, anulación, pánico) y Otros (foto recibida, programación, cambio WiFi/datos, códigos erróneos, mensajes de sistema). El detalle completo por código está disponible al exportar la tabla.</li>
-        <li><strong>Estado de señal:</strong> se calcula según los días transcurridos entre la última señal del cliente y el último dato disponible del período (31/08/2026 23:58). Como algunos paneles testean en ciclos distintos, un estado "Atención" o "Sin señal reciente" es orientativo y conviene verificarlo antes de considerarlo una falla real.</li>
-        <li><strong>Fuente:</strong> reporte de eventos "HIK.XLS" exportado de ByKom para la receptora HIK-IP RECEIVER PRO, 37,776 filas (34 excluidas), cobertura 01/08/2026 – 31/08/2026 (mes completo).</li>
+      <ul id="notes">
+        <li>Universo: clientes que emitieron al menos una señal por esta receptora en el período. No representa el total de abonados configurados en ella.</li>
+        <li>Se excluyen las señales con cuenta "99-99999/0" (NO IDENTIFICADO) o sin código de abonado: no corresponden a abonados reales. Se listan agrupadas al final.</li>
+        <li>Categorías de eventos: el código de evento (evt_codigo) se agrupa en 8 categorías comunes a todas las receptoras. Las restauraciones de fallas (por ejemplo, restablecimiento de 220V o de comunicación) se cuentan dentro de su falla.</li>
+        <li>Estado de señal y días sin señal se calculan contra el cierre del período (30/11/2026 23:59), no contra la fecha de hoy. Es orientativo: algunos paneles testean en ciclos semanales.</li>
+        <li>"Otras receptoras": se cruza por código de abonado contra las demás receptoras exportadas en noviembre, para distinguir clientes que dejaron de reportar acá pero siguen comunicando por otra vía.</li>
+        <li>Grupo de cliente: código "AT-" = ATEMPO; "42-" = SP.</li>
       </ul>
+    </div>
+
+    <footer class="site-footer" role="contentinfo">
+      <div>SP Seguridad Privada SA &nbsp;&middot;&nbsp; Av. 13 N 716, La Plata &nbsp;&middot;&nbsp; CUIT 30-64256032-4</div>
+      <div><a href="mailto:ventas@spseguridad.com.ar">ventas@spseguridad.com.ar</a> &nbsp;&middot;&nbsp; <a href="tel:08102224141">0810-222-4141</a></div>
     </footer>
   </main>
 </div>
 
 <script>
-const SUMMARY = {"total_rows_raw": 37776,"total_rows_clean": 37742,"noise_rows": 34,"total_clients": 140,"cat_counts": {"apertura_cierre": 12632,"test": 450,"anulacion": 73,"alarma": 8595,"restauracion": 6886,"falla_energia": 4284,"falla_comunicacion": 2147,"otros": 2675},"top_detalle": {"apertura_cierre": {"APERTURA": 3545,"CIERRE": 1782,"CIERRE PARCIAL": 1532,"APERTURA Part:2": 1263,"CIERRE PARCIAL Part:2": 617,"[SEÑAL DESACTIVADA] APERTURA": 581},"test": {"[SEÑAL DESACTIVADA] SEÑAL DE TESTEO ESPECIAL": 448,"[SEÑAL DESACTIVADA] EXPANSION TEST": 2},"anulacion": {"ANULACION GRUPAL Zona 501": 19,"[SEÑAL DESACTIVADA] ANULACION GRUPAL Zona 501": 12,"[SEÑAL DESACTIVADA] ANULACION DE ZONA Zona 501": 5,"[SEÑAL DESACTIVADA] ANULACION DE ZONA INF. EXTERIOR LATERAL": 5,"ANULACION GRUPAL Zona 622": 3,"[SEÑAL DESACTIVADA] ANULACION DE ZONA Zona 253": 3},"alarma": {"[SEÑAL DESACTIVADA] ROBO Zona 2": 1891,"[SEÑAL DESACTIVADA] ROBO PIRCAM": 1318,"[SEÑAL DESACTIVADA] ROBO Zona 13": 542,"[SEÑAL DESACTIVADA] ROBO Zona 11": 531,"[SEÑAL DESACTIVADA] ROBO Zona 12": 531,"[SEÑAL DESACTIVADA] ROBO Zona 3": 193},"restauracion": {"[SEÑAL DESACTIVADA] RESTABLECIMIENTO Zona 2": 1218,"[SEÑAL DESACTIVADA] RESTABLECIMIENTO Zona 13": 542,"[SEÑAL DESACTIVADA] RESTABLECIMIENTO Zona 11": 534,"[SEÑAL DESACTIVADA] RESTABLECIMIENTO Zona 12": 531,"[SEÑAL DESACTIVADA] RESTABLECIMIENTO Zona 3": 188,"REST. EN ANULACION INF. ENTRADA": 144},"falla_energia": {"CORTE DE 220V.": 1933,"REST. DE 220V.": 1877,"[SEÑAL DESACTIVADA] CORTE DE 220V.": 93,"[SEÑAL DESACTIVADA] REST. DE 220V.": 91,"BATERIA BAJA DE PANEL": 34,"SIN BATERIA": 24},"falla_comunicacion": {"FALLA EN COMUNICACION": 681,"LAN: REST. TCP/IP": 376,"LAN: FALLA EN TCP/IP": 354,"[SEÑAL DESACTIVADA] INTERFERENCIA EN RADIO": 116,"[SEÑAL DESACTIVADA] LAN: FALLA EN TCP/IP": 104,"RED DESCONECTADA": 90},"otros": {"[SEÑAL DESACTIVADA] FOTO RECIBIDA": 1362,"CAMBIO WIFI/DATOS": 729,"RECEPTORA - EN PROGRAMACI": 101,"[SEÑAL DESACTIVADA] RECEPTORA - EN PROGRAMACI": 94,"[SEÑAL DESACTIVADA] CAMBIO WIFI/DATOS": 77,"PROBL. EN ACCESO": 69}},"daily_total": {"2026-08-01": 540,"2026-08-02": 444,"2026-08-03": 1075,"2026-08-04": 979,"2026-08-05": 924,"2026-08-06": 1088,"2026-08-07": 617,"2026-08-08": 722,"2026-08-09": 527,"2026-08-10": 1135,"2026-08-11": 938,"2026-08-12": 743,"2026-08-13": 821,"2026-08-14": 1012,"2026-08-15": 780,"2026-08-16": 589,"2026-08-17": 1010,"2026-08-18": 1372,"2026-08-19": 1156,"2026-08-20": 1148,"2026-08-21": 994,"2026-08-22": 691,"2026-08-23": 584,"2026-08-24": 973,"2026-08-25": 1755,"2026-08-26": 2364,"2026-08-27": 4528,"2026-08-28": 5420,"2026-08-29": 925,"2026-08-30": 665,"2026-08-31": 1223},"daily_clients": {"2026-08-01": 72,"2026-08-02": 54,"2026-08-03": 71,"2026-08-04": 76,"2026-08-05": 78,"2026-08-06": 77,"2026-08-07": 64,"2026-08-08": 62,"2026-08-09": 57,"2026-08-10": 76,"2026-08-11": 78,"2026-08-12": 79,"2026-08-13": 82,"2026-08-14": 92,"2026-08-15": 78,"2026-08-16": 63,"2026-08-17": 89,"2026-08-18": 87,"2026-08-19": 88,"2026-08-20": 91,"2026-08-21": 94,"2026-08-22": 84,"2026-08-23": 74,"2026-08-24": 92,"2026-08-25": 99,"2026-08-26": 108,"2026-08-27": 109,"2026-08-28": 110,"2026-08-29": 100,"2026-08-30": 85,"2026-08-31": 104},"min_dt": "2026-08-01T00:09:23","max_dt": "2026-08-31T23:58:28"};
-const CLIENTS_RAW = [{"cuenta_id": "100035370","codigo_abo": "42-B330/0","nombre_abo": "COLEGIO PATRIS VCA CAMARAS","total": 7936,"dias_con_senal": 6,"primera": "2026-08-26T13:32:11","ultima": "2026-08-31T23:19:35","gap_dias": 0.03,"apertura_cierre": 8,"test": 0,"anulacion": 0,"alarma": 3853,"restauracion": 3296,"falla_energia": 0,"falla_comunicacion": 106,"otros": 673},{"cuenta_id": "100035089","codigo_abo": "42-1193/0","nombre_abo": "ROZA ALEXIS","total": 3197,"dias_con_senal": 31,"primera": "2026-08-01T09:24:21","ultima": "2026-08-31T23:57:58","gap_dias": 0.0,"apertura_cierre": 136,"test": 0,"anulacion": 0,"alarma": 4,"restauracion": 34,"falla_energia": 2984,"falla_comunicacion": 39,"otros": 0},{"cuenta_id": "100034992","codigo_abo": "42-B128/0","nombre_abo": "FACU: MINI TOTEM","total": 2009,"dias_con_senal": 31,"primera": "2026-08-01T06:00:04","ultima": "2026-08-31T23:05:24","gap_dias": 0.04,"apertura_cierre": 68,"test": 0,"anulacion": 0,"alarma": 1281,"restauracion": 0,"falla_energia": 30,"falla_comunicacion": 30,"otros": 600},{"cuenta_id": "100034092","codigo_abo": "42-1331/0","nombre_abo": "PRUEBAS FACU, HIKVISION","total": 1500,"dias_con_senal": 31,"primera": "2026-08-01T06:00:04","ultima": "2026-08-31T19:02:13","gap_dias": 0.21,"apertura_cierre": 899,"test": 0,"anulacion": 4,"alarma": 236,"restauracion": 181,"falla_energia": 24,"falla_comunicacion": 38,"otros": 118},{"cuenta_id": "100035007","codigo_abo": "42-B130/0","nombre_abo": "CAZENEUVE MAXIMILIANO, *VIDEO VERIFICACION*","total": 1099,"dias_con_senal": 31,"primera": "2026-08-01T04:20:45","ultima": "2026-08-31T22:24:20","gap_dias": 0.07,"apertura_cierre": 394,"test": 0,"anulacion": 1,"alarma": 133,"restauracion": 181,"falla_energia": 98,"falla_comunicacion": 192,"otros": 100},{"cuenta_id": "100035184","codigo_abo": "42-3852/0","nombre_abo": "SANTANA, GABRIELA","total": 816,"dias_con_senal": 31,"primera": "2026-08-01T01:02:08","ultima": "2026-08-31T22:17:50","gap_dias": 0.07,"apertura_cierre": 713,"test": 0,"anulacion": 0,"alarma": 47,"restauracion": 26,"falla_energia": 0,"falla_comunicacion": 18,"otros": 12},{"cuenta_id": "100034428","codigo_abo": "42-D764/0","nombre_abo": "LESCANO MARTIN, *VIDEO VERIFICACION*","total": 728,"dias_con_senal": 30,"primera": "2026-08-01T06:50:08","ultima": "2026-08-31T20:14:29","gap_dias": 0.16,"apertura_cierre": 720,"test": 0,"anulacion": 1,"alarma": 3,"restauracion": 3,"falla_energia": 0,"falla_comunicacion": 1,"otros": 0},{"cuenta_id": "100035176","codigo_abo": "42-6747/0","nombre_abo": "GARIGLIO HECTOR","total": 675,"dias_con_senal": 31,"primera": "2026-08-01T00:56:47","ultima": "2026-08-31T22:32:21","gap_dias": 0.06,"apertura_cierre": 613,"test": 0,"anulacion": 0,"alarma": 15,"restauracion": 14,"falla_energia": 10,"falla_comunicacion": 19,"otros": 4},{"cuenta_id": "100035332","codigo_abo": "42-5885/0","nombre_abo": "ORAZI ANA LAURA, *** VIDEOVERIFICACION **","total": 625,"dias_con_senal": 15,"primera": "2026-08-14T11:46:10","ultima": "2026-08-31T11:28:14","gap_dias": 0.52,"apertura_cierre": 159,"test": 0,"anulacion": 4,"alarma": 158,"restauracion": 118,"falla_energia": 67,"falla_comunicacion": 64,"otros": 55},{"cuenta_id": "100035307","codigo_abo": "42-5871/0","nombre_abo": "MORAS JUAN FRANCISCO","total": 460,"dias_con_senal": 14,"primera": "2026-08-06T11:13:58","ultima": "2026-08-31T21:35:56","gap_dias": 0.1,"apertura_cierre": 168,"test": 0,"anulacion": 0,"alarma": 137,"restauracion": 130,"falla_energia": 12,"falla_comunicacion": 4,"otros": 9},{"cuenta_id": "100022248","codigo_abo": "42-7257/0","nombre_abo": "COLEGIO PATRIS","total": 449,"dias_con_senal": 5,"primera": "2026-08-01T09:16:11","ultima": "2026-08-06T14:52:38","gap_dias": 25.38,"apertura_cierre": 0,"test": 448,"anulacion": 0,"alarma": 0,"restauracion": 0,"falla_energia": 0,"falla_comunicacion": 1,"otros": 0},{"cuenta_id": "100035321","codigo_abo": "42-5860/0","nombre_abo": "CEDOLA PAULA CARINA","total": 429,"dias_con_senal": 21,"primera": "2026-08-11T12:26:26","ultima": "2026-08-31T22:02:19","gap_dias": 0.08,"apertura_cierre": 260,"test": 0,"anulacion": 0,"alarma": 61,"restauracion": 66,"falla_energia": 17,"falla_comunicacion": 11,"otros": 14},{"cuenta_id": "100035282","codigo_abo": "42-1737/0","nombre_abo": "DE LUCA JUAN MARTIN","total": 424,"dias_con_senal": 31,"primera": "2026-08-01T11:21:51","ultima": "2026-08-31T19:50:27","gap_dias": 0.17,"apertura_cierre": 187,"test": 0,"anulacion": 0,"alarma": 87,"restauracion": 66,"falla_energia": 20,"falla_comunicacion": 39,"otros": 25},{"cuenta_id": "100035080","codigo_abo": "42-3223/0","nombre_abo": "FUNES MARIELA","total": 400,"dias_con_senal": 27,"primera": "2026-08-03T07:59:22","ultima": "2026-08-31T18:05:28","gap_dias": 0.25,"apertura_cierre": 75,"test": 0,"anulacion": 0,"alarma": 144,"restauracion": 149,"falla_energia": 26,"falla_comunicacion": 6,"otros": 0},{"cuenta_id": "100035326","codigo_abo": "42-5913/0","nombre_abo": "VIETA AGUSTIN","total": 388,"dias_con_senal": 19,"primera": "2026-08-12T13:04:12","ultima": "2026-08-31T19:41:36","gap_dias": 0.18,"apertura_cierre": 213,"test": 0,"anulacion": 0,"alarma": 68,"restauracion": 55,"falla_energia": 4,"falla_comunicacion": 10,"otros": 38},{"cuenta_id": "100035095","codigo_abo": "42-B175/0","nombre_abo": "PERALTA TANIA","total": 379,"dias_con_senal": 31,"primera": "2026-08-01T09:35:22","ultima": "2026-08-31T17:49:47","gap_dias": 0.26,"apertura_cierre": 293,"test": 0,"anulacion": 0,"alarma": 2,"restauracion": 46,"falla_energia": 4,"falla_comunicacion": 11,"otros": 23},{"cuenta_id": "100035028","codigo_abo": "42-3064/0","nombre_abo": "JAZMIN GERARDO, *** VIDEO VERIFICACION ***","total": 344,"dias_con_senal": 29,"primera": "2026-08-01T01:02:08","ultima": "2026-08-31T23:58:28","gap_dias": 0.0,"apertura_cierre": 181,"test": 0,"anulacion": 0,"alarma": 53,"restauracion": 54,"falla_energia": 23,"falla_comunicacion": 28,"otros": 5},{"cuenta_id": "100035279","codigo_abo": "42-2130/0","nombre_abo": "BELLEZZA PATRICIA","total": 340,"dias_con_senal": 31,"primera": "2026-08-01T01:02:08","ultima": "2026-08-31T19:32:16","gap_dias": 0.18,"apertura_cierre": 306,"test": 0,"anulacion": 0,"alarma": 5,"restauracion": 5,"falla_energia": 0,"falla_comunicacion": 16,"otros": 8},{"cuenta_id": "100035173","codigo_abo": "42-6720/0","nombre_abo": "VIVACQUA, MELISA","total": 335,"dias_con_senal": 31,"primera": "2026-08-01T01:02:18","ultima": "2026-08-31T22:52:43","gap_dias": 0.05,"apertura_cierre": 286,"test": 0,"anulacion": 0,"alarma": 12,"restauracion": 11,"falla_energia": 4,"falla_comunicacion": 14,"otros": 8},{"cuenta_id": "100035220","codigo_abo": "42-5377/0","nombre_abo": "GONZÁLEZ DARÍO RAUL","total": 331,"dias_con_senal": 31,"primera": "2026-08-01T01:02:08","ultima": "2026-08-31T22:19:10","gap_dias": 0.07,"apertura_cierre": 253,"test": 0,"anulacion": 0,"alarma": 26,"restauracion": 23,"falla_energia": 6,"falla_comunicacion": 14,"otros": 9},{"cuenta_id": "100035313","codigo_abo": "42-1877/0","nombre_abo": "HASS CARS, AUTOMOTORES","total": 331,"dias_con_senal": 21,"primera": "2026-08-07T12:19:13","ultima": "2026-08-31T17:40:16","gap_dias": 0.26,"apertura_cierre": 200,"test": 0,"anulacion": 0,"alarma": 66,"restauracion": 34,"falla_energia": 10,"falla_comunicacion": 5,"otros": 16},{"cuenta_id": "100034421","codigo_abo": "42-D635/0","nombre_abo": "MARI VALENTIN","total": 328,"dias_con_senal": 31,"primera": "2026-08-01T13:49:24","ultima": "2026-08-31T22:01:18","gap_dias": 0.08,"apertura_cierre": 275,"test": 0,"anulacion": 0,"alarma": 1,"restauracion": 1,"falla_energia": 29,"falla_comunicacion": 21,"otros": 1},{"cuenta_id": "100016566","codigo_abo": "42-1575/0","nombre_abo": "MAYOCCHI, DANIEL","total": 317,"dias_con_senal": 31,"primera": "2026-08-01T08:24:36","ultima": "2026-08-31T22:47:22","gap_dias": 0.05,"apertura_cierre": 254,"test": 0,"anulacion": 0,"alarma": 26,"restauracion": 1,"falla_energia": 8,"falla_comunicacion": 12,"otros": 16},{"cuenta_id": "100035032","codigo_abo": "42-6911/0","nombre_abo": "YELPO PABLO, COMPLEJO CENTENARIO","total": 300,"dias_con_senal": 31,"primera": "2026-08-01T09:47:43","ultima": "2026-08-31T23:41:17","gap_dias": 0.01,"apertura_cierre": 149,"test": 0,"anulacion": 0,"alarma": 69,"restauracion": 66,"falla_energia": 8,"falla_comunicacion": 6,"otros": 2},{"cuenta_id": "100035132","codigo_abo": "42-6680/0","nombre_abo": "TREZZA RENATA, * SP COMERCIO SEGURO *","total": 294,"dias_con_senal": 31,"primera": "2026-08-01T10:12:05","ultima": "2026-08-31T21:40:07","gap_dias": 0.1,"apertura_cierre": 127,"test": 0,"anulacion": 0,"alarma": 3,"restauracion": 144,"falla_energia": 12,"falla_comunicacion": 8,"otros": 0},{"cuenta_id": "100035087","codigo_abo": "42-6695/0","nombre_abo": "SIMONETTO GABRIELA","total": 280,"dias_con_senal": 31,"primera": "2026-08-01T01:02:18","ultima": "2026-08-31T20:35:31","gap_dias": 0.14,"apertura_cierre": 246,"test": 0,"anulacion": 0,"alarma": 8,"restauracion": 2,"falla_energia": 6,"falla_comunicacion": 9,"otros": 9},{"cuenta_id": "100035343","codigo_abo": "42-5899/0","nombre_abo": "GOMEZ COSTA JUAN IGNACIO","total": 272,"dias_con_senal": 13,"primera": "2026-08-19T14:11:33","ultima": "2026-08-31T23:04:04","gap_dias": 0.04,"apertura_cierre": 146,"test": 0,"anulacion": 0,"alarma": 58,"restauracion": 49,"falla_energia": 10,"falla_comunicacion": 4,"otros": 5},{"cuenta_id": "100035108","codigo_abo": "42-1235/0","nombre_abo": "ALVAREZ MARCELA","total": 266,"dias_con_senal": 23,"primera": "2026-08-01T01:02:08","ultima": "2026-08-31T17:52:17","gap_dias": 0.25,"apertura_cierre": 225,"test": 0,"anulacion": 0,"alarma": 2,"restauracion": 2,"falla_energia": 4,"falla_comunicacion": 28,"otros": 5},{"cuenta_id": "100035073","codigo_abo": "42-315/0","nombre_abo": "ALVAREZ BERTERRECHE SOFIA","total": 252,"dias_con_senal": 26,"primera": "2026-08-02T17:29:37","ultima": "2026-08-31T22:10:29","gap_dias": 0.07,"apertura_cierre": 67,"test": 0,"anulacion": 0,"alarma": 83,"restauracion": 83,"falla_energia": 18,"falla_comunicacion": 1,"otros": 0},{"cuenta_id": "100035328","codigo_abo": "42-1494/0","nombre_abo": "LOPEZ CRISTIAN","total": 252,"dias_con_senal": 13,"primera": "2026-08-19T12:17:23","ultima": "2026-08-31T09:42:15","gap_dias": 0.59,"apertura_cierre": 109,"test": 0,"anulacion": 19,"alarma": 54,"restauracion": 67,"falla_energia": 0,"falla_comunicacion": 3,"otros": 0},{"cuenta_id": "100035271","codigo_abo": "42-5833/0","nombre_abo": "URRIZOLA ROSARIO","total": 237,"dias_con_senal": 30,"primera": "2026-08-01T08:48:38","ultima": "2026-08-31T20:43:52","gap_dias": 0.14,"apertura_cierre": 155,"test": 0,"anulacion": 0,"alarma": 11,"restauracion": 37,"falla_energia": 34,"falla_comunicacion": 0,"otros": 0},{"cuenta_id": "100028559","codigo_abo": "42-D450/0","nombre_abo": "CONS. DG.78 #141 E2 Y56, *COMODATO*","total": 229,"dias_con_senal": 30,"primera": "2026-08-01T19:04:51","ultima": "2026-08-31T13:02:32","gap_dias": 0.46,"apertura_cierre": 1,"test": 0,"anulacion": 1,"alarma": 77,"restauracion": 47,"falla_energia": 9,"falla_comunicacion": 34,"otros": 60},{"cuenta_id": "100032829","codigo_abo": "42-B253/0","nombre_abo": "CONS. 56 #1182 E18 Y19 BRUMEL, *COMODATO*","total": 223,"dias_con_senal": 31,"primera": "2026-08-01T12:08:05","ultima": "2026-08-31T17:33:15","gap_dias": 0.27,"apertura_cierre": 2,"test": 0,"anulacion": 1,"alarma": 103,"restauracion": 104,"falla_energia": 2,"falla_comunicacion": 5,"otros": 6},{"cuenta_id": "100035345","codigo_abo": "42-1640/0","nombre_abo": "MILEO ALICIA","total": 222,"dias_con_senal": 12,"primera": "2026-08-20T11:00:43","ultima": "2026-08-31T20:22:00","gap_dias": 0.15,"apertura_cierre": 143,"test": 0,"anulacion": 0,"alarma": 33,"restauracion": 19,"falla_energia": 4,"falla_comunicacion": 7,"otros": 16},{"cuenta_id": "100035081","codigo_abo": "42-3279/0","nombre_abo": "GRAZIANO, JULIETA","total": 220,"dias_con_senal": 30,"primera": "2026-08-01T03:40:12","ultima": "2026-08-31T08:02:57","gap_dias": 0.66,"apertura_cierre": 131,"test": 0,"anulacion": 0,"alarma": 2,"restauracion": 2,"falla_energia": 14,"falla_comunicacion": 56,"otros": 15},{"cuenta_id": "100035305","codigo_abo": "42-5840/0","nombre_abo": "ZUBIRIA ANDREA","total": 220,"dias_con_senal": 21,"primera": "2026-08-06T10:09:21","ultima": "2026-08-31T23:20:15","gap_dias": 0.03,"apertura_cierre": 61,"test": 0,"anulacion": 0,"alarma": 46,"restauracion": 94,"falla_energia": 4,"falla_comunicacion": 5,"otros": 10},{"cuenta_id": "100035115","codigo_abo": "42-1067/0","nombre_abo": "CUYAS JULIO","total": 217,"dias_con_senal": 31,"primera": "2026-08-01T07:10:50","ultima": "2026-08-31T20:39:31","gap_dias": 0.14,"apertura_cierre": 184,"test": 0,"anulacion": 0,"alarma": 2,"restauracion": 29,"falla_energia": 2,"falla_comunicacion": 0,"otros": 0},{"cuenta_id": "100035308","codigo_abo": "42-5597/0","nombre_abo": "MORAS ROMAN","total": 217,"dias_con_senal": 12,"primera": "2026-08-06T11:34:40","ultima": "2026-08-30T19:13:01","gap_dias": 1.2,"apertura_cierre": 72,"test": 0,"anulacion": 0,"alarma": 81,"restauracion": 41,"falla_energia": 8,"falla_comunicacion": 5,"otros": 10},{"cuenta_id": "100027717","codigo_abo": "42-C608/0","nombre_abo": "CONS. AV.51 #725 E9 Y 10, *COMODATO*","total": 216,"dias_con_senal": 28,"primera": "2026-08-01T01:02:08","ultima": "2026-08-31T09:05:32","gap_dias": 0.62,"apertura_cierre": 0,"test": 0,"anulacion": 0,"alarma": 80,"restauracion": 80,"falla_energia": 10,"falla_comunicacion": 26,"otros": 20},{"cuenta_id": "100026145","codigo_abo": "42-B036/0","nombre_abo": "CONS. AV.53 #834 E11 Y12, *COMODATO*","total": 215,"dias_con_senal": 29,"primera": "2026-08-01T01:02:08","ultima": "2026-08-31T18:09:38","gap_dias": 0.24,"apertura_cierre": 7,"test": 0,"anulacion": 4,"alarma": 64,"restauracion": 70,"falla_energia": 12,"falla_comunicacion": 36,"otros": 22},{"cuenta_id": "100035317","codigo_abo": "42-5228/0","nombre_abo": "TAMPICO PANCHOS","total": 207,"dias_con_senal": 20,"primera": "2026-08-10T13:58:55","ultima": "2026-08-31T14:24:49","gap_dias": 0.4,"apertura_cierre": 92,"test": 0,"anulacion": 0,"alarma": 31,"restauracion": 29,"falla_energia": 34,"falla_comunicacion": 8,"otros": 13},{"cuenta_id": "100035309","codigo_abo": "42-1890/0","nombre_abo": "MORAS AGUSTIN","total": 206,"dias_con_senal": 13,"primera": "2026-08-06T12:20:24","ultima": "2026-08-31T20:53:33","gap_dias": 0.13,"apertura_cierre": 57,"test": 0,"anulacion": 0,"alarma": 71,"restauracion": 47,"falla_energia": 21,"falla_comunicacion": 4,"otros": 6},{"cuenta_id": "100035327","codigo_abo": "42-5889/0","nombre_abo": "ALCONADA ALVARO","total": 194,"dias_con_senal": 20,"primera": "2026-08-12T12:41:30","ultima": "2026-08-31T23:01:34","gap_dias": 0.04,"apertura_cierre": 97,"test": 0,"anulacion": 0,"alarma": 25,"restauracion": 20,"falla_energia": 16,"falla_comunicacion": 22,"otros": 14},{"cuenta_id": "100035252","codigo_abo": "42-3239/0","nombre_abo": "AZOREZ MARIELA","total": 191,"dias_con_senal": 31,"primera": "2026-08-01T10:04:15","ultima": "2026-08-31T18:21:59","gap_dias": 0.23,"apertura_cierre": 161,"test": 0,"anulacion": 0,"alarma": 3,"restauracion": 18,"falla_energia": 0,"falla_comunicacion": 5,"otros": 4},{"cuenta_id": "100035330","codigo_abo": "42-5875/0","nombre_abo": "BOLLA MARIA DE LOS ANGELES","total": 189,"dias_con_senal": 15,"primera": "2026-08-13T12:58:09","ultima": "2026-08-31T22:41:22","gap_dias": 0.05,"apertura_cierre": 76,"test": 0,"anulacion": 0,"alarma": 31,"restauracion": 29,"falla_energia": 7,"falla_comunicacion": 7,"otros": 39},{"cuenta_id": "100035353","codigo_abo": "42-5946/0","nombre_abo": "MASSARA NICOLAS","total": 188,"dias_con_senal": 7,"primera": "2026-08-24T09:46:11","ultima": "2026-08-31T20:33:41","gap_dias": 0.14,"apertura_cierre": 45,"test": 0,"anulacion": 0,"alarma": 28,"restauracion": 24,"falla_energia": 21,"falla_comunicacion": 51,"otros": 19},{"cuenta_id": "100035068","codigo_abo": "42-B210/0","nombre_abo": "CONS. 14 #222 E36 Y37, *COMODATO*","total": 186,"dias_con_senal": 25,"primera": "2026-08-01T01:02:18","ultima": "2026-08-31T13:01:42","gap_dias": 0.46,"apertura_cierre": 6,"test": 0,"anulacion": 4,"alarma": 47,"restauracion": 36,"falla_energia": 27,"falla_comunicacion": 39,"otros": 27},{"cuenta_id": "100032680","codigo_abo": "42-D967/0","nombre_abo": "AILE: MELEK 44 #992 E14 Y15, *COMODATO*","total": 185,"dias_con_senal": 31,"primera": "2026-08-01T06:59:09","ultima": "2026-08-31T20:11:09","gap_dias": 0.16,"apertura_cierre": 58,"test": 0,"anulacion": 3,"alarma": 26,"restauracion": 19,"falla_energia": 5,"falla_comunicacion": 42,"otros": 32},{"cuenta_id": "100035294","codigo_abo": "42-1810/0","nombre_abo": "SILVA MAURO GASTÓN, *CASA DESOCUPADA*","total": 183,"dias_con_senal": 19,"primera": "2026-08-03T11:51:42","ultima": "2026-08-30T01:02:18","gap_dias": 1.96,"apertura_cierre": 62,"test": 0,"anulacion": 0,"alarma": 45,"restauracion": 27,"falla_energia": 18,"falla_comunicacion": 21,"otros": 10},{"cuenta_id": "100035134","codigo_abo": "42-3255/0","nombre_abo": "VALENTI SILVIA","total": 182,"dias_con_senal": 31,"primera": "2026-08-01T23:26:24","ultima": "2026-08-31T20:07:08","gap_dias": 0.16,"apertura_cierre": 96,"test": 0,"anulacion": 0,"alarma": 6,"restauracion": 75,"falla_energia": 4,"falla_comunicacion": 1,"otros": 0},{"cuenta_id": "100027636","codigo_abo": "42-C527/0","nombre_abo": "CONS. 38 #529 E5 Y6, *COMODATO*","total": 178,"dias_con_senal": 18,"primera": "2026-08-01T01:05:48","ultima": "2026-08-29T18:40:16","gap_dias": 2.22,"apertura_cierre": 4,"test": 0,"anulacion": 1,"alarma": 13,"restauracion": 12,"falla_energia": 7,"falla_comunicacion": 126,"otros": 15},{"cuenta_id": "100035106","codigo_abo": "42-1245/0","nombre_abo": "BEYREUTHER FELIPE, **** VIDEO VERIFICACION ***","total": 177,"dias_con_senal": 29,"primera": "2026-08-01T04:30:06","ultima": "2026-08-31T22:51:43","gap_dias": 0.05,"apertura_cierre": 143,"test": 0,"anulacion": 0,"alarma": 10,"restauracion": 8,"falla_energia": 4,"falla_comunicacion": 10,"otros": 2},{"cuenta_id": "100035120","codigo_abo": "42-1149/0","nombre_abo": "MS AUTOMOTORES, ** VIDEO VERIFICACION ****","total": 175,"dias_con_senal": 27,"primera": "2026-08-01T10:18:46","ultima": "2026-08-31T17:39:26","gap_dias": 0.26,"apertura_cierre": 118,"test": 0,"anulacion": 0,"alarma": 5,"restauracion": 38,"falla_energia": 13,"falla_comunicacion": 1,"otros": 0},{"cuenta_id": "100035222","codigo_abo": "42-3141/0","nombre_abo": "DELLEPIANE ANDREA","total": 175,"dias_con_senal": 31,"primera": "2026-08-01T09:39:43","ultima": "2026-08-31T22:25:00","gap_dias": 0.06,"apertura_cierre": 160,"test": 0,"anulacion": 0,"alarma": 0,"restauracion": 0,"falla_energia": 6,"falla_comunicacion": 6,"otros": 3},{"cuenta_id": "100035368","codigo_abo": "42-6017/0","nombre_abo": "PATRICA S.A., *** VIDEO VERIFICACION ****","total": 170,"dias_con_senal": 3,"primera": "2026-08-26T12:38:55","ultima": "2026-08-29T13:12:07","gap_dias": 2.45,"apertura_cierre": 17,"test": 0,"anulacion": 0,"alarma": 69,"restauracion": 74,"falla_energia": 2,"falla_comunicacion": 6,"otros": 2},{"cuenta_id": "100032710","codigo_abo": "42-E596/0","nombre_abo": "CONS. 11 #317 E38 Y39, *COMODATO*","total": 168,"dias_con_senal": 29,"primera": "2026-08-01T13:02:10","ultima": "2026-08-31T13:02:32","gap_dias": 0.46,"apertura_cierre": 0,"test": 0,"anulacion": 0,"alarma": 44,"restauracion": 44,"falla_energia": 16,"falla_comunicacion": 42,"otros": 22},{"cuenta_id": "100035160","codigo_abo": "42-6677/0","nombre_abo": "POLI DIEGO MARCELO, *VIEDO VERIFICACION*","total": 167,"dias_con_senal": 26,"primera": "2026-08-01T08:58:49","ultima": "2026-08-31T18:04:18","gap_dias": 0.25,"apertura_cierre": 103,"test": 0,"anulacion": 1,"alarma": 9,"restauracion": 13,"falla_energia": 26,"falla_comunicacion": 15,"otros": 0},{"cuenta_id": "100035369","codigo_abo": "42-6037/0","nombre_abo": "BERMAN DANIEL","total": 165,"dias_con_senal": 3,"primera": "2026-08-26T13:19:59","ultima": "2026-08-31T15:21:34","gap_dias": 0.36,"apertura_cierre": 39,"test": 0,"anulacion": 0,"alarma": 57,"restauracion": 53,"falla_energia": 13,"falla_comunicacion": 1,"otros": 2},{"cuenta_id": "100035233","codigo_abo": "42-3617/0","nombre_abo": "MARCO JUANA MARCEDES","total": 162,"dias_con_senal": 31,"primera": "2026-08-01T13:32:33","ultima": "2026-08-31T23:38:17","gap_dias": 0.01,"apertura_cierre": 135,"test": 0,"anulacion": 0,"alarma": 4,"restauracion": 3,"falla_energia": 4,"falla_comunicacion": 14,"otros": 2},{"cuenta_id": "100035086","codigo_abo": "42-B240/0","nombre_abo": "CONS. 17 #563 E43 Y44 BREZA YA, *COMODATO*","total": 160,"dias_con_senal": 23,"primera": "2026-08-05T08:56:57","ultima": "2026-08-31T07:00:11","gap_dias": 0.71,"apertura_cierre": 78,"test": 0,"anulacion": 0,"alarma": 27,"restauracion": 33,"falla_energia": 8,"falla_comunicacion": 6,"otros": 8},{"cuenta_id": "100035174","codigo_abo": "42-3564/0","nombre_abo": "LORENTI NICOLAS","total": 158,"dias_con_senal": 29,"primera": "2026-08-01T00:15:14","ultima": "2026-08-31T17:37:56","gap_dias": 0.26,"apertura_cierre": 140,"test": 0,"anulacion": 0,"alarma": 1,"restauracion": 0,"falla_energia": 11,"falla_comunicacion": 6,"otros": 0},{"cuenta_id": "100035375","codigo_abo": "42-1927/0","nombre_abo": "GONZALEZ IBAÑEZ EUGENIA","total": 154,"dias_con_senal": 5,"primera": "2026-08-27T10:49:09","ultima": "2026-08-31T19:49:37","gap_dias": 0.17,"apertura_cierre": 48,"test": 0,"anulacion": 0,"alarma": 40,"restauracion": 54,"falla_energia": 2,"falla_comunicacion": 4,"otros": 6},{"cuenta_id": "100035319","codigo_abo": "42-5849/0","nombre_abo": "RODENAK KLADNIEW DANIELA, *OBRA CONSTRUCCION*","total": 152,"dias_con_senal": 20,"primera": "2026-08-11T10:35:16","ultima": "2026-08-31T17:07:53","gap_dias": 0.29,"apertura_cierre": 75,"test": 0,"anulacion": 0,"alarma": 58,"restauracion": 3,"falla_energia": 4,"falla_comunicacion": 4,"otros": 8},{"cuenta_id": "100035230","codigo_abo": "42-6809/0","nombre_abo": "DEL BUENO FEDERICO","total": 147,"dias_con_senal": 29,"primera": "2026-08-03T09:19:19","ultima": "2026-08-31T22:52:33","gap_dias": 0.05,"apertura_cierre": 101,"test": 0,"anulacion": 0,"alarma": 6,"restauracion": 4,"falla_energia": 6,"falla_comunicacion": 21,"otros": 9},{"cuenta_id": "100035278","codigo_abo": "42-6202/0","nombre_abo": "TRIBUNAL DE CUENTAS DE LA PCIA, DE BS.AS.","total": 147,"dias_con_senal": 21,"primera": "2026-08-06T08:19:01","ultima": "2026-08-31T08:05:27","gap_dias": 0.66,"apertura_cierre": 46,"test": 0,"anulacion": 0,"alarma": 47,"restauracion": 23,"falla_energia": 3,"falla_comunicacion": 8,"otros": 20},{"cuenta_id": "100035361","codigo_abo": "42-5970/0","nombre_abo": "MAILLO FACUNDO","total": 147,"dias_con_senal": 7,"primera": "2026-08-25T11:23:05","ultima": "2026-08-31T19:09:14","gap_dias": 0.2,"apertura_cierre": 78,"test": 0,"anulacion": 0,"alarma": 26,"restauracion": 26,"falla_energia": 4,"falla_comunicacion": 4,"otros": 9},{"cuenta_id": "100035047","codigo_abo": "42-6931/0","nombre_abo": "HERNANDEZ JUAN PABLO, CANCHAS DE FUTBOL * VERSUS *","total": 146,"dias_con_senal": 31,"primera": "2026-08-01T09:21:31","ultima": "2026-08-31T22:50:13","gap_dias": 0.05,"apertura_cierre": 115,"test": 0,"anulacion": 0,"alarma": 4,"restauracion": 10,"falla_energia": 6,"falla_comunicacion": 11,"otros": 0},{"cuenta_id": "100035296","codigo_abo": "42-5855/0","nombre_abo": "BRAVO FLORENCIA","total": 144,"dias_con_senal": 16,"primera": "2026-08-04T09:33:44","ultima": "2026-08-28T12:36:43","gap_dias": 3.47,"apertura_cierre": 89,"test": 0,"anulacion": 0,"alarma": 14,"restauracion": 17,"falla_energia": 10,"falla_comunicacion": 3,"otros": 11},{"cuenta_id": "100029123","codigo_abo": "42-E014/0","nombre_abo": "CONS. 50 #921 E13 Y14, *COMODATO*","total": 142,"dias_con_senal": 7,"primera": "2026-08-03T10:41:56","ultima": "2026-08-12T01:02:18","gap_dias": 19.96,"apertura_cierre": 2,"test": 0,"anulacion": 0,"alarma": 40,"restauracion": 35,"falla_energia": 20,"falla_comunicacion": 44,"otros": 1},{"cuenta_id": "100018355","codigo_abo": "42-3364/0","nombre_abo": "MORAS AGUSTIN","total": 140,"dias_con_senal": 7,"primera": "2026-08-21T13:01:58","ultima": "2026-08-31T21:13:24","gap_dias": 0.11,"apertura_cierre": 25,"test": 0,"anulacion": 2,"alarma": 32,"restauracion": 32,"falla_energia": 18,"falla_comunicacion": 21,"otros": 10},{"cuenta_id": "100035088","codigo_abo": "42-6716/0","nombre_abo": "FELICES SANTIAGO","total": 136,"dias_con_senal": 25,"primera": "2026-08-01T07:51:53","ultima": "2026-08-30T10:36:38","gap_dias": 1.56,"apertura_cierre": 90,"test": 0,"anulacion": 0,"alarma": 16,"restauracion": 16,"falla_energia": 14,"falla_comunicacion": 0,"otros": 0},{"cuenta_id": "100035075","codigo_abo": "42-3634/0","nombre_abo": "LUCERO GISELA","total": 134,"dias_con_senal": 22,"primera": "2026-08-03T06:51:46","ultima": "2026-08-31T17:07:23","gap_dias": 0.29,"apertura_cierre": 132,"test": 0,"anulacion": 0,"alarma": 0,"restauracion": 0,"falla_energia": 2,"falla_comunicacion": 0,"otros": 0},{"cuenta_id": "100035149","codigo_abo": "42-6633/0","nombre_abo": "GALARRETBORDE TOMAS","total": 134,"dias_con_senal": 28,"primera": "2026-08-01T01:02:08","ultima": "2026-08-31T08:55:51","gap_dias": 0.63,"apertura_cierre": 72,"test": 0,"anulacion": 0,"alarma": 1,"restauracion": 1,"falla_energia": 7,"falla_comunicacion": 45,"otros": 8},{"cuenta_id": "100035354","codigo_abo": "42-1883/0","nombre_abo": "MILAGROS BRECCIA","total": 134,"dias_con_senal": 2,"primera": "2026-08-24T12:40:47","ultima": "2026-08-31T15:32:25","gap_dias": 0.35,"apertura_cierre": 35,"test": 0,"anulacion": 0,"alarma": 43,"restauracion": 36,"falla_energia": 7,"falla_comunicacion": 7,"otros": 6},{"cuenta_id": "100035362","codigo_abo": "42-1843/0","nombre_abo": "FEFERMAN  PABLO","total": 133,"dias_con_senal": 6,"primera": "2026-08-25T13:07:39","ultima": "2026-08-30T19:07:31","gap_dias": 1.2,"apertura_cierre": 12,"test": 0,"anulacion": 0,"alarma": 52,"restauracion": 51,"falla_energia": 3,"falla_comunicacion": 8,"otros": 7},{"cuenta_id": "100035359","codigo_abo": "42-5914/0","nombre_abo": "MASSARA NICOLAS, CELL COM","total": 130,"dias_con_senal": 7,"primera": "2026-08-25T10:19:43","ultima": "2026-08-31T20:57:33","gap_dias": 0.13,"apertura_cierre": 45,"test": 0,"anulacion": 0,"alarma": 16,"restauracion": 23,"falla_energia": 29,"falla_comunicacion": 6,"otros": 11},{"cuenta_id": "100035039","codigo_abo": "42-3166/0","nombre_abo": "DE GAETAN SILVIA","total": 129,"dias_con_senal": 30,"primera": "2026-08-01T09:05:40","ultima": "2026-08-31T21:14:44","gap_dias": 0.11,"apertura_cierre": 93,"test": 0,"anulacion": 0,"alarma": 3,"restauracion": 29,"falla_energia": 1,"falla_comunicacion": 3,"otros": 0},{"cuenta_id": "100035356","codigo_abo": "42-5915/0","nombre_abo": "MASSARA NICOLAS","total": 128,"dias_con_senal": 6,"primera": "2026-08-24T14:10:25","ultima": "2026-08-31T22:53:33","gap_dias": 0.05,"apertura_cierre": 24,"test": 0,"anulacion": 2,"alarma": 26,"restauracion": 38,"falla_energia": 15,"falla_comunicacion": 12,"otros": 11},{"cuenta_id": "100035232","codigo_abo": "42-3462/0","nombre_abo": "JOSE ALFONSO","total": 125,"dias_con_senal": 31,"primera": "2026-08-01T09:55:34","ultima": "2026-08-31T19:09:54","gap_dias": 0.2,"apertura_cierre": 103,"test": 0,"anulacion": 0,"alarma": 2,"restauracion": 0,"falla_energia": 10,"falla_comunicacion": 9,"otros": 1},{"cuenta_id": "100035350","codigo_abo": "42-5934/0","nombre_abo": "MASSARA NICOLAS, CELL COM","total": 124,"dias_con_senal": 7,"primera": "2026-08-24T10:17:34","ultima": "2026-08-31T20:34:51","gap_dias": 0.14,"apertura_cierre": 51,"test": 0,"anulacion": 0,"alarma": 24,"restauracion": 31,"falla_energia": 4,"falla_comunicacion": 7,"otros": 7},{"cuenta_id": "100035204","codigo_abo": "42-3905/0","nombre_abo": "BASOMBA AGUSTINA","total": 122,"dias_con_senal": 31,"primera": "2026-08-01T15:22:02","ultima": "2026-08-31T17:28:35","gap_dias": 0.27,"apertura_cierre": 117,"test": 0,"anulacion": 0,"alarma": 1,"restauracion": 4,"falla_energia": 0,"falla_comunicacion": 0,"otros": 0},{"cuenta_id": "100035285","codigo_abo": "42-3654/0","nombre_abo": "COLEGIO PATRIS EDIFICIO DEPORT, ES Y MUSICA","total": 118,"dias_con_senal": 18,"primera": "2026-08-03T11:08:28","ultima": "2026-08-31T19:29:55","gap_dias": 0.19,"apertura_cierre": 28,"test": 0,"anulacion": 0,"alarma": 20,"restauracion": 19,"falla_energia": 19,"falla_comunicacion": 18,"otros": 14},{"cuenta_id": "100035126","codigo_abo": "42-6621/0","nombre_abo": "LEMOS LIDIA NOEMI","total": 114,"dias_con_senal": 31,"primera": "2026-08-01T09:36:32","ultima": "2026-08-31T19:03:53","gap_dias": 0.2,"apertura_cierre": 69,"test": 0,"anulacion": 0,"alarma": 5,"restauracion": 40,"falla_energia": 0,"falla_comunicacion": 0,"otros": 0},{"cuenta_id": "100035119","codigo_abo": "42-6629/0","nombre_abo": "DI SARNO DANIEL OMAR","total": 111,"dias_con_senal": 31,"primera": "2026-08-01T07:47:13","ultima": "2026-08-31T21:17:55","gap_dias": 0.11,"apertura_cierre": 106,"test": 0,"anulacion": 0,"alarma": 1,"restauracion": 0,"falla_energia": 4,"falla_comunicacion": 0,"otros": 0},{"cuenta_id": "100021916","codigo_abo": "42-6925/0","nombre_abo": "CONS. 7 #233 E36 Y37, *COMODATO*","total": 101,"dias_con_senal": 17,"primera": "2026-08-01T01:02:18","ultima": "2026-08-31T11:03:52","gap_dias": 0.54,"apertura_cierre": 8,"test": 0,"anulacion": 3,"alarma": 12,"restauracion": 12,"falla_energia": 20,"falla_comunicacion": 27,"otros": 19},{"cuenta_id": "100027654","codigo_abo": "42-C545/0","nombre_abo": "CONS. 45 #883/885 E12 Y13, *COMODATO*","total": 101,"dias_con_senal": 19,"primera": "2026-08-01T00:10:43","ultima": "2026-08-30T01:02:18","gap_dias": 1.96,"apertura_cierre": 0,"test": 0,"anulacion": 4,"alarma": 22,"restauracion": 17,"falla_energia": 19,"falla_comunicacion": 29,"otros": 10},{"cuenta_id": "100033754","codigo_abo": "42-2000/0","nombre_abo": "PARA PRUEBA AJAX, FERNANDO / WALTER / EDUARDO","total": 101,"dias_con_senal": 13,"primera": "2026-08-04T17:06:03","ultima": "2026-08-30T01:02:18","gap_dias": 1.96,"apertura_cierre": 5,"test": 0,"anulacion": 2,"alarma": 17,"restauracion": 11,"falla_energia": 22,"falla_comunicacion": 38,"otros": 6},{"cuenta_id": "100034568","codigo_abo": "42-D999/0","nombre_abo": "GRAUPEL SUR S.A, DROP MODULAR 'MODELO DOS DOR'","total": 101,"dias_con_senal": 25,"primera": "2026-08-01T21:03:32","ultima": "2026-08-31T18:53:12","gap_dias": 0.21,"apertura_cierre": 45,"test": 0,"anulacion": 0,"alarma": 12,"restauracion": 12,"falla_energia": 26,"falla_comunicacion": 4,"otros": 2},{"cuenta_id": "100035114","codigo_abo": "42-3068/0","nombre_abo": "VILLAR NESTOR A Y VILLAR JORGE, H","total": 101,"dias_con_senal": 30,"primera": "2026-08-01T01:02:18","ultima": "2026-08-31T22:21:30","gap_dias": 0.07,"apertura_cierre": 64,"test": 0,"anulacion": 0,"alarma": 1,"restauracion": 1,"falla_energia": 4,"falla_comunicacion": 19,"otros": 12},{"cuenta_id": "100035191","codigo_abo": "42-6397/0","nombre_abo": "SORA MARIA LAURA","total": 93,"dias_con_senal": 22,"primera": "2026-08-01T14:37:28","ultima": "2026-08-31T18:01:58","gap_dias": 0.25,"apertura_cierre": 61,"test": 0,"anulacion": 0,"alarma": 17,"restauracion": 4,"falla_energia": 6,"falla_comunicacion": 4,"otros": 1},{"cuenta_id": "100035329","codigo_abo": "42-5894/0","nombre_abo": "LA NONA MECHA","total": 93,"dias_con_senal": 12,"primera": "2026-08-13T10:52:18","ultima": "2026-08-31T17:02:23","gap_dias": 0.29,"apertura_cierre": 41,"test": 0,"anulacion": 0,"alarma": 15,"restauracion": 14,"falla_energia": 6,"falla_comunicacion": 7,"otros": 10},{"cuenta_id": "100035367","codigo_abo": "42-5935/0","nombre_abo": "AQUAHYDRA S.A","total": 91,"dias_con_senal": 5,"primera": "2026-08-26T10:23:50","ultima": "2026-08-31T19:05:43","gap_dias": 0.2,"apertura_cierre": 28,"test": 0,"anulacion": 0,"alarma": 29,"restauracion": 21,"falla_energia": 4,"falla_comunicacion": 3,"otros": 6},{"cuenta_id": "100034967","codigo_abo": "42-3398/0","nombre_abo": "GIULIANO ALEJANDRO, IMPORTADO LA PLATA","total": 90,"dias_con_senal": 14,"primera": "2026-08-15T16:24:12","ultima": "2026-08-31T22:20:20","gap_dias": 0.07,"apertura_cierre": 47,"test": 0,"anulacion": 1,"alarma": 20,"restauracion": 22,"falla_energia": 0,"falla_comunicacion": 0,"otros": 0},{"cuenta_id": "100035310","codigo_abo": "42-5852/0","nombre_abo": "HERRERA GRACIELA","total": 89,"dias_con_senal": 4,"primera": "2026-08-06T13:47:02","ultima": "2026-08-26T01:27:38","gap_dias": 5.94,"apertura_cierre": 14,"test": 0,"anulacion": 0,"alarma": 30,"restauracion": 24,"falla_energia": 5,"falla_comunicacion": 5,"otros": 11},{"cuenta_id": "100032989","codigo_abo": "42-5526/0","nombre_abo": "MODELO*PRUEBA*EDU","total": 88,"dias_con_senal": 21,"primera": "2026-08-04T16:56:32","ultima": "2026-08-30T04:01:54","gap_dias": 1.83,"apertura_cierre": 2,"test": 0,"anulacion": 0,"alarma": 1,"restauracion": 0,"falla_energia": 4,"falla_comunicacion": 63,"otros": 18},{"cuenta_id": "100035195","codigo_abo": "42-3581/0","nombre_abo": "SCHINCA GUIDO","total": 88,"dias_con_senal": 27,"primera": "2026-08-01T16:34:39","ultima": "2026-08-29T17:09:38","gap_dias": 2.28,"apertura_cierre": 67,"test": 0,"anulacion": 0,"alarma": 0,"restauracion": 0,"falla_energia": 4,"falla_comunicacion": 9,"otros": 8},{"cuenta_id": "100027478","codigo_abo": "42-C369/0","nombre_abo": "CELL COM","total": 81,"dias_con_senal": 7,"primera": "2026-08-24T14:50:59","ultima": "2026-08-31T20:18:09","gap_dias": 0.15,"apertura_cierre": 36,"test": 0,"anulacion": 0,"alarma": 19,"restauracion": 12,"falla_energia": 2,"falla_comunicacion": 4,"otros": 8},{"cuenta_id": "100034696","codigo_abo": "42-3049/0","nombre_abo": "ORDOQUI FERNANDO - CAMPO PUNTA, INDIO","total": 80,"dias_con_senal": 7,"primera": "2026-08-01T08:12:15","ultima": "2026-08-31T21:07:14","gap_dias": 0.12,"apertura_cierre": 26,"test": 0,"anulacion": 0,"alarma": 18,"restauracion": 21,"falla_energia": 7,"falla_comunicacion": 8,"otros": 0},{"cuenta_id": "100035046","codigo_abo": "42-6927/0","nombre_abo": "NILDA AURELIA GALINA","total": 77,"dias_con_senal": 31,"primera": "2026-08-01T09:05:50","ultima": "2026-08-31T23:14:55","gap_dias": 0.03,"apertura_cierre": 62,"test": 0,"anulacion": 0,"alarma": 1,"restauracion": 0,"falla_energia": 0,"falla_comunicacion": 10,"otros": 4},{"cuenta_id": "100035207","codigo_abo": "42-184/0","nombre_abo": "INSTITUTO DE EDUCACION LOS HOR, NOS SRL","total": 76,"dias_con_senal": 27,"primera": "2026-08-01T01:02:08","ultima": "2026-08-31T14:45:11","gap_dias": 0.38,"apertura_cierre": 47,"test": 0,"anulacion": 0,"alarma": 3,"restauracion": 2,"falla_energia": 0,"falla_comunicacion": 13,"otros": 11},{"cuenta_id": "100021958","codigo_abo": "42-6967/0","nombre_abo": "CONS. 5 #1318 E59 Y60, *COMODATO*","total": 75,"dias_con_senal": 21,"primera": "2026-08-01T01:02:08","ultima": "2026-08-31T01:02:11","gap_dias": 0.96,"apertura_cierre": 2,"test": 0,"anulacion": 0,"alarma": 20,"restauracion": 15,"falla_energia": 6,"falla_comunicacion": 20,"otros": 12},{"cuenta_id": "100035131","codigo_abo": "42-2692/0","nombre_abo": "ROSA TOMAS, *SP COMERCIO SEGURO *","total": 73,"dias_con_senal": 26,"primera": "2026-08-01T09:27:11","ultima": "2026-08-31T17:26:55","gap_dias": 0.27,"apertura_cierre": 64,"test": 0,"anulacion": 0,"alarma": 0,"restauracion": 1,"falla_energia": 8,"falla_comunicacion": 0,"otros": 0},{"cuenta_id": "100035331","codigo_abo": "42-B289/0","nombre_abo": "MANUISA SRL, *VIDEO VERIFICACION*","total": 72,"dias_con_senal": 3,"primera": "2026-08-14T09:55:31","ultima": "2026-08-31T10:46:21","gap_dias": 0.55,"apertura_cierre": 31,"test": 0,"anulacion": 0,"alarma": 11,"restauracion": 9,"falla_energia": 4,"falla_comunicacion": 7,"otros": 10},{"cuenta_id": "100035360","codigo_abo": "42-5918/0","nombre_abo": "MASSARA NICOLAS, CELL COM","total": 71,"dias_con_senal": 6,"primera": "2026-08-25T11:09:27","ultima": "2026-08-31T20:14:09","gap_dias": 0.16,"apertura_cierre": 16,"test": 0,"anulacion": 0,"alarma": 17,"restauracion": 24,"falla_energia": 2,"falla_comunicacion": 2,"otros": 10},{"cuenta_id": "100035340","codigo_abo": "42-1946/0","nombre_abo": "GARCIA MORALES FLORENCIA","total": 70,"dias_con_senal": 6,"primera": "2026-08-19T10:31:54","ultima": "2026-08-28T16:12:45","gap_dias": 3.32,"apertura_cierre": 24,"test": 0,"anulacion": 0,"alarma": 11,"restauracion": 11,"falla_energia": 4,"falla_comunicacion": 4,"otros": 16},{"cuenta_id": "100034981","codigo_abo": "42-3098/0","nombre_abo": "PALACIOS RAMON, CONSULTORIO ODONTOLOGICO","total": 69,"dias_con_senal": 18,"primera": "2026-08-01T10:28:47","ultima": "2026-08-30T10:58:29","gap_dias": 1.54,"apertura_cierre": 46,"test": 0,"anulacion": 0,"alarma": 2,"restauracion": 19,"falla_energia": 2,"falla_comunicacion": 0,"otros": 0},{"cuenta_id": "100015908","codigo_abo": "42-918/0","nombre_abo": "CONS. DG.75 #414 E18 Y19, *COMODATO*","total": 68,"dias_con_senal": 27,"primera": "2026-08-01T16:02:06","ultima": "2026-08-31T07:57:16","gap_dias": 0.67,"apertura_cierre": 3,"test": 0,"anulacion": 2,"alarma": 6,"restauracion": 6,"falla_energia": 4,"falla_comunicacion": 26,"otros": 21},{"cuenta_id": "100033903","codigo_abo": "42-B921/0","nombre_abo": "CONS. AV.38 N 829 E11 Y12, ABCA","total": 64,"dias_con_senal": 18,"primera": "2026-08-13T11:58:44","ultima": "2026-08-31T01:02:11","gap_dias": 0.96,"apertura_cierre": 0,"test": 0,"anulacion": 0,"alarma": 7,"restauracion": 1,"falla_energia": 14,"falla_comunicacion": 23,"otros": 19},{"cuenta_id": "100035286","codigo_abo": "42-3651/0","nombre_abo": "COLEGIO PATRIS EDIFICIO PAÑOL","total": 64,"dias_con_senal": 3,"primera": "2026-08-28T10:54:44","ultima": "2026-08-31T19:23:15","gap_dias": 0.19,"apertura_cierre": 20,"test": 0,"anulacion": 0,"alarma": 9,"restauracion": 11,"falla_energia": 3,"falla_comunicacion": 3,"otros": 18},{"cuenta_id": "100022548","codigo_abo": "42-7557/0","nombre_abo": "CONS. 59 #820 E11 Y12, *COMODATO*","total": 63,"dias_con_senal": 29,"primera": "2026-08-01T01:02:18","ultima": "2026-08-31T01:02:21","gap_dias": 0.96,"apertura_cierre": 1,"test": 0,"anulacion": 1,"alarma": 3,"restauracion": 5,"falla_energia": 6,"falla_comunicacion": 27,"otros": 20},{"cuenta_id": "100035287","codigo_abo": "42-3652/0","nombre_abo": "COLEGIO PATRIS EDIFICIO SERVIS, ORES Y LABORATORIO","total": 62,"dias_con_senal": 18,"primera": "2026-08-03T10:03:03","ultima": "2026-08-31T19:23:25","gap_dias": 0.19,"apertura_cierre": 23,"test": 0,"anulacion": 0,"alarma": 4,"restauracion": 4,"falla_energia": 8,"falla_comunicacion": 15,"otros": 8},{"cuenta_id": "100035338","codigo_abo": "42-5900/0","nombre_abo": "ASOC. DE ENTIDADES EXTRANJERAS, *VIDEO VERIFICACION*","total": 62,"dias_con_senal": 2,"primera": "2026-08-18T12:35:26","ultima": "2026-08-19T15:30:51","gap_dias": 12.35,"apertura_cierre": 3,"test": 0,"anulacion": 0,"alarma": 18,"restauracion": 22,"falla_energia": 7,"falla_comunicacion": 5,"otros": 7},{"cuenta_id": "100035045","codigo_abo": "42-3169/0","nombre_abo": "CREEVY MORA","total": 60,"dias_con_senal": 20,"primera": "2026-08-01T12:03:55","ultima": "2026-08-26T11:04:55","gap_dias": 5.54,"apertura_cierre": 42,"test": 0,"anulacion": 0,"alarma": 0,"restauracion": 0,"falla_energia": 17,"falla_comunicacion": 1,"otros": 0},{"cuenta_id": "100035377","codigo_abo": "42-5680/0","nombre_abo": "FACULTAD MEDICINA - UNLP CENTR, O","total": 54,"dias_con_senal": 2,"primera": "2026-08-27T14:14:36","ultima": "2026-08-31T22:27:21","gap_dias": 0.06,"apertura_cierre": 7,"test": 2,"anulacion": 0,"alarma": 18,"restauracion": 12,"falla_energia": 11,"falla_comunicacion": 3,"otros": 1},{"cuenta_id": "100032125","codigo_abo": "42-8275/0","nombre_abo": "CONS. 4 #1013 E53 Y54, *COMODATO*","total": 52,"dias_con_senal": 29,"primera": "2026-08-01T01:02:18","ultima": "2026-08-31T13:01:52","gap_dias": 0.46,"apertura_cierre": 2,"test": 0,"anulacion": 0,"alarma": 1,"restauracion": 2,"falla_energia": 0,"falla_comunicacion": 25,"otros": 22},{"cuenta_id": "100033234","codigo_abo": "42-C427/0","nombre_abo": "CONS. 56 #432 E3 Y4, *COMODATO*","total": 43,"dias_con_senal": 28,"primera": "2026-08-01T13:02:20","ultima": "2026-08-31T13:02:22","gap_dias": 0.46,"apertura_cierre": 0,"test": 0,"anulacion": 0,"alarma": 0,"restauracion": 0,"falla_energia": 0,"falla_comunicacion": 24,"otros": 19},{"cuenta_id": "100032275","codigo_abo": "42-8224/0","nombre_abo": "CONS. 16 #573 E43 Y44, *COMODATO*","total": 42,"dias_con_senal": 21,"primera": "2026-08-01T13:01:40","ultima": "2026-08-31T01:02:11","gap_dias": 0.96,"apertura_cierre": 0,"test": 0,"anulacion": 2,"alarma": 0,"restauracion": 2,"falla_energia": 2,"falla_comunicacion": 21,"otros": 15},{"cuenta_id": "100032593","codigo_abo": "42-8923/0","nombre_abo": "CONS. 17 #1345 E59 Y60 KENT, *COMODATO*","total": 41,"dias_con_senal": 24,"primera": "2026-08-01T01:02:18","ultima": "2026-08-31T23:16:15","gap_dias": 0.03,"apertura_cierre": 0,"test": 0,"anulacion": 0,"alarma": 0,"restauracion": 0,"falla_energia": 2,"falla_comunicacion": 24,"otros": 15},{"cuenta_id": "100035376","codigo_abo": "42-6006/0","nombre_abo": "URRITUBEHEITY GASTON","total": 40,"dias_con_senal": 1,"primera": "2026-08-31T12:25:09","ultima": "2026-08-31T17:54:17","gap_dias": 0.25,"apertura_cierre": 18,"test": 0,"anulacion": 0,"alarma": 6,"restauracion": 10,"falla_energia": 1,"falla_comunicacion": 1,"otros": 4},{"cuenta_id": "100031438","codigo_abo": "42-8525/0","nombre_abo": "CONS. 38 #474 E4 Y5, *COMODATO*","total": 34,"dias_con_senal": 5,"primera": "2026-08-01T09:13:30","ultima": "2026-08-26T12:37:35","gap_dias": 5.47,"apertura_cierre": 5,"test": 0,"anulacion": 6,"alarma": 4,"restauracion": 11,"falla_energia": 8,"falla_comunicacion": 0,"otros": 0},{"cuenta_id": "100035157","codigo_abo": "42-2693/0","nombre_abo": "VIANI PAOLA","total": 34,"dias_con_senal": 5,"primera": "2026-08-03T09:21:19","ultima": "2026-08-28T12:36:43","gap_dias": 3.47,"apertura_cierre": 17,"test": 0,"anulacion": 0,"alarma": 8,"restauracion": 3,"falla_energia": 6,"falla_comunicacion": 0,"otros": 0},{"cuenta_id": "100027332","codigo_abo": "42-C223/0","nombre_abo": "CONS. 48 #920 E13 Y14, *COMODATO*","total": 29,"dias_con_senal": 11,"primera": "2026-08-04T02:00:35","ultima": "2026-08-27T15:15:42","gap_dias": 4.36,"apertura_cierre": 0,"test": 0,"anulacion": 1,"alarma": 1,"restauracion": 2,"falla_energia": 8,"falla_comunicacion": 12,"otros": 5},{"cuenta_id": "100029498","codigo_abo": "42-E390/0","nombre_abo": "CONS. AV.38 #484 E4 Y5, *COMODATO*","total": 28,"dias_con_senal": 14,"primera": "2026-08-01T00:09:23","ultima": "2026-08-29T01:02:10","gap_dias": 2.96,"apertura_cierre": 0,"test": 0,"anulacion": 1,"alarma": 0,"restauracion": 1,"falla_energia": 2,"falla_comunicacion": 13,"otros": 11},{"cuenta_id": "100035183","codigo_abo": "42-6689/0","nombre_abo": "ZURITA NOELIA","total": 28,"dias_con_senal": 11,"primera": "2026-08-01T00:52:27","ultima": "2026-08-28T15:51:53","gap_dias": 3.34,"apertura_cierre": 0,"test": 0,"anulacion": 0,"alarma": 0,"restauracion": 0,"falla_energia": 6,"falla_comunicacion": 16,"otros": 6},{"cuenta_id": "100027049","codigo_abo": "42-B940/0","nombre_abo": "CONS. 58 #361 E2 Y3, *COMODATO*","total": 26,"dias_con_senal": 4,"primera": "2026-08-01T08:04:14","ultima": "2026-08-15T13:19:56","gap_dias": 16.44,"apertura_cierre": 0,"test": 0,"anulacion": 1,"alarma": 0,"restauracion": 4,"falla_energia": 6,"falla_comunicacion": 8,"otros": 7},{"cuenta_id": "100031662","codigo_abo": "42-8377/0","nombre_abo": "CONS. 2 #1283 E DG.79, *COMODATO*","total": 24,"dias_con_senal": 7,"primera": "2026-08-19T11:36:19","ultima": "2026-08-28T01:02:13","gap_dias": 3.96,"apertura_cierre": 4,"test": 0,"anulacion": 1,"alarma": 7,"restauracion": 5,"falla_energia": 0,"falla_comunicacion": 0,"otros": 7},{"cuenta_id": "100035066","codigo_abo": "42-3608/0","nombre_abo": "LOPRETO GLADYS MARIA","total": 23,"dias_con_senal": 7,"primera": "2026-08-01T03:12:29","ultima": "2026-08-31T15:50:06","gap_dias": 0.34,"apertura_cierre": 8,"test": 0,"anulacion": 0,"alarma": 0,"restauracion": 6,"falla_energia": 8,"falla_comunicacion": 1,"otros": 0},{"cuenta_id": "100018435","codigo_abo": "42-3444/0","nombre_abo": "ORDOQUI FERNANDO, DEFELICE FABIANA","total": 17,"dias_con_senal": 11,"primera": "2026-08-03T01:28:58","ultima": "2026-08-30T20:24:17","gap_dias": 1.15,"apertura_cierre": 9,"test": 0,"anulacion": 0,"alarma": 1,"restauracion": 0,"falla_energia": 2,"falla_comunicacion": 2,"otros": 3},{"cuenta_id": "100028252","codigo_abo": "42-D143/0","nombre_abo": "CONS. AV.13 #1435 E61 Y62, *COMODATO*","total": 17,"dias_con_senal": 10,"primera": "2026-08-01T01:02:18","ultima": "2026-08-28T01:02:13","gap_dias": 3.96,"apertura_cierre": 0,"test": 0,"anulacion": 0,"alarma": 0,"restauracion": 1,"falla_energia": 2,"falla_comunicacion": 6,"otros": 8},{"cuenta_id": "100031356","codigo_abo": "42-1600/0","nombre_abo": "PRUEBA DE EQUIPO GARNET, TITANNIUM","total": 14,"dias_con_senal": 1,"primera": "2026-08-08T08:55:52","ultima": "2026-08-08T09:18:14","gap_dias": 23.61,"apertura_cierre": 0,"test": 0,"anulacion": 0,"alarma": 0,"restauracion": 2,"falla_energia": 7,"falla_comunicacion": 3,"otros": 2},{"cuenta_id": "100035208","codigo_abo": "42-6810/0","nombre_abo": "EMC ESTETICA","total": 13,"dias_con_senal": 3,"primera": "2026-08-17T02:37:24","ultima": "2026-08-27T23:28:14","gap_dias": 4.02,"apertura_cierre": 0,"test": 0,"anulacion": 0,"alarma": 0,"restauracion": 0,"falla_energia": 12,"falla_comunicacion": 1,"otros": 0},{"cuenta_id": "100035380","codigo_abo": "42-5301/0","nombre_abo": "MASSARA NICOLAS","total": 6,"dias_con_senal": 1,"primera": "2026-08-28T12:43:57","ultima": "2026-08-28T13:03:39","gap_dias": 3.45,"apertura_cierre": 2,"test": 0,"anulacion": 0,"alarma": 0,"restauracion": 0,"falla_energia": 0,"falla_comunicacion": 1,"otros": 3},{"cuenta_id": "100018018","codigo_abo": "42-3027/0","nombre_abo": "TORINO CAROLINA, CAROLINA","total": 5,"dias_con_senal": 2,"primera": "2026-08-27T18:19:47","ultima": "2026-08-29T17:32:00","gap_dias": 2.27,"apertura_cierre": 0,"test": 0,"anulacion": 0,"alarma": 0,"restauracion": 0,"falla_energia": 2,"falla_comunicacion": 3,"otros": 0},{"cuenta_id": "100035382","codigo_abo": "42-5462/0","nombre_abo": "MASSARA NICOLAS","total": 5,"dias_con_senal": 1,"primera": "2026-08-28T13:45:22","ultima": "2026-08-28T14:09:14","gap_dias": 3.41,"apertura_cierre": 1,"test": 0,"anulacion": 0,"alarma": 0,"restauracion": 0,"falla_energia": 0,"falla_comunicacion": 1,"otros": 3},{"cuenta_id": "100035383","codigo_abo": "42-5471/0","nombre_abo": "MASSARA NICOLAS","total": 4,"dias_con_senal": 1,"primera": "2026-08-28T14:19:35","ultima": "2026-08-28T14:45:18","gap_dias": 3.38,"apertura_cierre": 0,"test": 0,"anulacion": 0,"alarma": 0,"restauracion": 0,"falla_energia": 1,"falla_comunicacion": 1,"otros": 2},{"cuenta_id": "100035389","codigo_abo": "42-1580/0","nombre_abo": "ACEVEDO RAMIRO","total": 3,"dias_con_senal": 1,"primera": "2026-08-31T14:20:09","ultima": "2026-08-31T14:29:19","gap_dias": 0.4,"apertura_cierre": 2,"test": 0,"anulacion": 0,"alarma": 0,"restauracion": 0,"falla_energia": 0,"falla_comunicacion": 1,"otros": 0},{"cuenta_id": "100035381","codigo_abo": "42-5682/0","nombre_abo": "MASSARA NICOLAS","total": 2,"dias_con_senal": 1,"primera": "2026-08-28T13:31:21","ultima": "2026-08-28T13:40:32","gap_dias": 3.43,"apertura_cierre": 0,"test": 0,"anulacion": 0,"alarma": 0,"restauracion": 0,"falla_energia": 0,"falla_comunicacion": 1,"otros": 1},{"cuenta_id": "100035384","codigo_abo": "42-1989/0","nombre_abo": "CUZUNAKIS MATIAS","total": 2,"dias_con_senal": 1,"primera": "2026-08-29T10:27:58","ultima": "2026-08-29T10:47:30","gap_dias": 2.55,"apertura_cierre": 0,"test": 0,"anulacion": 0,"alarma": 0,"restauracion": 0,"falla_energia": 0,"falla_comunicacion": 1,"otros": 1},{"cuenta_id": "100035387","codigo_abo": "42-6060/0","nombre_abo": "PERAZZO CARLOS","total": 2,"dias_con_senal": 1,"primera": "2026-08-31T10:55:31","ultima": "2026-08-31T11:09:53","gap_dias": 0.53,"apertura_cierre": 0,"test": 0,"anulacion": 0,"alarma": 1,"restauracion": 0,"falla_energia": 0,"falla_comunicacion": 1,"otros": 0},{"cuenta_id": "100032632","codigo_abo": "42-1836/0","nombre_abo": "ESFORZAR S.A., COLEGIO RAICES (JARDIN)","total": 1,"dias_con_senal": 1,"primera": "2026-08-17T03:24:28","ultima": "2026-08-17T03:24:28","gap_dias": 14.86,"apertura_cierre": 0,"test": 0,"anulacion": 0,"alarma": 0,"restauracion": 0,"falla_energia": 0,"falla_comunicacion": 1,"otros": 0}];
-</script>
-<script>
-
-const CAT_META = {
-  apertura_cierre: {label:'Apertura / Cierre',      color:'var(--cat-ap)'},
-  test:            {label:'Test periódico',         color:'var(--cat-test)'},
-  anulacion:       {label:'Anulación de zona',      color:'var(--cat-anu)'},
-  alarma:          {label:'Alarma',                 color:'var(--cat-alarma)'},
-  restauracion:    {label:'Restauración',           color:'var(--cat-rest)'},
-  falla_energia:   {label:'Falla de energía / batería', color:'var(--cat-fenerg)'},
-  falla_comunicacion: {label:'Falla de comunicación', color:'var(--cat-fcom)'},
-  otros:           {label:'Otros',                  color:'var(--cat-otros)'},
-};
-const CAT_ORDER = ['apertura_cierre','test','anulacion','alarma','restauracion','falla_energia','falla_comunicacion','otros'];
-
+'use strict';
+const D = {"id": "hik", "nombre": "HIK-IP RECEIVER PRO", "clientes": 191, "senales": 37073, "cat_counts": {"apertura_cierre": 22619, "test": 46, "anulacion": 1023, "alarma": 3303, "restauracion": 3753, "falla_energia": 4333, "falla_comunicacion": 1569, "otros": 427}, "subs": [{"sub": "HIK-IP Receiver Pro", "senales": 37073, "clientes": 191, "noise": 42}], "daily": {"HIK-IP Receiver Pro": [89, 129, 124, 130, 134, 126, 115, 98, 109, 132, 122, 132, 140, 118, 94, 130, 132, 124, 127, 139, 114, 100, 125, 93, 89, 93, 96, 84, 83, 97]}, "daily_all": [89, 129, 124, 130, 134, 126, 115, 98, 109, 132, 122, 132, 140, 118, 94, 130, 132, 124, 127, 139, 114, 100, 125, 93, 89, 93, 96, 84, 83, 97], "grupos": {"SP": 191}, "noise": [{"sub": "HIK-IP Receiver Pro", "det": "FALLA EN HIK-IP RECEIVER PRO", "n": 42, "f": "01/11 15:02", "l": "30/11 15:03"}], "noise_total": 42, "clients": [{"c": "42-1067/0", "n": "CUYAS JULIO", "sub": "HIK-IP Receiver Pro", "s": 135, "d": 23, "f": "2026-11-01T08:07", "l": "2026-11-23T20:22", "gap": 7.15, "cat": [94, 0, 19, 1, 21, 0, 0, 0], "og": "", "ogap": null}, {"c": "42-1149/0", "n": "MS AUTOMOTORES, ** VIDEO VERIFICACION ****", "sub": "HIK-IP Receiver Pro", "s": 186, "d": 25, "f": "2026-11-02T10:07", "l": "2026-11-30T17:51", "gap": 0.26, "cat": [124, 0, 21, 1, 24, 9, 5, 2], "og": "", "ogap": null}, {"c": "42-1193/0", "n": "ROZA ALEXIS", "sub": "HIK-IP Receiver Pro", "s": 1518, "d": 24, "f": "2026-11-01T01:52", "l": "2026-11-24T01:11", "gap": 6.95, "cat": [99, 0, 26, 6, 30, 1352, 5, 0], "og": "", "ogap": null}, {"c": "42-1235/0", "n": "ALVAREZ MARCELA", "sub": "HIK-IP Receiver Pro", "s": 599, "d": 30, "f": "2026-11-01T02:34", "l": "2026-11-30T23:11", "gap": 0.03, "cat": [538, 0, 0, 26, 19, 12, 4, 0], "og": "", "ogap": null}, {"c": "42-1245/0", "n": "BEYREUTHER FELIPE, **** VIDEO VERIFICACION ***", "sub": "HIK-IP Receiver Pro", "s": 139, "d": 29, "f": "2026-11-02T00:01", "l": "2026-11-30T23:47", "gap": 0.01, "cat": [116, 0, 0, 4, 4, 10, 5, 0], "og": "", "ogap": null}, {"c": "42-1331/0", "n": "PRUEBAS FACU, HIKVISION", "sub": "HIK-IP Receiver Pro", "s": 397, "d": 29, "f": "2026-11-01T06:00", "l": "2026-11-30T19:00", "gap": 0.21, "cat": [160, 0, 10, 26, 25, 159, 17, 0], "og": "Garnet", "ogap": 0.3}, {"c": "42-1494/0", "n": "LOPEZ CRISTIAN", "sub": "HIK-IP Receiver Pro", "s": 46, "d": 8, "f": "2026-11-04T18:25", "l": "2026-11-27T19:53", "gap": 3.17, "cat": [17, 0, 5, 10, 14, 0, 0, 0], "og": "", "ogap": null}, {"c": "42-1502/0", "n": "GENTILETTI AMADEO ALBERTO", "sub": "HIK-IP Receiver Pro", "s": 414, "d": 14, "f": "2026-11-17T09:09", "l": "2026-11-30T23:43", "gap": 0.01, "cat": [146, 0, 1, 129, 124, 5, 8, 1], "og": "", "ogap": null}, {"c": "42-1503/0", "n": "MARTINI EZEQUIEL", "sub": "HIK-IP Receiver Pro", "s": 96, "d": 8, "f": "2026-11-20T09:57", "l": "2026-11-30T18:19", "gap": 0.24, "cat": [35, 0, 0, 28, 26, 4, 2, 1], "og": "SIAip", "ogap": 3.5}, {"c": "42-1575/0", "n": "MAYOCCHI, DANIEL", "sub": "HIK-IP Receiver Pro", "s": 146, "d": 25, "f": "2026-11-01T00:44", "l": "2026-11-30T22:11", "gap": 0.08, "cat": [117, 0, 0, 6, 5, 10, 8, 0], "og": "", "ogap": null}, {"c": "42-1580/0", "n": "ACEVEDO RAMIRO", "sub": "HIK-IP Receiver Pro", "s": 38, "d": 22, "f": "2026-11-01T08:27", "l": "2026-11-23T19:40", "gap": 7.18, "cat": [32, 0, 0, 0, 0, 6, 0, 0], "og": "DX", "ogap": 12.5}, {"c": "42-1640/0", "n": "MILEO ALICIA", "sub": "HIK-IP Receiver Pro", "s": 154, "d": 30, "f": "2026-11-01T10:58", "l": "2026-11-30T22:23", "gap": 0.07, "cat": [138, 0, 0, 8, 8, 0, 0, 0], "og": "", "ogap": null}, {"c": "42-1664/0", "n": "PIOVANO GUILLERMO", "sub": "HIK-IP Receiver Pro", "s": 15, "d": 2, "f": "2026-11-19T10:50", "l": "2026-11-30T13:53", "gap": 0.42, "cat": [4, 0, 0, 4, 3, 2, 2, 0], "og": "", "ogap": null}, {"c": "42-1737/0", "n": "DE LUCA JUAN MARTIN", "sub": "HIK-IP Receiver Pro", "s": 246, "d": 30, "f": "2026-11-01T09:10", "l": "2026-11-30T10:06", "gap": 0.58, "cat": [199, 0, 0, 16, 13, 13, 5, 0], "og": "", "ogap": null}, {"c": "42-1755/0", "n": "GÓMEZ MIRADA CECILIA", "sub": "HIK-IP Receiver Pro", "s": 79, "d": 5, "f": "2026-11-24T10:17", "l": "2026-11-30T23:20", "gap": 0.03, "cat": [25, 0, 1, 16, 16, 14, 7, 0], "og": "", "ogap": null}, {"c": "42-1810/0", "n": "SILVA MAURO GASTÓN, *CASA DESOCUPADA*", "sub": "HIK-IP Receiver Pro", "s": 65, "d": 15, "f": "2026-11-04T10:47", "l": "2026-11-26T12:23", "gap": 4.48, "cat": [49, 0, 0, 4, 3, 6, 3, 0], "og": "DX", "ogap": 29.3}, {"c": "42-184/0", "n": "INSTITUTO DE EDUCACION LOS HOR, NOS SRL", "sub": "HIK-IP Receiver Pro", "s": 47, "d": 21, "f": "2026-11-02T15:01", "l": "2026-11-30T15:08", "gap": 0.37, "cat": [37, 0, 0, 4, 4, 2, 0, 0], "og": "", "ogap": null}, {"c": "42-1843/0", "n": "FEFERMAN  PABLO", "sub": "HIK-IP Receiver Pro", "s": 91, "d": 30, "f": "2026-11-01T07:17", "l": "2026-11-30T22:09", "gap": 0.08, "cat": [91, 0, 0, 0, 0, 0, 0, 0], "og": "", "ogap": null}, {"c": "42-1877/0", "n": "HASS CARS, AUTOMOTORES", "sub": "HIK-IP Receiver Pro", "s": 128, "d": 22, "f": "2026-11-02T08:10", "l": "2026-11-24T02:31", "gap": 6.89, "cat": [123, 0, 0, 4, 1, 0, 0, 0], "og": "", "ogap": null}, {"c": "42-1883/0", "n": "MILAGROS BRECCIA", "sub": "HIK-IP Receiver Pro", "s": 134, "d": 21, "f": "2026-11-01T00:16", "l": "2026-11-22T08:10", "gap": 8.66, "cat": [117, 0, 0, 1, 1, 12, 3, 0], "og": "", "ogap": null}, {"c": "42-1890/0", "n": "MORAS AGUSTIN", "sub": "HIK-IP Receiver Pro", "s": 38, "d": 11, "f": "2026-11-03T19:12", "l": "2026-11-23T14:32", "gap": 7.39, "cat": [12, 0, 0, 2, 1, 16, 5, 2], "og": "", "ogap": null}, {"c": "42-1927/0", "n": "GONZALEZ IBAÑEZ EUGENIA", "sub": "HIK-IP Receiver Pro", "s": 176, "d": 30, "f": "2026-11-01T00:31", "l": "2026-11-30T22:01", "gap": 0.08, "cat": [158, 0, 2, 2, 4, 4, 6, 0], "og": "", "ogap": null}, {"c": "42-1931/0", "n": "SANCHEZ DESCALZI TOMAS", "sub": "HIK-IP Receiver Pro", "s": 312, "d": 29, "f": "2026-11-01T03:31", "l": "2026-11-30T10:09", "gap": 0.58, "cat": [168, 0, 63, 1, 62, 18, 0, 0], "og": "", "ogap": null}, {"c": "42-1946/0", "n": "GARCIA MORALES FLORENCIA", "sub": "HIK-IP Receiver Pro", "s": 49, "d": 12, "f": "2026-11-02T19:40", "l": "2026-11-23T20:43", "gap": 7.14, "cat": [41, 0, 2, 0, 2, 4, 0, 0], "og": "", "ogap": null}, {"c": "42-1989/0", "n": "CUZUNAKIS MATIAS", "sub": "HIK-IP Receiver Pro", "s": 118, "d": 24, "f": "2026-11-01T01:39", "l": "2026-11-24T01:18", "gap": 6.95, "cat": [97, 0, 3, 7, 9, 2, 0, 0], "og": "", "ogap": null}, {"c": "42-2000/0", "n": "PARA PRUEBA AJAX, FERNANDO / WALTER / EDUARDO", "sub": "HIK-IP Receiver Pro", "s": 131, "d": 12, "f": "2026-11-02T22:47", "l": "2026-11-27T13:58", "gap": 3.42, "cat": [28, 0, 26, 13, 37, 10, 3, 14], "og": "SIAip", "ogap": 3.4}, {"c": "42-2114/0", "n": "GRANILLO FEDERICO", "sub": "HIK-IP Receiver Pro", "s": 73, "d": 21, "f": "2026-11-01T12:55", "l": "2026-11-30T23:34", "gap": 0.02, "cat": [29, 0, 0, 4, 4, 27, 9, 0], "og": "", "ogap": null}, {"c": "42-2130/0", "n": "BELLEZZA PATRICIA", "sub": "HIK-IP Receiver Pro", "s": 185, "d": 21, "f": "2026-11-01T00:35", "l": "2026-11-30T22:50", "gap": 0.05, "cat": [178, 0, 0, 2, 2, 2, 1, 0], "og": "", "ogap": null}, {"c": "42-2131/0", "n": "SILVERCASH", "sub": "HIK-IP Receiver Pro", "s": 51, "d": 17, "f": "2026-11-02T09:57", "l": "2026-11-21T13:13", "gap": 9.45, "cat": [36, 0, 0, 0, 15, 0, 0, 0], "og": "", "ogap": null}, {"c": "42-2144/0", "n": "COOPERATIVA PEDRO BENOIT  7MO, A", "sub": "HIK-IP Receiver Pro", "s": 62, "d": 17, "f": "2026-11-02T12:33", "l": "2026-11-22T12:42", "gap": 8.47, "cat": [44, 0, 0, 9, 9, 0, 0, 0], "og": "", "ogap": null}, {"c": "42-2148/0", "n": "COOPERATIVA PEDRO BENOIT 7MO B", "sub": "HIK-IP Receiver Pro", "s": 56, "d": 18, "f": "2026-11-02T08:41", "l": "2026-11-22T12:52", "gap": 8.46, "cat": [44, 0, 0, 6, 6, 0, 0, 0], "og": "", "ogap": null}, {"c": "42-2160/0", "n": "MASSARA NICOLAS, CELL COM", "sub": "HIK-IP Receiver Pro", "s": 604, "d": 23, "f": "2026-11-01T11:07", "l": "2026-11-23T19:23", "gap": 7.19, "cat": [128, 0, 2, 2, 3, 232, 236, 1], "og": "", "ogap": null}, {"c": "42-2164/0", "n": "COOPERATIVA PEDRO BENOIT 7MO C", "sub": "HIK-IP Receiver Pro", "s": 68, "d": 17, "f": "2026-11-02T08:42", "l": "2026-11-22T12:46", "gap": 8.47, "cat": [52, 0, 0, 6, 10, 0, 0, 0], "og": "", "ogap": null}, {"c": "42-2321/0", "n": "PANTOZZI SILVINA", "sub": "HIK-IP Receiver Pro", "s": 416, "d": 30, "f": "2026-11-01T09:12", "l": "2026-11-30T23:29", "gap": 0.02, "cat": [372, 0, 4, 0, 4, 36, 0, 0], "og": "", "ogap": null}, {"c": "42-2393/0", "n": "SALGUERO IRENE", "sub": "HIK-IP Receiver Pro", "s": 342, "d": 6, "f": "2026-11-24T11:23", "l": "2026-11-30T23:25", "gap": 0.02, "cat": [59, 0, 44, 97, 133, 4, 5, 0], "og": "", "ogap": null}, {"c": "42-2463/0", "n": "IOTTI ANDREA", "sub": "HIK-IP Receiver Pro", "s": 225, "d": 29, "f": "2026-11-01T11:38", "l": "2026-11-30T17:10", "gap": 0.28, "cat": [216, 0, 0, 8, 1, 0, 0, 0], "og": "", "ogap": null}, {"c": "42-2604/0", "n": "ESTANCIA LA COLORADA", "sub": "HIK-IP Receiver Pro", "s": 18, "d": 5, "f": "2026-11-09T13:32", "l": "2026-11-15T20:43", "gap": 15.14, "cat": [0, 0, 0, 0, 0, 18, 0, 0], "og": "", "ogap": null}, {"c": "42-2692/0", "n": "ROSA TOMAS, *SP COMERCIO SEGURO *", "sub": "HIK-IP Receiver Pro", "s": 63, "d": 20, "f": "2026-11-01T16:57", "l": "2026-11-23T16:46", "gap": 7.3, "cat": [47, 0, 0, 4, 2, 8, 2, 0], "og": "", "ogap": null}, {"c": "42-2693/0", "n": "VIANI PAOLA", "sub": "HIK-IP Receiver Pro", "s": 184, "d": 21, "f": "2026-11-01T16:23", "l": "2026-11-23T16:59", "gap": 7.29, "cat": [146, 0, 0, 12, 12, 13, 1, 0], "og": "", "ogap": null}, {"c": "42-2837/0", "n": "DEL GIORGIO CASANDRA", "sub": "HIK-IP Receiver Pro", "s": 539, "d": 30, "f": "2026-11-01T01:08", "l": "2026-11-30T19:31", "gap": 0.19, "cat": [378, 0, 0, 73, 72, 7, 8, 1], "og": "", "ogap": null}, {"c": "42-2869/0", "n": "LAMIQUE MONICA", "sub": "HIK-IP Receiver Pro", "s": 87, "d": 26, "f": "2026-11-01T21:51", "l": "2026-11-30T17:52", "gap": 0.26, "cat": [74, 0, 1, 4, 5, 2, 1, 0], "og": "", "ogap": null}, {"c": "42-3027/0", "n": "TORINO CAROLINA, CAROLINA", "sub": "HIK-IP Receiver Pro", "s": 73, "d": 26, "f": "2026-11-01T02:16", "l": "2026-11-29T20:32", "gap": 1.14, "cat": [59, 0, 0, 0, 0, 10, 4, 0], "og": "", "ogap": null}, {"c": "42-3049/0", "n": "ORDOQUI FERNANDO - CAMPO PUNTA, INDIO", "sub": "HIK-IP Receiver Pro", "s": 104, "d": 23, "f": "2026-11-01T15:46", "l": "2026-11-30T19:16", "gap": 0.2, "cat": [35, 0, 0, 6, 6, 22, 32, 3], "og": "", "ogap": null}, {"c": "42-3064/0", "n": "JAZMIN GERARDO, *** VIDEO VERIFICACION ***", "sub": "HIK-IP Receiver Pro", "s": 496, "d": 30, "f": "2026-11-01T04:20", "l": "2026-11-30T21:53", "gap": 0.09, "cat": [125, 0, 0, 21, 21, 242, 87, 0], "og": "", "ogap": null}, {"c": "42-3068/0", "n": "VILLAR NESTOR A Y VILLAR JORGE, H", "sub": "HIK-IP Receiver Pro", "s": 80, "d": 30, "f": "2026-11-01T07:18", "l": "2026-11-30T17:33", "gap": 0.27, "cat": [59, 0, 0, 0, 0, 12, 8, 1], "og": "", "ogap": null}, {"c": "42-3098/0", "n": "PALACIOS RAMON, CONSULTORIO ODONTOLOGICO", "sub": "HIK-IP Receiver Pro", "s": 61, "d": 15, "f": "2026-11-03T09:25", "l": "2026-11-23T14:17", "gap": 7.4, "cat": [48, 0, 0, 6, 7, 0, 0, 0], "og": "", "ogap": null}, {"c": "42-3141/0", "n": "DELLEPIANE ANDREA", "sub": "HIK-IP Receiver Pro", "s": 259, "d": 30, "f": "2026-11-01T09:02", "l": "2026-11-30T23:38", "gap": 0.01, "cat": [235, 0, 0, 2, 1, 16, 5, 0], "og": "", "ogap": null}, {"c": "42-315/0", "n": "ALVAREZ BERTERRECHE SOFIA", "sub": "HIK-IP Receiver Pro", "s": 1461, "d": 30, "f": "2026-11-01T00:08", "l": "2026-11-30T22:24", "gap": 0.07, "cat": [616, 3, 37, 365, 398, 31, 7, 4], "og": "", "ogap": null}, {"c": "42-3166/0", "n": "DE GAETAN SILVIA", "sub": "HIK-IP Receiver Pro", "s": 98, "d": 23, "f": "2026-11-01T08:53", "l": "2026-11-23T21:26", "gap": 7.11, "cat": [52, 0, 22, 1, 23, 0, 0, 0], "og": "", "ogap": null}, {"c": "42-3169/0", "n": "CREEVY MORA", "sub": "HIK-IP Receiver Pro", "s": 44, "d": 12, "f": "2026-11-02T08:20", "l": "2026-11-23T17:42", "gap": 7.26, "cat": [20, 0, 0, 3, 3, 18, 0, 0], "og": "", "ogap": null}, {"c": "42-3223/0", "n": "FUNES MARIELA", "sub": "HIK-IP Receiver Pro", "s": 25, "d": 6, "f": "2026-11-01T18:15", "l": "2026-11-30T10:05", "gap": 0.58, "cat": [6, 0, 0, 4, 4, 11, 0, 0], "og": "", "ogap": null}, {"c": "42-3239/0", "n": "AZOREZ MARIELA", "sub": "HIK-IP Receiver Pro", "s": 139, "d": 30, "f": "2026-11-01T09:22", "l": "2026-11-30T23:01", "gap": 0.04, "cat": [123, 0, 7, 0, 7, 0, 2, 0], "og": "", "ogap": null}, {"c": "42-3255/0", "n": "VALENTI SILVIA", "sub": "HIK-IP Receiver Pro", "s": 201, "d": 23, "f": "2026-11-01T07:42", "l": "2026-11-23T22:55", "gap": 7.04, "cat": [71, 0, 57, 3, 60, 7, 3, 0], "og": "", "ogap": null}, {"c": "42-3279/0", "n": "GRAZIANO, JULIETA", "sub": "HIK-IP Receiver Pro", "s": 137, "d": 30, "f": "2026-11-01T21:06", "l": "2026-11-30T10:10", "gap": 0.58, "cat": [105, 0, 2, 8, 10, 8, 4, 0], "og": "", "ogap": null}, {"c": "42-3364/0", "n": "MORAS AGUSTIN", "sub": "HIK-IP Receiver Pro", "s": 174, "d": 29, "f": "2026-11-01T01:02", "l": "2026-11-30T15:01", "gap": 0.37, "cat": [12, 0, 7, 0, 7, 12, 4, 132], "og": "", "ogap": null}, {"c": "42-3398/0", "n": "GIULIANO ALEJANDRO, IMPORTADO LA PLATA", "sub": "HIK-IP Receiver Pro", "s": 18, "d": 7, "f": "2026-11-01T17:59", "l": "2026-11-12T10:20", "gap": 18.57, "cat": [18, 0, 0, 0, 0, 0, 0, 0], "og": "", "ogap": null}, {"c": "42-3444/0", "n": "ORDOQUI FERNANDO, DEFELICE FABIANA", "sub": "HIK-IP Receiver Pro", "s": 54, "d": 13, "f": "2026-11-01T19:15", "l": "2026-11-26T02:59", "gap": 4.88, "cat": [13, 0, 0, 2, 1, 2, 3, 33], "og": "SIAip", "ogap": 0.0}, {"c": "42-3462/0", "n": "JOSE, ALFONSO 3462", "sub": "HIK-IP Receiver Pro", "s": 145, "d": 30, "f": "2026-11-01T06:38", "l": "2026-11-30T19:28", "gap": 0.19, "cat": [127, 0, 3, 9, 5, 0, 0, 1], "og": "", "ogap": null}, {"c": "42-3564/0", "n": "LORENTI NICOLAS", "sub": "HIK-IP Receiver Pro", "s": 51, "d": 17, "f": "2026-11-01T16:27", "l": "2026-11-22T21:34", "gap": 8.1, "cat": [47, 0, 1, 2, 1, 0, 0, 0], "og": "", "ogap": null}, {"c": "42-3581/0", "n": "SCHINCA GUIDO", "sub": "HIK-IP Receiver Pro", "s": 26, "d": 13, "f": "2026-11-02T12:13", "l": "2026-11-30T17:47", "gap": 0.26, "cat": [17, 0, 0, 0, 0, 6, 3, 0], "og": "", "ogap": null}, {"c": "42-3608/0", "n": "LOPRETO GLADYS MARIA", "sub": "HIK-IP Receiver Pro", "s": 6, "d": 3, "f": "2026-11-16T07:43", "l": "2026-11-23T13:02", "gap": 7.46, "cat": [2, 0, 2, 0, 0, 2, 0, 0], "og": "", "ogap": null}, {"c": "42-3617/0", "n": "MARCO JUANA MARCEDES", "sub": "HIK-IP Receiver Pro", "s": 198, "d": 28, "f": "2026-11-01T08:35", "l": "2026-11-30T22:51", "gap": 0.05, "cat": [170, 0, 0, 1, 1, 12, 14, 0], "og": "", "ogap": null}, {"c": "42-3634/0", "n": "LUCERO GISELA", "sub": "HIK-IP Receiver Pro", "s": 63, "d": 16, "f": "2026-11-02T06:56", "l": "2026-11-20T11:59", "gap": 10.5, "cat": [61, 0, 0, 0, 0, 1, 1, 0], "og": "", "ogap": null}, {"c": "42-3651/0", "n": "COLEGIO PATRIS PAÑOL", "sub": "HIK-IP Receiver Pro", "s": 245, "d": 30, "f": "2026-11-01T15:03", "l": "2026-11-30T19:33", "gap": 0.19, "cat": [59, 0, 7, 29, 14, 67, 69, 0], "og": "", "ogap": null}, {"c": "42-3652/0", "n": "COLEGIO PATRIS EDIFICIO SERVIS, ORES Y LABORATORIO", "sub": "HIK-IP Receiver Pro", "s": 62, "d": 19, "f": "2026-11-02T07:12", "l": "2026-11-30T19:33", "gap": 0.19, "cat": [39, 0, 0, 1, 1, 21, 0, 0], "og": "", "ogap": null}, {"c": "42-3654/0", "n": "COLEGIO PATRIS EDIFICIO DEPORT, ES Y MUSICA", "sub": "HIK-IP Receiver Pro", "s": 77, "d": 22, "f": "2026-11-02T07:12", "l": "2026-11-30T19:33", "gap": 0.19, "cat": [48, 0, 2, 2, 5, 20, 0, 0], "og": "", "ogap": null}, {"c": "42-3852/0", "n": "SANTANA, GABRIELA", "sub": "HIK-IP Receiver Pro", "s": 1184, "d": 30, "f": "2026-11-01T08:15", "l": "2026-11-30T23:10", "gap": 0.03, "cat": [733, 0, 0, 223, 222, 4, 1, 1], "og": "", "ogap": null}, {"c": "42-3905/0", "n": "BASOMBA AGUSTINA", "sub": "HIK-IP Receiver Pro", "s": 61, "d": 21, "f": "2026-11-01T03:43", "l": "2026-11-23T19:31", "gap": 7.19, "cat": [61, 0, 0, 0, 0, 0, 0, 0], "og": "", "ogap": null}, {"c": "42-4090/0", "n": "AYALA ARTURO", "sub": "HIK-IP Receiver Pro", "s": 477, "d": 11, "f": "2026-11-17T12:45", "l": "2026-11-30T10:06", "gap": 0.58, "cat": [93, 1, 16, 161, 167, 22, 13, 4], "og": "", "ogap": null}, {"c": "42-5026/0", "n": "CONS. DG.79 #1058 E55, *COMODATO*", "sub": "HIK-IP Receiver Pro", "s": 11, "d": 3, "f": "2026-11-13T11:26", "l": "2026-11-29T10:49", "gap": 1.55, "cat": [3, 0, 0, 2, 1, 3, 2, 0], "og": "", "ogap": null}, {"c": "42-5228/0", "n": "TAMPICO PANCHOS", "sub": "HIK-IP Receiver Pro", "s": 87, "d": 19, "f": "2026-11-02T02:20", "l": "2026-11-24T02:20", "gap": 6.9, "cat": [61, 0, 3, 9, 10, 4, 0, 0], "og": "", "ogap": null}, {"c": "42-5301/0", "n": "MASSARA NICOLAS", "sub": "HIK-IP Receiver Pro", "s": 209, "d": 19, "f": "2026-11-02T08:52", "l": "2026-11-27T19:39", "gap": 3.18, "cat": [70, 0, 17, 2, 19, 6, 94, 1], "og": "", "ogap": null}, {"c": "42-5359/0", "n": "HASSEN ESTELA MARIS", "sub": "HIK-IP Receiver Pro", "s": 13, "d": 5, "f": "2026-11-08T08:28", "l": "2026-11-22T20:51", "gap": 8.13, "cat": [7, 0, 0, 0, 0, 4, 2, 0], "og": "", "ogap": null}, {"c": "42-5377/0", "n": "GONZÁLEZ DARÍO RAUL", "sub": "HIK-IP Receiver Pro", "s": 290, "d": 30, "f": "2026-11-01T01:56", "l": "2026-11-30T23:34", "gap": 0.02, "cat": [248, 0, 0, 12, 12, 8, 10, 0], "og": "", "ogap": null}, {"c": "42-5462/0", "n": "MASSARA NICOLAS", "sub": "HIK-IP Receiver Pro", "s": 66, "d": 8, "f": "2026-11-02T08:53", "l": "2026-11-13T11:54", "gap": 17.5, "cat": [28, 0, 6, 10, 14, 5, 3, 0], "og": "", "ogap": null}, {"c": "42-5471/0", "n": "MASSARA NICOLAS", "sub": "HIK-IP Receiver Pro", "s": 106, "d": 18, "f": "2026-11-02T09:09", "l": "2026-11-21T20:30", "gap": 9.15, "cat": [106, 0, 0, 0, 0, 0, 0, 0], "og": "", "ogap": null}, {"c": "42-5526/0", "n": "MODELO*PRUEBA*EDU", "sub": "HIK-IP Receiver Pro", "s": 37, "d": 5, "f": "2026-11-02T07:44", "l": "2026-11-13T13:22", "gap": 17.44, "cat": [1, 0, 0, 0, 0, 0, 12, 24], "og": "", "ogap": null}, {"c": "42-5595/0", "n": "CESARONI CRISTINA MABEL", "sub": "HIK-IP Receiver Pro", "s": 51, "d": 16, "f": "2026-11-03T08:01", "l": "2026-11-30T12:06", "gap": 0.5, "cat": [44, 0, 0, 2, 2, 2, 1, 0], "og": "", "ogap": null}, {"c": "42-5597/0", "n": "MORAS ROMAN", "sub": "HIK-IP Receiver Pro", "s": 43, "d": 10, "f": "2026-11-01T10:46", "l": "2026-11-23T21:48", "gap": 7.09, "cat": [19, 0, 0, 3, 3, 14, 4, 0], "og": "", "ogap": null}, {"c": "42-5680/0", "n": "FACULTAD MEDICINA - UNLP CENTR, O", "sub": "HIK-IP Receiver Pro", "s": 63, "d": 6, "f": "2026-11-11T14:01", "l": "2026-11-30T13:22", "gap": 0.44, "cat": [0, 0, 1, 21, 21, 20, 0, 0], "og": "", "ogap": null}, {"c": "42-5682/0", "n": "MASSARA NICOLAS", "sub": "HIK-IP Receiver Pro", "s": 98, "d": 19, "f": "2026-11-02T08:29", "l": "2026-11-23T19:06", "gap": 7.2, "cat": [92, 0, 0, 0, 0, 6, 0, 0], "og": "", "ogap": null}, {"c": "42-5718/0", "n": "TURISMO RECREAR SA", "sub": "HIK-IP Receiver Pro", "s": 55, "d": 14, "f": "2026-11-02T09:39", "l": "2026-11-23T17:37", "gap": 7.27, "cat": [32, 0, 0, 5, 9, 6, 3, 0], "og": "", "ogap": null}, {"c": "42-5785/0", "n": "GUZMAN AGUSTINA", "sub": "HIK-IP Receiver Pro", "s": 38, "d": 2, "f": "2026-11-27T14:07", "l": "2026-11-30T21:44", "gap": 0.09, "cat": [11, 0, 3, 12, 9, 0, 2, 1], "og": "SIAip", "ogap": 0.1}, {"c": "42-5811/0", "n": "MORINELLI DANIEL", "sub": "HIK-IP Receiver Pro", "s": 4, "d": 1, "f": "2026-11-30T12:23", "l": "2026-11-30T12:37", "gap": 0.47, "cat": [2, 0, 0, 0, 0, 0, 1, 1], "og": "", "ogap": null}, {"c": "42-5833/0", "n": "URRIZOLA ROSARIO", "sub": "HIK-IP Receiver Pro", "s": 214, "d": 23, "f": "2026-11-01T19:58", "l": "2026-11-23T22:56", "gap": 7.04, "cat": [136, 0, 29, 1, 46, 2, 0, 0], "og": "", "ogap": null}, {"c": "42-5839/0", "n": "KATHREIN FLORENCIA", "sub": "HIK-IP Receiver Pro", "s": 129, "d": 29, "f": "2026-11-01T09:34", "l": "2026-11-30T14:00", "gap": 0.42, "cat": [121, 0, 1, 2, 3, 2, 0, 0], "og": "", "ogap": null}, {"c": "42-5840/0", "n": "ZUBIRIA ANDREA", "sub": "HIK-IP Receiver Pro", "s": 276, "d": 16, "f": "2026-11-05T02:29", "l": "2026-11-23T22:17", "gap": 7.07, "cat": [57, 0, 67, 23, 90, 6, 6, 27], "og": "DX", "ogap": 3.4}, {"c": "42-5849/0", "n": "RODENAK KLADNIEW DANIELA, *OBRA CONSTRUCCION*", "sub": "HIK-IP Receiver Pro", "s": 233, "d": 22, "f": "2026-11-02T00:23", "l": "2026-11-23T17:33", "gap": 7.27, "cat": [82, 0, 0, 42, 43, 40, 26, 0], "og": "", "ogap": null}, {"c": "42-5852/0", "n": "HERRERA GRACIELA", "sub": "HIK-IP Receiver Pro", "s": 14, "d": 6, "f": "2026-11-02T15:34", "l": "2026-11-13T15:48", "gap": 17.34, "cat": [11, 0, 0, 1, 1, 1, 0, 0], "og": "", "ogap": null}, {"c": "42-5855/0", "n": "BRAVO FLORENCIA", "sub": "HIK-IP Receiver Pro", "s": 57, "d": 13, "f": "2026-11-02T17:34", "l": "2026-11-20T18:13", "gap": 10.24, "cat": [40, 0, 0, 0, 0, 13, 4, 0], "og": "", "ogap": null}, {"c": "42-5860/0", "n": "CEDOLA PAULA CARINA", "sub": "HIK-IP Receiver Pro", "s": 243, "d": 28, "f": "2026-11-02T07:04", "l": "2026-11-30T21:10", "gap": 0.12, "cat": [211, 0, 0, 16, 16, 0, 0, 0], "og": "", "ogap": null}, {"c": "42-5871/0", "n": "MORAS JUAN FRANCISCO", "sub": "HIK-IP Receiver Pro", "s": 193, "d": 13, "f": "2026-11-03T04:10", "l": "2026-11-23T17:32", "gap": 7.27, "cat": [155, 0, 9, 3, 14, 12, 0, 0], "og": "", "ogap": null}, {"c": "42-5875/0", "n": "BOLLA MARIA DE LOS ANGELES", "sub": "HIK-IP Receiver Pro", "s": 56, "d": 8, "f": "2026-11-08T11:50", "l": "2026-11-29T13:03", "gap": 1.46, "cat": [26, 0, 15, 0, 15, 0, 0, 0], "og": "", "ogap": null}, {"c": "42-5885/0", "n": "ORAZI ANA LAURA, *** VIDEOVERIFICACION **", "sub": "HIK-IP Receiver Pro", "s": 198, "d": 28, "f": "2026-11-01T01:14", "l": "2026-11-30T22:45", "gap": 0.05, "cat": [106, 0, 0, 8, 8, 10, 11, 55], "og": "", "ogap": null}, {"c": "42-5889/0", "n": "ALCONADA ALVARO", "sub": "HIK-IP Receiver Pro", "s": 109, "d": 25, "f": "2026-11-01T01:27", "l": "2026-11-30T22:43", "gap": 0.05, "cat": [90, 0, 0, 6, 6, 6, 1, 0], "og": "", "ogap": null}, {"c": "42-5894/0", "n": "LA NONA MECHA", "sub": "HIK-IP Receiver Pro", "s": 34, "d": 13, "f": "2026-11-09T19:52", "l": "2026-11-23T19:41", "gap": 7.18, "cat": [28, 0, 0, 4, 2, 0, 0, 0], "og": "", "ogap": null}, {"c": "42-5899/0", "n": "GOMEZ COSTA JUAN IGNACIO", "sub": "HIK-IP Receiver Pro", "s": 133, "d": 26, "f": "2026-11-01T00:55", "l": "2026-11-30T21:39", "gap": 0.1, "cat": [120, 0, 3, 0, 3, 7, 0, 0], "og": "", "ogap": null}, {"c": "42-5900/0", "n": "ASOC. DE ENTIDADES EXTRANJERAS, *VIDEO VERIFICACION*", "sub": "HIK-IP Receiver Pro", "s": 7, "d": 2, "f": "2026-11-11T20:25", "l": "2026-11-13T19:53", "gap": 17.17, "cat": [6, 0, 0, 1, 0, 0, 0, 0], "og": "", "ogap": null}, {"c": "42-5913/0", "n": "VIETA AGUSTIN", "sub": "HIK-IP Receiver Pro", "s": 223, "d": 30, "f": "2026-11-01T07:41", "l": "2026-11-30T22:33", "gap": 0.06, "cat": [194, 0, 0, 8, 8, 8, 5, 0], "og": "", "ogap": null}, {"c": "42-5914/0", "n": "MASSARA NICOLAS, CELL COM", "sub": "HIK-IP Receiver Pro", "s": 216, "d": 21, "f": "2026-11-01T11:05", "l": "2026-11-23T21:26", "gap": 7.11, "cat": [140, 0, 36, 5, 34, 0, 0, 1], "og": "", "ogap": null}, {"c": "42-5915/0", "n": "MASSARA NICOLAS", "sub": "HIK-IP Receiver Pro", "s": 159, "d": 7, "f": "2026-11-03T17:10", "l": "2026-11-24T02:54", "gap": 6.88, "cat": [0, 0, 0, 0, 0, 85, 74, 0], "og": "", "ogap": null}, {"c": "42-5918/0", "n": "MASSARA NICOLAS, CELL COM", "sub": "HIK-IP Receiver Pro", "s": 68, "d": 18, "f": "2026-11-02T08:15", "l": "2026-11-23T18:38", "gap": 7.22, "cat": [42, 0, 0, 0, 20, 4, 2, 0], "og": "", "ogap": null}, {"c": "42-5934/0", "n": "MASSARA NICOLAS, CELL COM", "sub": "HIK-IP Receiver Pro", "s": 48, "d": 18, "f": "2026-11-02T08:57", "l": "2026-11-21T20:09", "gap": 9.16, "cat": [42, 0, 0, 0, 0, 4, 2, 0], "og": "", "ogap": null}, {"c": "42-5935/0", "n": "AQUAHYDRA S.A", "sub": "HIK-IP Receiver Pro", "s": 51, "d": 14, "f": "2026-11-02T07:30", "l": "2026-11-23T15:50", "gap": 7.34, "cat": [27, 0, 0, 0, 10, 12, 2, 0], "og": "", "ogap": null}, {"c": "42-5946/0", "n": "MASSARA NICOLAS", "sub": "HIK-IP Receiver Pro", "s": 58, "d": 5, "f": "2026-11-12T10:13", "l": "2026-11-20T16:57", "gap": 10.29, "cat": [4, 0, 0, 11, 11, 6, 26, 0], "og": "", "ogap": null}, {"c": "42-5970/0", "n": "MAILLO FACUNDO", "sub": "HIK-IP Receiver Pro", "s": 504, "d": 30, "f": "2026-11-01T01:14", "l": "2026-11-30T22:47", "gap": 0.05, "cat": [348, 0, 70, 8, 78, 0, 0, 0], "og": "", "ogap": null}, {"c": "42-5991/0", "n": "BARRANQUERO MARIEL", "sub": "HIK-IP Receiver Pro", "s": 76, "d": 27, "f": "2026-11-01T06:23", "l": "2026-11-30T23:02", "gap": 0.04, "cat": [50, 0, 0, 0, 0, 20, 6, 0], "og": "", "ogap": null}, {"c": "42-6006/0", "n": "URRITUBEHEITY GASTON", "sub": "HIK-IP Receiver Pro", "s": 84, "d": 20, "f": "2026-11-01T08:24", "l": "2026-11-23T17:00", "gap": 7.29, "cat": [58, 0, 0, 6, 8, 12, 0, 0], "og": "", "ogap": null}, {"c": "42-6017/0", "n": "PATRICA S.A., *** VIDEO VERIFICACION ****", "sub": "HIK-IP Receiver Pro", "s": 453, "d": 5, "f": "2026-11-09T12:50", "l": "2026-11-30T07:52", "gap": 0.67, "cat": [0, 0, 0, 0, 0, 441, 12, 0], "og": "", "ogap": null}, {"c": "42-6037/0", "n": "BERMAN, DANIEL", "sub": "HIK-IP Receiver Pro", "s": 197, "d": 30, "f": "2026-11-01T07:17", "l": "2026-11-30T20:34", "gap": 0.14, "cat": [159, 0, 0, 12, 12, 14, 0, 0], "og": "", "ogap": null}, {"c": "42-6054/0", "n": "AGUACA MANÁ S.A.", "sub": "HIK-IP Receiver Pro", "s": 64, "d": 17, "f": "2026-11-01T16:42", "l": "2026-11-21T18:17", "gap": 9.24, "cat": [31, 0, 0, 3, 2, 28, 0, 0], "og": "", "ogap": null}, {"c": "42-6060/0", "n": "PERAZZO CARLOS", "sub": "HIK-IP Receiver Pro", "s": 383, "d": 28, "f": "2026-11-01T13:30", "l": "2026-11-30T20:28", "gap": 0.15, "cat": [319, 0, 0, 18, 18, 28, 0, 0], "og": "", "ogap": null}, {"c": "42-6064/0", "n": "CATTARIN ALICIA SUSANA", "sub": "HIK-IP Receiver Pro", "s": 154, "d": 16, "f": "2026-11-13T10:37", "l": "2026-11-30T23:03", "gap": 0.04, "cat": [65, 0, 15, 18, 34, 14, 6, 2], "og": "", "ogap": null}, {"c": "42-6122/0", "n": "MARIA CECILIA CADELLI, DIETETICA GRILLO", "sub": "HIK-IP Receiver Pro", "s": 100, "d": 15, "f": "2026-11-03T10:07", "l": "2026-11-23T13:20", "gap": 7.44, "cat": [83, 0, 0, 9, 6, 2, 0, 0], "og": "", "ogap": null}, {"c": "42-6127/0", "n": "MC CORMACK EVELIN", "sub": "HIK-IP Receiver Pro", "s": 66, "d": 28, "f": "2026-11-01T01:12", "l": "2026-11-30T00:03", "gap": 1.0, "cat": [54, 0, 0, 1, 1, 0, 10, 0], "og": "", "ogap": null}, {"c": "42-6130/0", "n": "ORDOQUI FERNANDO, DEPTO CAPITAL", "sub": "HIK-IP Receiver Pro", "s": 15, "d": 8, "f": "2026-11-05T15:04", "l": "2026-11-23T10:08", "gap": 7.58, "cat": [9, 0, 0, 2, 1, 2, 1, 0], "og": "", "ogap": null}, {"c": "42-6134/0", "n": "REGUEIRA MARIA VALERIA", "sub": "HIK-IP Receiver Pro", "s": 170, "d": 30, "f": "2026-11-01T00:35", "l": "2026-11-30T07:09", "gap": 0.7, "cat": [116, 0, 0, 7, 7, 27, 13, 0], "og": "", "ogap": null}, {"c": "42-6150/0", "n": "MODO BEAUTY", "sub": "HIK-IP Receiver Pro", "s": 70, "d": 17, "f": "2026-11-02T14:12", "l": "2026-11-23T17:18", "gap": 7.28, "cat": [50, 0, 0, 6, 7, 4, 3, 0], "og": "", "ogap": null}, {"c": "42-6160/0", "n": "FIK GISELLE", "sub": "HIK-IP Receiver Pro", "s": 290, "d": 30, "f": "2026-11-01T17:56", "l": "2026-11-30T23:48", "gap": 0.01, "cat": [146, 0, 6, 45, 47, 6, 39, 1], "og": "", "ogap": null}, {"c": "42-6162/0", "n": "MARCIA CAROLINA", "sub": "HIK-IP Receiver Pro", "s": 101, "d": 27, "f": "2026-11-01T03:43", "l": "2026-11-30T10:06", "gap": 0.58, "cat": [48, 0, 17, 3, 19, 14, 0, 0], "og": "", "ogap": null}, {"c": "42-6178/0", "n": "ROAN PATRICIO", "sub": "HIK-IP Receiver Pro", "s": 116, "d": 29, "f": "2026-11-01T01:00", "l": "2026-11-30T23:44", "gap": 0.01, "cat": [85, 0, 0, 8, 8, 13, 2, 0], "og": "", "ogap": null}, {"c": "42-6183/0", "n": "GILLEY, ANA SOLEDAD", "sub": "HIK-IP Receiver Pro", "s": 164, "d": 8, "f": "2026-11-21T08:36", "l": "2026-11-30T23:40", "gap": 0.01, "cat": [63, 0, 0, 59, 24, 10, 7, 1], "og": "", "ogap": null}, {"c": "42-6190/0", "n": "RAVE ANGELICA", "sub": "HIK-IP Receiver Pro", "s": 96, "d": 17, "f": "2026-11-02T14:29", "l": "2026-11-30T11:27", "gap": 0.52, "cat": [54, 0, 6, 7, 13, 10, 6, 0], "og": "", "ogap": null}, {"c": "42-6195/0", "n": "CISTERNA JONATAN MAXIMILIANO A, BEL", "sub": "HIK-IP Receiver Pro", "s": 53, "d": 5, "f": "2026-11-26T13:19", "l": "2026-11-30T21:54", "gap": 0.09, "cat": [23, 0, 0, 10, 13, 2, 4, 1], "og": "", "ogap": null}, {"c": "42-6202/0", "n": "TRIBUNAL DE CUENTAS DE LA PCIA, DE BS.AS.", "sub": "HIK-IP Receiver Pro", "s": 61, "d": 19, "f": "2026-11-02T08:16", "l": "2026-11-30T20:48", "gap": 0.13, "cat": [61, 0, 0, 0, 0, 0, 0, 0], "og": "", "ogap": null}, {"c": "42-6208/0", "n": "DI VIRGILIO MARIANO", "sub": "HIK-IP Receiver Pro", "s": 538, "d": 30, "f": "2026-11-01T08:36", "l": "2026-11-30T22:48", "gap": 0.05, "cat": [210, 0, 138, 24, 155, 10, 1, 0], "og": "", "ogap": null}, {"c": "42-6215/0", "n": "SEPELIOS POURTAU", "sub": "HIK-IP Receiver Pro", "s": 99, "d": 21, "f": "2026-11-03T14:33", "l": "2026-11-30T22:54", "gap": 0.05, "cat": [38, 0, 2, 13, 15, 21, 10, 0], "og": "", "ogap": null}, {"c": "42-6260/0", "n": "MACHADO SEBASTIAN", "sub": "HIK-IP Receiver Pro", "s": 228, "d": 19, "f": "2026-11-01T08:38", "l": "2026-11-23T21:37", "gap": 7.1, "cat": [116, 0, 25, 9, 37, 20, 21, 0], "og": "", "ogap": null}, {"c": "42-6263/0", "n": "ALI FEDERICO, VIDEO VERIFICACION", "sub": "HIK-IP Receiver Pro", "s": 168, "d": 22, "f": "2026-11-03T14:17", "l": "2026-11-30T22:34", "gap": 0.06, "cat": [55, 0, 9, 22, 28, 46, 8, 0], "og": "", "ogap": null}, {"c": "42-6269/0", "n": "LOZADA, JUAN PABLO", "sub": "HIK-IP Receiver Pro", "s": 74, "d": 27, "f": "2026-11-02T08:30", "l": "2026-11-30T23:09", "gap": 0.04, "cat": [68, 0, 0, 1, 1, 4, 0, 0], "og": "", "ogap": null}, {"c": "42-6285/0", "n": "TORMECAN S.A", "sub": "HIK-IP Receiver Pro", "s": 14, "d": 3, "f": "2026-11-06T06:03", "l": "2026-11-13T13:39", "gap": 17.43, "cat": [0, 0, 0, 0, 0, 8, 6, 0], "og": "", "ogap": null}, {"c": "42-6287/0", "n": "FERRERO, NICOLAS", "sub": "HIK-IP Receiver Pro", "s": 372, "d": 30, "f": "2026-11-01T09:27", "l": "2026-11-30T23:04", "gap": 0.04, "cat": [280, 0, 21, 3, 24, 44, 0, 0], "og": "", "ogap": null}, {"c": "42-6298/0", "n": "MARFIL, LUCIANO", "sub": "HIK-IP Receiver Pro", "s": 106, "d": 28, "f": "2026-11-01T17:14", "l": "2026-11-30T19:10", "gap": 0.2, "cat": [84, 0, 0, 9, 9, 2, 2, 0], "og": "", "ogap": null}, {"c": "42-6317/0", "n": "VALENZUELA, JUAN", "sub": "HIK-IP Receiver Pro", "s": 52, "d": 18, "f": "2026-11-02T07:25", "l": "2026-11-30T18:47", "gap": 0.22, "cat": [36, 0, 2, 2, 4, 8, 0, 0], "og": "", "ogap": null}, {"c": "42-6353/0", "n": "ZUBIZARRETA, GUSTAVO", "sub": "HIK-IP Receiver Pro", "s": 63, "d": 16, "f": "2026-11-06T09:59", "l": "2026-11-30T18:02", "gap": 0.25, "cat": [56, 0, 0, 2, 0, 2, 2, 1], "og": "", "ogap": null}, {"c": "42-6357/0", "n": "NEGRI, JULIAN", "sub": "HIK-IP Receiver Pro", "s": 222, "d": 30, "f": "2026-11-01T08:37", "l": "2026-11-30T19:11", "gap": 0.2, "cat": [143, 0, 0, 11, 11, 18, 39, 0], "og": "", "ogap": null}, {"c": "42-6397/0", "n": "SORA, MARIA LAURA", "sub": "HIK-IP Receiver Pro", "s": 44, "d": 15, "f": "2026-11-01T11:49", "l": "2026-11-20T16:56", "gap": 10.29, "cat": [38, 0, 0, 0, 0, 4, 2, 0], "og": "", "ogap": null}, {"c": "42-6400/0", "n": "ROMAN ALEJANDRO", "sub": "HIK-IP Receiver Pro", "s": 51, "d": 20, "f": "2026-11-02T09:20", "l": "2026-11-30T17:13", "gap": 0.28, "cat": [47, 0, 0, 0, 0, 4, 0, 0], "og": "DX", "ogap": 17.5}, {"c": "42-6417/0", "n": "DOMIAN LEANDRO MARTIN, *** VIDEO VERIFICACION ****", "sub": "HIK-IP Receiver Pro", "s": 115, "d": 6, "f": "2026-11-18T10:30", "l": "2026-11-23T14:27", "gap": 7.4, "cat": [50, 0, 2, 22, 27, 5, 2, 7], "og": "", "ogap": null}, {"c": "42-6462/0", "n": "COCOLICHE ROPA CON OTRA OPORTU, NIDAD S.R.L. EN FORMACION", "sub": "HIK-IP Receiver Pro", "s": 96, "d": 12, "f": "2026-11-13T14:33", "l": "2026-11-30T17:13", "gap": 0.28, "cat": [8, 0, 0, 17, 18, 48, 0, 5], "og": "", "ogap": null}, {"c": "42-6621/0", "n": "LEMOS LIDIA NOEMI", "sub": "HIK-IP Receiver Pro", "s": 104, "d": 23, "f": "2026-11-01T14:17", "l": "2026-11-23T20:17", "gap": 7.15, "cat": [50, 0, 26, 1, 27, 0, 0, 0], "og": "", "ogap": null}, {"c": "42-6629/0", "n": "DI SARNO DANIEL OMAR", "sub": "HIK-IP Receiver Pro", "s": 110, "d": 30, "f": "2026-11-01T00:18", "l": "2026-11-30T23:49", "gap": 0.01, "cat": [104, 0, 0, 3, 3, 0, 0, 0], "og": "", "ogap": null}, {"c": "42-6633/0", "n": "GALARRETBORDE TOMAS", "sub": "HIK-IP Receiver Pro", "s": 48, "d": 21, "f": "2026-11-01T05:53", "l": "2026-11-30T11:08", "gap": 0.54, "cat": [39, 0, 0, 0, 0, 6, 3, 0], "og": "", "ogap": null}, {"c": "42-6677/0", "n": "POLI DIEGO MARCELO, *VIEDO VERIFICACION*", "sub": "HIK-IP Receiver Pro", "s": 102, "d": 18, "f": "2026-11-02T09:56", "l": "2026-11-21T12:36", "gap": 9.47, "cat": [90, 0, 0, 0, 0, 8, 4, 0], "og": "", "ogap": null}, {"c": "42-6680/0", "n": "TREZZA RENATA, * SP COMERCIO SEGURO *", "sub": "HIK-IP Receiver Pro", "s": 173, "d": 23, "f": "2026-11-01T09:53", "l": "2026-11-23T22:06", "gap": 7.08, "cat": [94, 0, 36, 1, 37, 4, 1, 0], "og": "", "ogap": null}, {"c": "42-6689/0", "n": "ZURITA NOELIA", "sub": "HIK-IP Receiver Pro", "s": 76, "d": 19, "f": "2026-11-01T14:36", "l": "2026-11-30T20:43", "gap": 0.14, "cat": [48, 0, 0, 6, 6, 8, 8, 0], "og": "", "ogap": null}, {"c": "42-6695/0", "n": "SIMONETTO GABRIELA", "sub": "HIK-IP Receiver Pro", "s": 246, "d": 30, "f": "2026-11-01T00:54", "l": "2026-11-30T20:10", "gap": 0.16, "cat": [230, 0, 1, 3, 2, 4, 6, 0], "og": "", "ogap": null}, {"c": "42-6716/0", "n": "FELICES SANTIAGO", "sub": "HIK-IP Receiver Pro", "s": 200, "d": 30, "f": "2026-11-01T16:39", "l": "2026-11-30T22:35", "gap": 0.06, "cat": [122, 0, 0, 36, 36, 6, 0, 0], "og": "", "ogap": null}, {"c": "42-6720/0", "n": "VIVACQUA, MELISA", "sub": "HIK-IP Receiver Pro", "s": 501, "d": 29, "f": "2026-11-01T08:24", "l": "2026-11-30T10:07", "gap": 0.58, "cat": [342, 0, 0, 71, 69, 14, 5, 0], "og": "", "ogap": null}, {"c": "42-6747/0", "n": "GARIGLIO HECTOR", "sub": "HIK-IP Receiver Pro", "s": 589, "d": 24, "f": "2026-11-01T00:32", "l": "2026-11-30T20:34", "gap": 0.14, "cat": [552, 0, 0, 8, 8, 21, 0, 0], "og": "", "ogap": null}, {"c": "42-6809/0", "n": "DEL BUENO FEDERICO", "sub": "HIK-IP Receiver Pro", "s": 87, "d": 22, "f": "2026-11-01T03:51", "l": "2026-11-30T22:43", "gap": 0.05, "cat": [53, 0, 0, 5, 5, 14, 10, 0], "og": "", "ogap": null}, {"c": "42-6810/0", "n": "EMC ESTETICA", "sub": "HIK-IP Receiver Pro", "s": 2, "d": 1, "f": "2026-11-16T07:43", "l": "2026-11-16T07:43", "gap": 14.68, "cat": [0, 0, 0, 0, 0, 2, 0, 0], "og": "", "ogap": null}, {"c": "42-6911/0", "n": "YELPO PABLO, COMPLEJO CENTENARIO", "sub": "HIK-IP Receiver Pro", "s": 432, "d": 26, "f": "2026-11-01T00:13", "l": "2026-11-30T23:31", "gap": 0.02, "cat": [94, 0, 0, 162, 161, 8, 7, 0], "og": "SIAip", "ogap": 0.0}, {"c": "42-6925/0", "n": "CONS. 7 #233 E36 Y37, *COMODATO*", "sub": "HIK-IP Receiver Pro", "s": 35, "d": 6, "f": "2026-11-04T19:23", "l": "2026-11-27T16:57", "gap": 3.29, "cat": [3, 0, 2, 3, 5, 14, 8, 0], "og": "", "ogap": null}, {"c": "42-6927/0", "n": "NILDA AURELIA GALINA", "sub": "HIK-IP Receiver Pro", "s": 130, "d": 30, "f": "2026-11-01T08:13", "l": "2026-11-30T23:40", "gap": 0.01, "cat": [121, 0, 0, 3, 3, 2, 1, 0], "og": "", "ogap": null}, {"c": "42-6931/0", "n": "HERNANDEZ JUAN PABLO, CANCHAS DE FUTBOL * VERSUS *", "sub": "HIK-IP Receiver Pro", "s": 97, "d": 22, "f": "2026-11-01T12:28", "l": "2026-11-23T23:43", "gap": 7.01, "cat": [80, 0, 0, 0, 0, 15, 2, 0], "og": "SIAip", "ogap": 2.5}, {"c": "42-6967/0", "n": "CONS. 5 #1318 E59 Y60, *COMODATO*", "sub": "HIK-IP Receiver Pro", "s": 47, "d": 7, "f": "2026-11-05T12:52", "l": "2026-11-29T19:58", "gap": 1.17, "cat": [3, 0, 0, 8, 2, 16, 18, 0], "og": "", "ogap": null}, {"c": "42-7557/0", "n": "CONS. 59 #820 E11 Y12, *COMODATO*", "sub": "HIK-IP Receiver Pro", "s": 30, "d": 5, "f": "2026-11-03T16:21", "l": "2026-11-27T10:34", "gap": 3.56, "cat": [5, 0, 0, 8, 7, 6, 4, 0], "og": "", "ogap": null}, {"c": "42-8275/0", "n": "CONS. 4 #1013 E53 Y54, *COMODATO*", "sub": "HIK-IP Receiver Pro", "s": 6, "d": 1, "f": "2026-11-25T10:43", "l": "2026-11-25T10:49", "gap": 5.55, "cat": [2, 0, 0, 2, 2, 0, 0, 0], "og": "", "ogap": null}, {"c": "42-8377/0", "n": "CONS. 2 #1283 E DG.79, *COMODATO*", "sub": "HIK-IP Receiver Pro", "s": 32, "d": 2, "f": "2026-11-17T10:45", "l": "2026-11-23T17:26", "gap": 7.27, "cat": [3, 0, 0, 10, 4, 9, 6, 0], "og": "", "ogap": null}, {"c": "42-8525/0", "n": "CONS. 38 #474 E4 Y5, *COMODATO*", "sub": "HIK-IP Receiver Pro", "s": 48, "d": 3, "f": "2026-11-02T13:53", "l": "2026-11-26T11:40", "gap": 4.51, "cat": [15, 0, 0, 14, 15, 4, 0, 0], "og": "", "ogap": null}, {"c": "42-8923/0", "n": "CONS. 17 #1345 E59 Y60 KENT, *COMODATO*", "sub": "HIK-IP Receiver Pro", "s": 17, "d": 2, "f": "2026-11-23T01:38", "l": "2026-11-27T09:29", "gap": 3.6, "cat": [3, 0, 1, 4, 4, 3, 2, 0], "og": "", "ogap": null}, {"c": "42-8B01/0", "n": "SALAS, FACUNDO", "sub": "HIK-IP Receiver Pro", "s": 76, "d": 30, "f": "2026-11-01T03:30", "l": "2026-11-30T20:35", "gap": 0.14, "cat": [76, 0, 0, 0, 0, 0, 0, 0], "og": "", "ogap": null}, {"c": "42-B001/0", "n": "PRUEBAS FACU, GARNET AJAX", "sub": "HIK-IP Receiver Pro", "s": 48, "d": 3, "f": "2026-11-13T10:48", "l": "2026-11-16T11:44", "gap": 14.51, "cat": [0, 42, 0, 1, 0, 4, 1, 0], "og": "Dahua, Garnet", "ogap": 0.4}, {"c": "42-B036/0", "n": "CONS. AV.53 #834 E11 Y12, *COMODATO*", "sub": "HIK-IP Receiver Pro", "s": 128, "d": 16, "f": "2026-11-01T18:30", "l": "2026-11-27T11:53", "gap": 3.5, "cat": [2, 0, 0, 70, 46, 6, 4, 0], "og": "", "ogap": null}, {"c": "42-B128/0", "n": "FACU: MINI TOTEM", "sub": "HIK-IP Receiver Pro", "s": 15, "d": 5, "f": "2026-11-04T13:26", "l": "2026-11-25T10:14", "gap": 5.57, "cat": [0, 0, 0, 0, 0, 14, 1, 0], "og": "", "ogap": null}, {"c": "42-B130/0", "n": "CAZENEUVE MAXIMILIANO, *VIDEO VERIFICACION*", "sub": "HIK-IP Receiver Pro", "s": 755, "d": 29, "f": "2026-11-01T00:01", "l": "2026-11-30T23:27", "gap": 0.02, "cat": [375, 0, 0, 153, 112, 31, 18, 66], "og": "", "ogap": null}, {"c": "42-B175/0", "n": "PERALTA TANIA", "sub": "HIK-IP Receiver Pro", "s": 335, "d": 29, "f": "2026-11-01T00:33", "l": "2026-11-30T20:04", "gap": 0.16, "cat": [253, 0, 30, 12, 40, 0, 0, 0], "og": "", "ogap": null}, {"c": "42-B210/0", "n": "CONS. 14 #222 E36 Y37, *COMODATO*", "sub": "HIK-IP Receiver Pro", "s": 82, "d": 4, "f": "2026-11-01T03:47", "l": "2026-11-14T11:09", "gap": 16.54, "cat": [27, 0, 3, 21, 23, 4, 4, 0], "og": "", "ogap": null}, {"c": "42-B240/0", "n": "CONS. 17 #563 E43 Y44 BREZA YA, *COMODATO*", "sub": "HIK-IP Receiver Pro", "s": 52, "d": 25, "f": "2026-11-02T00:30", "l": "2026-11-30T07:00", "gap": 0.71, "cat": [50, 0, 1, 0, 1, 0, 0, 0], "og": "", "ogap": null}, {"c": "42-B253/0", "n": "CONS. 56 #1182 E18 Y19 BRUMEL, *COMODATO*", "sub": "HIK-IP Receiver Pro", "s": 6111, "d": 23, "f": "2026-11-04T09:41", "l": "2026-11-30T23:56", "gap": 0.0, "cat": [5840, 0, 0, 197, 72, 0, 0, 2], "og": "", "ogap": null}, {"c": "42-B297/0", "n": "DEL POZO MARÍA GUADALUPE", "sub": "HIK-IP Receiver Pro", "s": 189, "d": 6, "f": "2026-11-25T10:18", "l": "2026-11-30T16:35", "gap": 0.31, "cat": [18, 0, 0, 75, 72, 20, 3, 1], "og": "", "ogap": null}, {"c": "42-B330/0", "n": "COLEGIO PATRIS VCA CAMARAS", "sub": "HIK-IP Receiver Pro", "s": 270, "d": 4, "f": "2026-11-15T12:07", "l": "2026-11-30T10:07", "gap": 0.58, "cat": [0, 0, 0, 4, 0, 140, 126, 0], "og": "", "ogap": null}, {"c": "42-B513/0", "n": "33.13.14 POSE", "sub": "HIK-IP Receiver Pro", "s": 151, "d": 17, "f": "2026-11-06T07:42", "l": "2026-11-29T21:45", "gap": 1.09, "cat": [5, 0, 5, 8, 11, 67, 55, 0], "og": "", "ogap": null}, {"c": "42-B542/0", "n": "6.42.43 SYGSA", "sub": "HIK-IP Receiver Pro", "s": 16, "d": 3, "f": "2026-11-02T22:19", "l": "2026-11-25T13:49", "gap": 5.42, "cat": [0, 0, 1, 0, 0, 13, 2, 0], "og": "", "ogap": null}, {"c": "42-B921/0", "n": "CONS. AV.38 N 829 E11 Y12, ABCA", "sub": "HIK-IP Receiver Pro", "s": 11, "d": 3, "f": "2026-11-04T19:23", "l": "2026-11-14T12:43", "gap": 16.47, "cat": [0, 0, 0, 0, 0, 9, 2, 0], "og": "", "ogap": null}, {"c": "42-B940/0", "n": "CONS. 58 #361 E2 Y3, *COMODATO*", "sub": "HIK-IP Receiver Pro", "s": 101, "d": 5, "f": "2026-11-04T11:45", "l": "2026-11-23T17:26", "gap": 7.27, "cat": [10, 0, 2, 39, 14, 18, 18, 0], "og": "", "ogap": null}, {"c": "42-C223/0", "n": "CONS. 48 #920 E13 Y14, *COMODATO*", "sub": "HIK-IP Receiver Pro", "s": 36, "d": 4, "f": "2026-11-17T09:10", "l": "2026-11-29T16:38", "gap": 1.31, "cat": [5, 0, 1, 13, 6, 5, 6, 0], "og": "", "ogap": null}, {"c": "42-C369/0", "n": "CELL COM", "sub": "HIK-IP Receiver Pro", "s": 44, "d": 18, "f": "2026-11-02T07:50", "l": "2026-11-23T17:24", "gap": 7.27, "cat": [36, 0, 0, 0, 0, 8, 0, 0], "og": "", "ogap": null}, {"c": "42-C527/0", "n": "CONS. 38 #529 E5 Y6, *COMODATO*", "sub": "HIK-IP Receiver Pro", "s": 68, "d": 8, "f": "2026-11-02T11:02", "l": "2026-11-26T11:03", "gap": 4.54, "cat": [7, 0, 3, 28, 15, 7, 8, 0], "og": "", "ogap": null}, {"c": "42-C545/0", "n": "CONS. 45 #883/885 E12 Y13, *COMODATO*", "sub": "HIK-IP Receiver Pro", "s": 18, "d": 5, "f": "2026-11-05T10:32", "l": "2026-11-26T10:00", "gap": 4.58, "cat": [0, 0, 2, 2, 3, 7, 4, 0], "og": "", "ogap": null}, {"c": "42-C608/0", "n": "CONS. AV.51 #725 E9 Y 10, *COMODATO*", "sub": "HIK-IP Receiver Pro", "s": 78, "d": 20, "f": "2026-11-01T16:58", "l": "2026-11-29T19:58", "gap": 1.17, "cat": [0, 0, 0, 34, 31, 5, 8, 0], "og": "", "ogap": null}, {"c": "42-D143/0", "n": "CONS. AV.13 #1435 E61 Y62, *COMODATO*", "sub": "HIK-IP Receiver Pro", "s": 29, "d": 4, "f": "2026-11-04T10:08", "l": "2026-11-27T10:20", "gap": 3.57, "cat": [8, 0, 3, 6, 10, 1, 1, 0], "og": "", "ogap": null}, {"c": "42-D450/0", "n": "CONS. DG.78 #141 E2 Y56, *COMODATO*", "sub": "HIK-IP Receiver Pro", "s": 14, "d": 3, "f": "2026-11-12T13:11", "l": "2026-11-20T10:24", "gap": 10.57, "cat": [2, 0, 2, 5, 5, 0, 0, 0], "og": "", "ogap": null}, {"c": "42-D635/0", "n": "MARI VALENTIN", "sub": "HIK-IP Receiver Pro", "s": 313, "d": 30, "f": "2026-11-01T12:07", "l": "2026-11-30T23:03", "gap": 0.04, "cat": [247, 0, 1, 1, 1, 29, 34, 0], "og": "", "ogap": null}, {"c": "42-D764/0", "n": "LESCANO MARTIN, *VIDEO VERIFICACION*", "sub": "HIK-IP Receiver Pro", "s": 583, "d": 14, "f": "2026-11-09T15:48", "l": "2026-11-30T20:59", "gap": 0.13, "cat": [501, 0, 1, 4, 2, 3, 44, 28], "og": "", "ogap": null}, {"c": "42-D967/0", "n": "AILE: MELEK 44 #992 E14 Y15, *COMODATO*", "sub": "HIK-IP Receiver Pro", "s": 29, "d": 3, "f": "2026-11-16T12:46", "l": "2026-11-26T10:30", "gap": 4.56, "cat": [8, 0, 2, 7, 10, 2, 0, 0], "og": "", "ogap": null}, {"c": "42-D999/0", "n": "GRAUPEL SUR S.A, DROP MODULAR 'MODELO DOS DOR'", "sub": "HIK-IP Receiver Pro", "s": 103, "d": 26, "f": "2026-11-02T18:00", "l": "2026-11-30T18:00", "gap": 0.25, "cat": [47, 0, 3, 18, 19, 0, 15, 1], "og": "", "ogap": null}, {"c": "42-E014/0", "n": "CONS. 50 #921 E13 Y14, *COMODATO*", "sub": "HIK-IP Receiver Pro", "s": 32, "d": 4, "f": "2026-11-01T08:33", "l": "2026-11-29T16:38", "gap": 1.31, "cat": [7, 0, 0, 8, 8, 4, 5, 0], "og": "", "ogap": null}, {"c": "42-E390/0", "n": "CONS. AV.38 #484 E4 Y5, *COMODATO*", "sub": "HIK-IP Receiver Pro", "s": 36, "d": 3, "f": "2026-11-02T11:49", "l": "2026-11-26T11:25", "gap": 4.52, "cat": [7, 0, 1, 8, 9, 6, 5, 0], "og": "", "ogap": null}, {"c": "42-E596/0", "n": "CONS. 11 #317 E38 Y39, *COMODATO*", "sub": "HIK-IP Receiver Pro", "s": 400, "d": 28, "f": "2026-11-02T13:58", "l": "2026-11-30T21:21", "gap": 0.11, "cat": [0, 0, 0, 280, 92, 14, 14, 0], "og": "", "ogap": null}], "via": "Vía GPRS/IP", "periodo": "01/11/2026 – 30/11/2026", "ago": 140, "ago_sin": 21, "atencion": 8, "sinsenal": 86, "otra": 12, "alerts": [{"t": "crit", "h": "36 clientes dejaron de reportar después del 23/11", "p": "Su última señal por HIK-IP RECEIVER PRO fue el 23/11 y no volvieron a comunicar por esta receptora (36 de los 86 sin señal). 1 de ellos sí sigue comunicando por otra receptora. Conviene revisar si hubo un cambio de configuración o una caída que los afectó en conjunto."}, {"t": "crit", "h": "86 clientes sin señal reciente (45,0%)", "p": "Es una proporción alta de los 191 clientes de la receptora. 3 de ellos siguen comunicando por otra receptora, así que los incomunicados reales son 83."}, {"t": "warn", "h": "Caen los clientes diarios: de 121 a 91", "p": "El promedio de clientes que comunican por día baja de 121 en la primera semana a 91 en la última (−25%)."}, {"t": "info", "h": "+51 clientes respecto de agosto (+36,4%)", "p": "En agosto comunicaron 140 clientes por esta receptora; en noviembre 191."}], "extra": []};
+const CATS = [['apertura_cierre','Apertura / Cierre','var(--cat-ap)'],['test','Test periódico','var(--cat-test)'],['anulacion','Anulación de zona','var(--cat-anu)'],['alarma','Alarma','var(--cat-alarma)'],['restauracion','Restauración','var(--cat-rest)'],['falla_energia','Falla de energía/batería','var(--cat-fenerg)'],['falla_comunicacion','Falla de comunicación','var(--cat-fcom)'],['otros','Otros','var(--cat-otros)']];
+const SUBCOL = ['var(--via-tel)','var(--cat-ap)','var(--via-ip)','var(--cat-anu)','var(--cat-alarma)'];
+const EST = {good:['Comunicando','pill-g'], warning:['Atención','pill-w'], critical:['Sin señal reciente','pill-c']};
 function fmt(n){ return new Intl.NumberFormat('es-AR').format(n); }
-function fmtDate(iso){
-  const d = new Date(iso);
-  return d.toLocaleDateString('es-AR',{day:'2-digit',month:'2-digit',year:'2-digit'}) + ' ' + d.toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit',hour12:false});
-}
+function esc(s){ return String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function pct(a,b){ return b ? (a/b*100).toFixed(1).replace('.', ',') : '0'; }
+function fdt(iso){ const [d,t] = iso.split('T'); const [y,m,dd] = d.split('-'); return `${dd}/${m} ${t}`; }
+const estadoOf = g => g <= 1 ? 'good' : (g <= 3 ? 'warning' : 'critical');
+D.clients.forEach(c => { c.estado = estadoOf(c.gap); });
 
-function estadoOf(gap){
-  if(gap <= 1) return 'good';
-  if(gap <= 3) return 'warning';
-  return 'critical';
-}
-const ESTADO_LABEL = {good:'Comunicando', warning:'Atención', critical:'Sin señal reciente'};
+document.title = `Comunicación ${D.nombre} — SP Seguridad`;
+document.getElementById('h-title').textContent = `Comunicación ${D.nombre}`;
+document.getElementById('h-sub').textContent = `Período ${D.periodo} · ${D.via} · ${D.subs.length} sub-receptora${D.subs.length>1?'s':''} en ByKom`;
 
-const CLIENTS = CLIENTS_RAW.map(c => ({
-  ...c,
-  estado: estadoOf(c.gap_dias),
-}));
+let dlt = 'receptora nueva';
+if (D.ago) { const v = D.clientes - D.ago; dlt = `${v>=0?'+':''}${fmt(v)} vs agosto (${fmt(D.ago)})`; }
+const kpi = (v,l,m) => `<div class="kpi${m?' kpi-muted':''}"><span class="kpi-value mono">${v}</span><span class="kpi-label">${l}</span></div>`;
+document.getElementById('kpi1').innerHTML = kpi(fmt(D.clientes), `clientes comunicados · ${dlt}`) + kpi(fmt(D.senales),'señales registradas') + kpi(fmt(D.atencion),'clientes en atención (1–3 días)') + kpi(fmt(D.sinsenal), `clientes sin señal reciente (${pct(D.sinsenal,D.clientes)}%)`);
+const grp = Object.entries(D.grupos).sort((a,b)=>b[1]-a[1]).map(([k,v]) => `${k} ${fmt(v)}`).join(' · ');
+document.getElementById('kpi2').innerHTML = kpi(fmt(D.otra),'clientes que también comunican por otra receptora',1) + kpi(fmt(D.noise_total),'señales sin identificar excluidas',1) + kpi(grp,'clientes por grupo',1);
 
-/* ---------------- KPI row ---------------- */
-(function renderKPIs(){
-  const el = document.getElementById('kpi-row');
-  const alarmClients = CLIENTS.filter(c => c.alarma > 0).length;
-  const criticalClients = CLIENTS.filter(c => c.estado === 'critical').length;
-  const items = [
-    [fmt(SUMMARY.total_clients), 'clientes comunicados'],
-    [fmt(SUMMARY.total_rows_clean), 'señales registradas'],
-    [fmt(SUMMARY.cat_counts.alarma||0), 'señales de alarma'],
-    [fmt(alarmClients), 'clientes con al menos una alarma'],
-  ];
-  el.innerHTML = items.map(([v,l]) => `<div class="kpi"><span class="kpi-value">${v}</span><span class="kpi-label">${l}</span></div>`).join('')
-    + `<div class="kpi kpi-muted"><span class="kpi-value">${fmt(criticalClients)}</span><span class="kpi-label">clientes sin señal reciente</span></div>`
-    + `<div class="kpi kpi-muted"><span class="kpi-value">${fmt(SUMMARY.total_clients)}</span><span class="kpi-label">clientes grupo SP (42-) · 0 ATEMPO</span></div>`
-    + `<div class="kpi kpi-muted"><span class="kpi-value">${fmt(SUMMARY.noise_rows)}</span><span class="kpi-label">señales de autochequeo (excluidas)</span></div>`;
+const al = document.getElementById('alerts');
+if (D.alerts.length === 1) al.classList.add('single');
+al.innerHTML = D.alerts.map(a => `<div class="alert ${a.t==='crit'?'crit':a.t==='info'?'info':a.t==='good'?'good':''}"><b>${esc(a.h)}</b><p>${esc(a.p)}</p></div>`).join('');
+document.getElementById('notes').insertAdjacentHTML('beforeend', D.extra.map(x => `<li>${esc(x)}</li>`).join(''));
+
+/* categorías */
+document.getElementById('cat-sub').textContent = `${fmt(D.senales)} señales de clientes identificados`;
+(function(){
+  const data = CATS.map(([k,l,c]) => ({label:l, value:D.cat_counts[k]||0, color:c})).sort((a,b)=>b.value-a.value);
+  const max = Math.max(1, ...data.map(d=>d.value));
+  document.getElementById('cat-chart').innerHTML = data.map(d => `<div class="bar-row"><span class="label">${d.label}</span><span class="bar-track"><span class="bar-fill" style="width:${Math.max(d.value/max*100,0.5)}%;background:${d.color}"></span></span><span class="count">${fmt(d.value)}</span></div>`).join('');
 })();
 
-/* ---------------- category bar chart ---------------- */
-(function renderCatChart(){
-  const el = document.getElementById('cat-chart');
-  const max = Math.max(...CAT_ORDER.map(k => SUMMARY.cat_counts[k] || 0));
-  el.innerHTML = CAT_ORDER.map(key => {
-    const meta = CAT_META[key];
-    const count = SUMMARY.cat_counts[key] || 0;
-    const pct = Math.max((count/max)*100, 0.5);
-    return `<div class="bar-row">
-      <span class="label">${meta.label}</span>
-      <span class="bar-track"><span class="bar-fill" style="width:${pct}%;background:${meta.color}"></span></span>
-      <span class="count">${fmt(count)}</span>
-    </div>`;
-  }).join('');
-})();
+/* sub-receptoras */
+if (D.subs.length < 2 && !D.noise_total) document.getElementById('subs-card').style.display = 'none';
+document.querySelector('#subs-tbl tbody').innerHTML = D.subs.map(s => `<tr><td>${esc(s.sub)}</td><td class="num">${fmt(s.clientes)}</td><td class="num">${fmt(s.senales)}</td><td class="num">${fmt(s.noise)}</td></tr>`).join('');
 
-/* ---------------- daily trend chart ---------------- */
-(function renderTrend(){
-  const dates = Object.keys(SUMMARY.daily_clients).sort();
-  const series = dates.map(d => (SUMMARY.daily_clients[d]||0));
-  const W = 560, H = 220, padL = 34, padR = 10, padT = 12, padB = 22;
-  const plotW = W - padL - padR, plotH = H - padT - padB;
-  const maxY = Math.max(...series) * 1.08;
-  const n = dates.length;
-  const x = i => padL + (i/(n-1)) * plotW;
-  const y = v => padT + plotH - (v/maxY)*plotH;
-
-  function path(arr){
-    return arr.map((v,i) => (i===0?'M':'L') + x(i).toFixed(1) + ' ' + y(v).toFixed(1)).join(' ');
-  }
-  function areaPath(arr){
-    return path(arr) + ` L ${x(n-1).toFixed(1)} ${(padT+plotH).toFixed(1)} L ${x(0).toFixed(1)} ${(padT+plotH).toFixed(1)} Z`;
-  }
-
+/* tendencia */
+(function(){
+  const series = D.subs.length > 1
+    ? [{name:'Total (únicos)', data:D.daily_all, color:'var(--ink-2)', w:2.4}].concat(D.subs.map((s,i) => ({name:s.sub, data:D.daily[s.sub], color:SUBCOL[i%SUBCOL.length], w:1.6})))
+    : [{name:D.subs[0].sub, data:D.daily_all, color:'var(--via-tel)', w:2}];
+  document.getElementById('trend-sub').textContent = D.subs.length > 1 ? 'Clientes únicos por día, total y por sub-receptora' : 'Clientes únicos por día';
+  document.getElementById('trend-legend').innerHTML = series.map(s => `<span class="legend-item"><span class="legend-swatch" style="background:${s.color}"></span>${esc(s.name)}</span>`).join('');
+  const n = 30, W = 560, H = 220, padL = 40, padR = 10, padT = 12, padB = 22, plotW = W-padL-padR, plotH = H-padT-padB;
+  const maxY = Math.max(1, ...series.flatMap(s => s.data)) * 1.08;
+  const x = i => padL + i/(n-1)*plotW, y = v => padT + plotH - v/maxY*plotH;
+  const path = a => a.map((v,i) => (i?'L':'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1)).join(' ');
   const svg = document.getElementById('trend-svg');
-  const gridY = [0,0.25,0.5,0.75,1].map(f => {
-    const val = Math.round(maxY*f);
-    return `<line class="gridline" x1="${padL}" x2="${W-padR}" y1="${y(val).toFixed(1)}" y2="${y(val).toFixed(1)}"/>
-            <text class="axis-label" x="${padL-6}" y="${(y(val)+3).toFixed(1)}" text-anchor="end">${fmt(val)}</text>`;
-  }).join('');
-
-  const monthTicks = [];
-  let lastMonth = '';
-  dates.forEach((d,i) => {
-    const m = d.slice(0,7);
-    if(m !== lastMonth){ monthTicks.push(i); lastMonth = m; }
+  const grid = [0,.25,.5,.75,1].map(f => { const v = Math.round(maxY*f); return `<line class="gridline" x1="${padL}" x2="${W-padR}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}"/><text class="axis-label" x="${padL-6}" y="${(y(v)+3).toFixed(1)}" text-anchor="end">${fmt(v)}</text>`; }).join('');
+  const ticks = [0,4,9,14,19,24].map(i => `<text class="axis-label" x="${x(i).toFixed(1)}" y="${H-4}" text-anchor="middle">${i+1}/11</text>`).join('') + `<text class="axis-label" x="${x(n-1).toFixed(1)}" y="${H-4}" text-anchor="end">30/11</text>`;
+  svg.innerHTML = grid + series.map(s => `<path d="${path(s.data)}" fill="none" stroke="${s.color}" stroke-width="${s.w}" stroke-linejoin="round"/>`).join('') + `<line class="gridline" x1="${padL}" x2="${W-padR}" y1="${padT+plotH}" y2="${padT+plotH}" style="stroke:var(--baseline)"/>` + ticks;
+  const tip = document.getElementById('trend-tooltip');
+  svg.addEventListener('mousemove', e => {
+    const r = svg.getBoundingClientRect(); let i = Math.round(((e.clientX-r.left)/r.width*W - padL)/plotW*(n-1)); i = Math.max(0, Math.min(n-1, i));
+    tip.innerHTML = `<b>${i+1}/11</b> — ` + series.map(s => `${esc(s.name)}: <b>${fmt(s.data[i])}</b>`).join(' · ');
+    tip.style.left = (x(i)/W*100) + '%'; tip.style.top = (y(series[0].data[i])/H*100) + '%'; tip.classList.add('visible');
   });
-  const xTicks = monthTicks.map(i => {
-    const d = new Date(dates[i]);
-    const label = d.toLocaleDateString('es-AR',{day:'2-digit',month:'short'});
-    return `<text class="axis-label" x="${x(i).toFixed(1)}" y="${H-4}" text-anchor="start">${label}</text>`;
-  }).join('') + `<text class="axis-label" x="${x(n-1).toFixed(1)}" y="${H-4}" text-anchor="end">${new Date(dates[n-1]).toLocaleDateString('es-AR',{day:'2-digit',month:'short'})}</text>`;
-
-  svg.innerHTML = `
-    ${gridY}
-    <path d="${areaPath(series)}" fill="var(--line)" opacity="0.12" stroke="none"/>
-    <path d="${path(series)}" fill="none" stroke="var(--line)" stroke-width="2" stroke-linejoin="round"/>
-    <line class="gridline" x1="${padL}" x2="${W-padR}" y1="${(padT+plotH).toFixed(1)}" y2="${(padT+plotH).toFixed(1)}" style="stroke:var(--baseline)"/>
-    ${xTicks}
-    <g id="hover-layer"></g>
-  `;
-
-  const hoverLayer = document.getElementById('hover-layer');
-  const tooltip = document.getElementById('trend-tooltip');
-  const hitRect = document.createElementNS('http://www.w3.org/2000/svg','rect');
-  hitRect.setAttribute('x', padL); hitRect.setAttribute('y', padT);
-  hitRect.setAttribute('width', plotW); hitRect.setAttribute('height', plotH);
-  hitRect.setAttribute('fill','transparent');
-  svg.appendChild(hitRect);
-
-  const dot = document.createElementNS('http://www.w3.org/2000/svg','circle');
-  dot.setAttribute('r','3.5'); dot.setAttribute('fill','var(--line)'); dot.setAttribute('stroke','var(--surface)'); dot.setAttribute('stroke-width','1.5'); dot.style.display='none';
-  hoverLayer.appendChild(dot);
-
-  svg.addEventListener('mousemove', (e) => {
-    const rect = svg.getBoundingClientRect();
-    const relX = (e.clientX - rect.left) / rect.width * W;
-    let i = Math.round(((relX - padL) / plotW) * (n-1));
-    i = Math.max(0, Math.min(n-1, i));
-    dot.setAttribute('cx', x(i)); dot.setAttribute('cy', y(series[i])); dot.style.display='block';
-    const d = new Date(dates[i]);
-    const dLabel = d.toLocaleDateString('es-AR',{day:'2-digit',month:'2-digit',year:'numeric'});
-    tooltip.innerHTML = `<strong>${dLabel}</strong><br>Clientes: ${fmt(series[i])}<br>Señales: ${fmt(SUMMARY.daily_total[dates[i]]||0)}`;
-    tooltip.style.left = (x(i)/W*100) + '%';
-    tooltip.style.top = (y(series[i])/H*100) + '%';
-    tooltip.hidden = false;
-  });
-  svg.addEventListener('mouseleave', () => { tooltip.hidden = true; dot.style.display='none'; });
-
-  document.getElementById('trend-note').textContent =
-    'Clientes únicos que emitieron al menos una señal cada día, receptora HIK-IP RECEIVER PRO.';
+  svg.addEventListener('mouseleave', () => tip.classList.remove('visible'));
 })();
 
-/* ---------------- client table ---------------- */
-const state = { search:'', estado:'', sortKey:'total', sortDir:-1, page:1, pageSize:50, expanded:new Set() };
-
-function applyFilters(){
-  let rows = CLIENTS;
-  if(state.estado) rows = rows.filter(c => c.estado === state.estado);
-  if(state.search){
-    const q = state.search.toLowerCase();
-    rows = rows.filter(c => (c.nombre_abo||'').toLowerCase().includes(q) || (c.codigo_abo||'').toLowerCase().includes(q) || (c.cuenta_id||'').includes(q));
-  }
-  rows = rows.slice().sort((a,b) => {
-    let av = a[state.sortKey], bv = b[state.sortKey];
-    if(typeof av === 'string') { av = av.toLowerCase(); bv = bv.toLowerCase(); return av < bv ? -state.sortDir : av > bv ? state.sortDir : 0; }
-    return (av - bv) * state.sortDir;
-  });
-  return rows;
+/* tabla de clientes */
+const subSel = document.getElementById('f-sub');
+D.subs.forEach(s => subSel.insertAdjacentHTML('beforeend', `<option>${esc(s.sub)}</option>`));
+if (D.subs.length < 2) subSel.style.display = 'none';
+let sortK = 'gap', sortDir = -1, limit = 200, open = null;
+function filtered(){
+  const q = document.getElementById('q').value.trim().toLowerCase(), fe = document.getElementById('f-estado').value, fs = subSel.value, fo = document.getElementById('f-otra').value;
+  return D.clients.filter(c => (!q || (c.c+' '+c.n).toLowerCase().includes(q)) && (!fe || c.estado===fe) && (!fs || c.sub.split(', ').includes(fs)) && (!fo || (fo==='si' ? !!c.og : !c.og)))
+    .sort((a,b) => (a[sortK] > b[sortK] ? 1 : a[sortK] < b[sortK] ? -1 : 0) * sortDir);
 }
-
-function renderTable(){
-  const rows = applyFilters();
-  document.getElementById('result-count-text').textContent = `${fmt(rows.length)} de ${fmt(CLIENTS.length)} clientes`;
-  const totalPages = Math.max(1, Math.ceil(rows.length / state.pageSize));
-  state.page = Math.min(state.page, totalPages);
-  const start = (state.page-1)*state.pageSize;
-  const pageRows = rows.slice(start, start+state.pageSize);
-
-  const tbody = document.getElementById('client-tbody');
-  tbody.innerHTML = pageRows.map(c => {
-    const rid = c.cuenta_id;
-    const expanded = state.expanded.has(rid);
-    const mainRow = `<tr class="client-row ${expanded?'expanded':''}" data-id="${rid}">
-      <td><span class="chev">▸</span></td>
-      <td class="name-cell"><div class="name">${escapeHtml(c.nombre_abo||'—')}</div><div class="sub">${escapeHtml(c.codigo_abo||'')}</div></td>
-      <td class="num-cell">${fmt(c.total)}</td>
-      <td class="num-cell">${fmt(c.alarma)}</td>
-      <td class="num-cell">${fmt(c.dias_con_senal)}</td>
-      <td class="mono" style="font-size:12.5px">${fmtDate(c.ultima)}</td>
-      <td><span class="status-pill status-${c.estado}"><span class="status-dot" style="background:currentColor"></span>${ESTADO_LABEL[c.estado]}</span></td>
-    </tr>`;
-    let detailRow = '';
-    if(expanded){
-      const stats = [
-        ['Cuenta', c.cuenta_id],
-        ['Días con señal', fmt(c.dias_con_senal)],
-        ['Primera señal', fmtDate(c.primera)],
-        ['Apertura/Cierre', fmt(c.apertura_cierre)],
-        ['Test periódico', fmt(c.test)],
-        ['Anulación de zona', fmt(c.anulacion)],
-        ['Alarma', fmt(c.alarma)],
-        ['Falla comunicación', fmt(c.falla_comunicacion)],
-        ['Falla energía/batería', fmt(c.falla_energia)],
-        ['Restauración', fmt(c.restauracion)],
-        ['Otros', fmt(c.otros)],
-      ];
-      detailRow = `<tr class="detail-row"><td colspan="7"><div class="detail-grid">${
-        stats.map(([k,v]) => `<div class="detail-stat"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('')
-      }</div></td></tr>`;
-    }
-    return mainRow + detailRow;
+function detalle(c){
+  const max = Math.max(1, ...c.cat);
+  const bars = CATS.map(([k,l,col],i) => ({l, v:c.cat[i], col})).filter(z => z.v > 0).sort((a,b)=>b.v-a.v)
+    .map(z => `<div class="mini-bar-row"><span class="label">${z.l}</span><span class="mini-bar-track"><span class="mini-bar-fill" style="width:${Math.max(z.v/max*100,1)}%;background:${z.col}"></span></span><span class="count">${fmt(z.v)}</span></div>`).join('');
+  const otra = c.og ? `<b>${esc(c.og)}</b> — última señal hace ${String(c.ogap).replace('.', ',')} días` : 'No comunica por otra receptora';
+  return `<div class="det-grid"><div class="det-kv">Primera señal: <b>${fdt(c.f)}</b><br>Última señal: <b>${fdt(c.l)}</b><br>Días sin señal al cierre: <b>${String(c.gap).replace('.', ',')}</b><br>Sub-receptora(s): <b>${esc(c.sub)}</b><br>Otras receptoras: ${otra}</div><div>${bars}</div></div>`;
+}
+function render(){
+  const rows = filtered(), view = rows.slice(0, limit);
+  document.querySelector('#cli tbody').innerHTML = view.map(c => {
+    const [lbl, cls] = EST[c.estado];
+    return `<tr class="row" data-c="${esc(c.c)}"><td class="mono">${esc(c.c)}</td><td>${esc(c.n)}${c.og?' <span class="pill" style="background:var(--surface-2);color:var(--muted)" title="${esc(c.og)}">+ otra</span>':''}</td><td>${esc(c.sub)}</td><td class="num">${fmt(c.s)}</td><td class="num">${c.d}</td><td class="mono">${fdt(c.l)}</td><td class="num"><span class="pill ${cls}">${lbl}</span></td></tr>`
+      + (open === c.c ? `<tr class="det"><td colspan="7">${detalle(c)}</td></tr>` : '');
   }).join('');
-
-  tbody.querySelectorAll('tr.client-row').forEach(tr => {
-    tr.addEventListener('click', () => {
-      const id = tr.getAttribute('data-id');
-      if(state.expanded.has(id)) state.expanded.delete(id); else state.expanded.add(id);
-      renderTable();
-    });
-  });
-
-  renderPagination(totalPages);
-  updateSortArrows();
+  document.getElementById('cli-count').textContent = `Mostrando ${fmt(view.length)} de ${fmt(rows.length)} clientes` + (rows.length !== D.clients.length ? ` (filtrados de ${fmt(D.clients.length)})` : '');
+  document.getElementById('btn-more').style.display = rows.length > limit ? 'block' : 'none';
 }
-
-function renderPagination(totalPages){
-  const el = document.getElementById('pagination');
-  el.innerHTML = `
-    <button id="pg-prev" ${state.page<=1?'disabled':''}>‹ Anterior</button>
-    <span class="pg-info">Página ${state.page} de ${totalPages}</span>
-    <button id="pg-next" ${state.page>=totalPages?'disabled':''}>Siguiente ›</button>
-  `;
-  document.getElementById('pg-prev').addEventListener('click', () => { state.page--; renderTable(); });
-  document.getElementById('pg-next').addEventListener('click', () => { state.page++; renderTable(); });
-}
-
-function updateSortArrows(){
-  document.querySelectorAll('th[data-sortable]').forEach(th => {
-    const arrow = th.querySelector('.arrow');
-    if(th.getAttribute('data-sort') === state.sortKey){ arrow.textContent = state.sortDir === 1 ? '↑' : '↓'; }
-    else { arrow.textContent = ''; }
-  });
-}
-
-function escapeHtml(s){
-  return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-}
-
-document.getElementById('search').addEventListener('input', e => { state.search = e.target.value; state.page = 1; renderTable(); });
-document.getElementById('filter-estado').addEventListener('change', e => { state.estado = e.target.value; state.page = 1; renderTable(); });
-document.querySelectorAll('th[data-sortable]').forEach(th => {
-  th.addEventListener('click', () => {
-    const key = th.getAttribute('data-sort');
-    if(state.sortKey === key){ state.sortDir *= -1; } else { state.sortKey = key; state.sortDir = key==='nombre_abo'||key==='ultima'?1:-1; }
-    renderTable();
-  });
+document.querySelector('#cli tbody').addEventListener('click', e => { const tr = e.target.closest('tr.row'); if (!tr) return; open = open === tr.dataset.c ? null : tr.dataset.c; render(); });
+['q','f-estado','f-sub','f-otra'].forEach(id => document.getElementById(id).addEventListener(id==='q'?'input':'change', () => { limit = 200; render(); }));
+document.querySelectorAll('#cli th').forEach(th => th.addEventListener('click', () => { const k = th.dataset.k; sortDir = sortK===k ? -sortDir : (['s','d','gap','l'].includes(k) ? -1 : 1); sortK = k; render(); }));
+document.getElementById('btn-more').addEventListener('click', () => { limit += 500; render(); });
+render();
+document.getElementById('btn-xls').addEventListener('click', () => {
+  const rows = filtered(), td = v => `<td>${esc(v)}</td>`;
+  const head = ['Código','Cliente','Sub-receptora(s)','Señales','Días con señal','Primera señal','Última señal','Días sin señal','Estado','Otras receptoras'].concat(CATS.map(c => c[1]));
+  const html = `<html><head><meta charset="UTF-8"></head><body><table><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr>` + rows.map(c => `<tr>${td(c.c)}${td(c.n)}${td(c.sub)}${td(c.s)}${td(c.d)}${td(fdt(c.f))}${td(fdt(c.l))}${td(String(c.gap).replace('.', ','))}${td(EST[c.estado][0])}${td(c.og)}${c.cat.map(td).join('')}</tr>`).join('') + `</table></body></html>`;
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿'+html], {type:'application/vnd.ms-excel'}));
+  a.download = `Clientes_${D.id}_2026-11.xls`; a.click();
 });
 
-/* ---------------- export to excel ---------------- */
-const EXPORT_COLUMNS = [
-  ['Cliente', c => c.nombre_abo || ''],
-  ['Código', c => c.codigo_abo || ''],
-  ['Cuenta', c => c.cuenta_id || ''],
-  ['Señales totales', c => c.total],
-  ['Apertura/Cierre', c => c.apertura_cierre],
-  ['Test periódico', c => c.test],
-  ['Anulación de zona', c => c.anulacion],
-  ['Alarma', c => c.alarma],
-  ['Falla comunicación', c => c.falla_comunicacion],
-  ['Falla energía/batería', c => c.falla_energia],
-  ['Restauración', c => c.restauracion],
-  ['Otros', c => c.otros],
-  ['Días con señal', c => c.dias_con_senal],
-  ['Primera señal', c => fmtDate(c.primera)],
-  ['Última señal', c => fmtDate(c.ultima)],
-  ['Estado', c => ESTADO_LABEL[c.estado]],
-];
-
-function buildExportFilenameParts(){
-  const parts = [];
-  if(state.estado) parts.push(state.estado === 'good' ? 'comunicando' : state.estado === 'warning' ? 'atencion' : 'sin-senal');
-  if(state.search) parts.push('busqueda');
-  return parts;
-}
-
-let exportMsgTimer = null;
-function showExportMsg(text, kind){
-  const el = document.getElementById('export-msg');
-  el.textContent = text;
-  el.className = 'export-msg' + (kind ? ' is-'+kind : '');
-  el.hidden = false;
-  clearTimeout(exportMsgTimer);
-  exportMsgTimer = setTimeout(() => { el.hidden = true; }, 5000);
-}
-
-async function exportToExcel(){
-  const btn = document.getElementById('export-xlsx');
-  const rows = applyFilters();
-  if(rows.length === 0){
-    showExportMsg('No hay clientes para exportar con los filtros actuales.', 'error');
-    return;
-  }
-  btn.disabled = true;
-  try {
-    const aoa = [EXPORT_COLUMNS.map(c => c[0])].concat(
-      rows.map(c => EXPORT_COLUMNS.map(col => col[1](c)))
-    );
-    const ws = XLSX.utils.aoa_to_sheet(aoa);
-    ws['!cols'] = [
-      {wch:26},{wch:12},{wch:11},{wch:12},{wch:14},{wch:12},{wch:14},{wch:9},
-      {wch:14},{wch:16},{wch:12},{wch:9},{wch:12},{wch:16},{wch:16},{wch:14}
-    ];
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, 'Detalle por cliente');
-    const wbout = XLSX.write(wb, {bookType:'xlsx', type:'array'});
-    const blob = new Blob([wbout], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
-
-    const today = new Date().toISOString().slice(0,10);
-    const parts = buildExportFilenameParts();
-    const filename = ['detalle_clientes_hik', ...parts, today].join('_') + '.xlsx';
-
-    let handled = false;
-    if(typeof claude !== 'undefined' && claude.use){
-      try {
-        const downloads = await claude.use('downloads');
-        if(downloads){
-          handled = true;
-          try {
-            await downloads.save({filename, data: blob});
-            showExportMsg(`Se exportaron ${fmt(rows.length)} clientes a "${filename}".`, 'ok');
-          } catch(err){
-            if(!(err && err.code === 'declined')){
-              showExportMsg('No se pudo exportar el archivo. Probá de nuevo.', 'error');
-            }
-          }
-        }
-      } catch(e) { /* capability unavailable, fall through to direct download */ }
-    }
-    if(!handled){
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url; a.download = filename;
-      document.body.appendChild(a); a.click(); document.body.removeChild(a);
-      setTimeout(() => URL.revokeObjectURL(url), 4000);
-      showExportMsg(`Se exportaron ${fmt(rows.length)} clientes a "${filename}".`, 'ok');
-    }
-  } catch(e){
-    showExportMsg('No se pudo generar el archivo Excel.', 'error');
-  } finally {
-    btn.disabled = false;
-  }
-}
-
-document.getElementById('export-xlsx').addEventListener('click', exportToExcel);
-
-renderTable();
+/* no identificadas */
+if (!D.noise.length) document.getElementById('noise-card').style.display = 'none';
+document.getElementById('noise-sub').textContent = `${fmt(D.noise_total)} señales con cuenta "99-99999/0" (NO IDENTIFICADO) o sin código, agrupadas por detalle. No se cuentan como clientes.`;
+document.querySelector('#noise-tbl tbody').innerHTML = D.noise.slice(0, 300).map(z => `<tr><td>${esc(z.sub)}</td><td>${esc(z.det)}</td><td class="num">${fmt(z.n)}</td><td class="mono">${z.f}</td><td class="mono">${z.l}</td></tr>`).join('')
+  + (D.noise.length > 300 ? `<tr><td colspan="5" class="muted-note">… y ${fmt(D.noise.length-300)} detalles más con menos señales</td></tr>` : '');
 </script>
-</body></html>
+</body>
+</html>
