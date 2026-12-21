@@ -14,8 +14,9 @@
  * sí es secreta y jamás debe aparecer en código de frontend.
  */
 
-const SUPABASE_URL = 'https://supabase.200.5.196.50.sslip.io';
-const SUPABASE_ANON_KEY = 'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJzdXBhYmFzZSIsImlhdCI6MTc4NjM4MTA4MCwiZXhwIjo0OTQyMDU0NjgwLCJyb2xlIjoiYW5vbiJ9.eaoMMz2s1LH_YHn2qHfOV4eKbIHxjdcwUfpd_maoxZc';
+// URL y anon key según el ambiente: ver js/config.js.
+const SUPABASE_URL = window.SP_CONFIG.supabaseUrl;
+const SUPABASE_ANON_KEY = window.SP_CONFIG.supabaseAnonKey;
 
 // Desactiva el "navigator.locks" que supabase-js usa por defecto para
 // serializar getSession()/refresh de token entre pestañas del mismo

@@ -27,8 +27,9 @@
 'use strict';
 
 // Servicio FastAPI de la integración (Etapa 2 — Oportunidad) en el
-// servidor local (Coolify). Si cambia el dominio, actualizar acá.
-const SYNC_API_BASE_URL = 'https://ghl-ns-opportunities.blogdns.com';
+// servidor local (Coolify). El dominio está en js/config.js; en
+// desarrollo queda vacío porque esos servicios no corren ahí.
+const SYNC_API_BASE_URL = window.SP_CONFIG.integracionSyncApiUrl;
 
 const IG_PAGE_SIZE = 50;
 // Máximo de contactos cuyo nombre coincide con la búsqueda que se usan
@@ -717,6 +718,10 @@ function detalleOportunidadHtml(o) {
 /* ── Sincronización con GHL (POST /admin/sync-oportunidad/{id}) ────────── */
 
 async function sincronizarOportunidadConGHL(oportunidadId) {
+  if (!SYNC_API_BASE_URL) {
+    return { ok: false, detail: 'La sincronización con GHL no está disponible en este ambiente.' };
+  }
+
   const { data: sessionData } = await window.supabaseClient.auth.getSession();
   const token = sessionData?.session?.access_token;
 

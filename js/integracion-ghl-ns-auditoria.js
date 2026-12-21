@@ -56,7 +56,7 @@ const AU_PAGE_SIZE = { c1: 25, c2: 50, c4: 25 };
 // sólo se leen los datos ya cargados (igual que MAX_DIAS_CONSULTA).
 const AU_MAX_DIAS_ACTUALIZAR = 92;
 const AU_MAX_DIAS_CONSULTA = 400;
-const AU_INFORME_API_URL = 'https://informe-mkt-api.200.5.196.50.sslip.io';
+const AU_INFORME_API_URL = window.SP_CONFIG.informeMktApiUrl;
 const AU_POLL_MS = 5000;
 // Librería para la descarga a Excel de los listados.
 const AU_XLSX_URL = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';

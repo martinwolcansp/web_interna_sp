@@ -31,7 +31,7 @@
  *   - Ver, exportar a Excel y eliminar (editar). No se editan.
  */
 
-const API_BASE_URL = 'https://informe-mkt-api.200.5.196.50.sslip.io';
+const API_BASE_URL = window.SP_CONFIG.informeMktApiUrl;
 const TZ = 'America/Argentina/Buenos_Aires';
 
 const EST = {

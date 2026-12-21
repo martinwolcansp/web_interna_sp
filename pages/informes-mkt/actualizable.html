@@ -2436,6 +2436,7 @@ window.iniciarInforme = function (CONTACTS, OPTS) {
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/js/config.js"></script>
 <script src="/js/supabase-client.js"></script>
 <script>
 /* Carga de datos y menu "Actualizaciones" del Informe MKT actualizable.
@@ -2448,7 +2449,7 @@ window.iniciarInforme = function (CONTACTS, OPTS) {
      expuesto como window.iniciarInforme(CONTACTS). */
 (function () {
   // URL del servicio en Coolify.
-  var API_BASE_URL = "https://informe-mkt-api.200.5.196.50.sslip.io";
+  var API_BASE_URL = window.SP_CONFIG.informeMktApiUrl;
   window.INFORME_MKT_API = API_BASE_URL; // lo usa el pop up de Comisiones por vendedor
   var TZ = "America/Argentina/Buenos_Aires";
   var POLL_MS = 4000;

@@ -12,9 +12,9 @@
   "use strict";
 
   // URL del servicio clientes-api en Coolify.
-  var API_BASE_URL = "https://clientes-api.200.5.196.50.sslip.io";
+  var API_BASE_URL = window.SP_CONFIG.clientesApiUrl;
   // Direccion de la web interna habilitada en ALLOWED_ORIGINS del servicio.
-  var ORIGEN_WEB = "https://portal.blogdns.com";
+  var ORIGEN_WEB = window.SP_CONFIG.webOrigin;
   var TZ = "America/Argentina/Buenos_Aires";
   var POLL_MS = 4000;
   var HISTORIAL = 20;
