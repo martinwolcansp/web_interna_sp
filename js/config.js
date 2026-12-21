@@ -19,7 +19,7 @@
 (function () {
   'use strict';
 
-  var HOSTS_PRODUCCION = ['portal.blogdns.com'];
+  var HOSTS_PRODUCCION = ['portal.blogdns.com', '200.5.196.50', '20.0.20.138'];
 
   var AMBIENTES = {
     produccion: {
