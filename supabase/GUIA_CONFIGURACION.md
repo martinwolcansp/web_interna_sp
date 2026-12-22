@@ -48,6 +48,26 @@ Los tres se validaron corriéndolos contra un Postgres real antes de entregarlos
 
 **Importante:** los permisos que trae `seed_secciones.sql` son un ejemplo (Directorio y Mapa de Servicios abiertos a toda la empresa, pizarra editable por RRHH, Sector Comunicaciones visible para Ampliaciones). No están pensados para ir a producción tal cual — hay que revisarlos con cada responsable de área (Requisito previo #3 de la propuesta) y ajustar la tabla `permisos_area_seccion` antes de habilitar el acceso real.
 
+## 1b. Migraciones nuevas y registro (desde el 22 de diciembre de 2026)
+
+Las migraciones nuevas van como archivo en `supabase/`, nombrado con fecha y hora (`20261222_2000_descripcion.sql`). Se corren primero en la base de desarrollo y, en el pase, el mismo archivo en producción, en el orden del nombre.
+
+Cada base registra qué migraciones se corrieron en la tabla `schema_migraciones` (migración `20261222_1900_registro_migraciones.sql`, la primera que hay que correr en cada ambiente). Por eso **cada migración nueva termina con**:
+
+```sql
+select public.fn_registrar_migracion('20261222_2000_descripcion.sql', 'Qué hace la migración');
+```
+
+Si la migración se vuelve a correr, el registro no se duplica: se actualiza `ultima_ejecucion` y suma uno a `ejecuciones`. Lo anterior al registro (este punto 1 completo) figura como una sola fila, `00000000_0000_linea_base`.
+
+Antes de cada pase, correr esta consulta en desarrollo y en producción y comparar: lo que está en desarrollo y falta en producción es lo que hay que correr.
+
+```sql
+select archivo, aplicada_en, ejecuciones, descripcion
+from public.schema_migraciones
+order by archivo;
+```
+
 ## 2. Login con Google Workspace
 
 ### 2.1 Google Cloud Console
