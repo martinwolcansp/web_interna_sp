@@ -1306,10 +1306,11 @@ PK: `id`
 |---|---|---|---|---|---|
 | `id` | bigint | no |  | PK |  |
 | `nombre` | text | no |  |  |  |
-| `nombre_netsuite` | text | sí |  |  |  |
+| `nombre_netsuite` | text | sí |  |  | Nombre tal como aparece en NetSuite (Representante de Ventas). informe-mkt-api lo usa para unificar ese texto con el nombre que se muestra. |
 | `activo` | bool | no | `true` |  |  |
 | `actualizado_en` | timestamptz | no | `now()` |  |  |
 | `actualizado_por` | text | sí |  |  |  |
+| `ghl_user_id` | text | sí |  |  | ID del usuario de GHL del vendedor (assignedTo / assignedUserId). Lo usan fn_cli_sin_compra e informe-mkt-api. Se carga desde Comisiones → Vendedores. Único (índice parcial `comision_vendedor_ghl_user_id_key`). Agregada en `20261222_2000_vendedor_ghl.sql`. |
 
 - CHECK: `((btrim(nombre) <> ''::text))`
 

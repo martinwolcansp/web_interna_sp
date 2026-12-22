@@ -750,7 +750,9 @@ async function borrarUnidad(id) {
 // Vendedores (comision_vendedor, migración 31): id = ID interno del empleado
 // representante de ventas en NetSuite. Se cargan desde las oportunidades con
 // "Actualizar desde NetSuite" (POST /comisiones/vendedores/sincronizar) y al
-// liquidar. El nombre que se muestra y "Activo" se editan acá.
+// liquidar. El nombre que se muestra, el ID de usuario de GHL y "Activo" se
+// editan acá. El ID de GHL lo usan el Informe MKT y Clientes sin compra para
+// saber qué vendedor tiene cada visita o contacto.
 // Porcentajes (comision_porcentaje): % del fondo comisionable de cada unidad
 // por vendedor_id. Si no suman 100 % se advierte (no se bloquea): lo que
 // falta queda sin repartir en la liquidación.
@@ -787,7 +789,10 @@ function iniciarDistribucion() {
     const tr = ev.target.closest('tr[data-vid]');
     const campo = ev.target.dataset.campo;
     if (!tr || !campo) return;
-    const valor = campo === 'activo' ? ev.target.checked : normEspacios(ev.target.value);
+    // ghl_user_id vacío = null (el índice único admite varios null, no varios '').
+    const valor = campo === 'activo' ? ev.target.checked
+      : campo === 'ghl_user_id' ? (normEspacios(ev.target.value) || null)
+        : normEspacios(ev.target.value);
     if (campo === 'nombre' && !valor) { renderVendedores(); return; }
     const { error } = await window.supabaseClient.from('comision_vendedor')
       .update({ [campo]: valor, actualizado_en: new Date().toISOString(), actualizado_por: EST.session.user.email || null })
@@ -803,7 +808,7 @@ function iniciarDistribucion() {
 async function cargarPorcentajes() {
   const sb = window.supabaseClient;
   const [rv, rp] = await Promise.all([
-    sb.from('comision_vendedor').select('id, nombre, nombre_netsuite, activo').order('nombre'),
+    sb.from('comision_vendedor').select('id, nombre, nombre_netsuite, activo, ghl_user_id').order('nombre'),
     sb.from('comision_porcentaje').select('id, unidad_id, vendedor_id, porcentaje, actualizado_en, actualizado_por')
   ]);
   const error = rv.error || rp.error;
@@ -859,9 +864,10 @@ function renderVendedores() {
       <td><input class="admin-input" data-campo="nombre" value="${esc(v.nombre)}"${dis} aria-label="Nombre"></td>
       <td class="com-codigo">${esc(v.id)}</td>
       <td><span class="com-meta">${esc(v.nombre_netsuite || '')}</span></td>
+      <td><input class="admin-input" data-campo="ghl_user_id" value="${esc(v.ghl_user_id || '')}"${dis} aria-label="ID de usuario de GHL" placeholder="Sin usuario de GHL"></td>
       <td class="com-c"><input type="checkbox" class="admin-checkbox" data-campo="activo"${v.activo !== false ? ' checked' : ''}${dis} aria-label="Activo"></td>
     </tr>`).join('')
-    : '<tr><td colspan="4" class="admin-empty">Todavía no hay vendedores: tocá «Actualizar desde NetSuite».</td></tr>';
+    : '<tr><td colspan="5" class="admin-empty">Todavía no hay vendedores: tocá «Actualizar desde NetSuite».</td></tr>';
 }
 
 // Vendedores que se muestran en la tarjeta de una unidad: los activos y los

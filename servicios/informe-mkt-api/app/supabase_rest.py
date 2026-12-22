@@ -290,7 +290,7 @@ def leer_vendedores_comision(token):
     """Vendedores (comision_vendedor, migracion 31; id = empleado de NetSuite).
     None si la tabla todavia no existe."""
     resp = requests.get(_rest("comision_vendedor"), headers=_h(token),
-                        params={"select": "id,nombre,nombre_netsuite,activo", "order": "nombre"}, timeout=30)
+                        params={"select": "id,nombre,nombre_netsuite,activo,ghl_user_id", "order": "nombre"}, timeout=30)
     if resp.status_code == 404 or (resp.status_code >= 400 and "comision_vendedor" in resp.text):
         return None
     return _check(resp, "leer vendedores de comision").json()

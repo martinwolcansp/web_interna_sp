@@ -48,7 +48,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 from pydantic import BaseModel
 
-from app import acumulado, articulos, comisiones, config, job
+from app import acumulado, articulos, comisiones, config, job, resumen_ejecutivo
 from app import supabase_rest as sb
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s:%(name)s:%(message)s")
@@ -109,6 +109,14 @@ def _token_valido(authorization):
     return token
 
 
+def _cargar_vendedores(token, filas=None):
+    """Vendedores de comision_vendedor (ghl_user_id, nombre_netsuite) para unificar
+    nombres de GHL y NetSuite. Se llama despues de verificar el permiso."""
+    filas = sb.leer_vendedores_comision(token) if filas is None else filas
+    resumen_ejecutivo.cargar_vendedores(filas)
+    return filas
+
+
 @app.post("/informe-mkt/consultar")
 def consultar(pedido: PedidoActualizacion, authorization: str = Header(None)):
     try:
@@ -119,6 +127,7 @@ def consultar(pedido: PedidoActualizacion, authorization: str = Header(None)):
             raise HTTPException(422, "La fecha 'desde' no puede ser posterior a 'hasta'.")
         if (pedido.hasta - pedido.desde).days + 1 > config.MAX_DIAS_CONSULTA:
             raise HTTPException(422, f"El rango no puede superar {config.MAX_DIAS_CONSULTA} dias.")
+        _cargar_vendedores(token)
         return acumulado.consultar(token, pedido.desde, pedido.hasta)
     except HTTPException:
         raise
@@ -170,8 +179,9 @@ def consultar_comisiones(pedido: PedidoActualizacion, authorization: str = Heade
             raise HTTPException(422, "La fecha 'desde' no puede ser posterior a 'hasta'.")
         if (pedido.hasta - pedido.desde).days + 1 > config.MAX_DIAS_CONSULTA:
             raise HTTPException(422, f"El rango no puede superar {config.MAX_DIAS_CONSULTA} dias.")
+        vendedores = _cargar_vendedores(token)
         return comisiones.generar(pedido.desde, pedido.hasta, logger.info, sb.leer_abonos_comision(token), sb.leer_unidades_comision(token),
-                                  sb.leer_porcentajes_comision(token), sb.leer_vendedores_comision(token))
+                                  sb.leer_porcentajes_comision(token), vendedores)
     except HTTPException:
         raise
     except Exception as e:
@@ -196,8 +206,9 @@ def liquidar_comisiones(pedido: PedidoLiquidacion, authorization: str = Header(N
         if desde > hoy:
             raise HTTPException(422, "No se puede liquidar un mes que todavía no empezó.")
         usuario = sb.verificar_usuario(token) or {}
+        vendedores = _cargar_vendedores(token)
         r = comisiones.generar(desde, hasta, logger.info, sb.leer_abonos_comision(token), sb.leer_unidades_comision(token),
-                                  sb.leer_porcentajes_comision(token), sb.leer_vendedores_comision(token))
+                                  sb.leer_porcentajes_comision(token), vendedores)
         # Los representantes que todavia no estan en comision_vendedor se agregan
         # (con su ID de NetSuite), asi la liquidacion queda asociada a vendedores.
         try:
@@ -238,6 +249,10 @@ def sincronizar_vendedores(authorization: str = Header(None)):
         if existentes is None:
             raise HTTPException(409, "Falta correr la migración 31 (tabla comision_vendedor).")
         usuario = sb.verificar_usuario(token) or {}
+        try:
+            _cargar_vendedores(token, existentes)  # solo unifica nombres; sin IDs de GHL igual se sincroniza
+        except RuntimeError as e:
+            logger.warning(f"Vendedores sin unificar: {e}")
         reps = comisiones.representantes_netsuite()
         por_id = {int(v["id"]): v for v in existentes}
         nuevos = [{"id": x["id"], "nombre": x["nombre"], "nombre_netsuite": x["nombre_netsuite"], "activo": x["en_informe"],

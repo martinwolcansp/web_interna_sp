@@ -13,10 +13,14 @@ import sys
 from collections import Counter
 from datetime import date
 
-from app import ghl, job, netsuite, visitas
+from app import config, ghl, job, netsuite, resumen_ejecutivo, visitas
+from app import supabase_rest as sb
 
 
 def main():
+    # Vendedores de comision_vendedor, con el usuario tecnico del .env.
+    token = sb.iniciar_sesion(config.INFORME_BOT_EMAIL, config.INFORME_BOT_PASSWORD)
+    resumen_ejecutivo.cargar_vendedores(sb.leer_vendedores_comision(token))
     desde = date.fromisoformat(sys.argv[1]) if len(sys.argv) > 1 else date.today().replace(day=1)
     hasta = date.fromisoformat(sys.argv[2]) if len(sys.argv) > 2 else date.today()
     inicio, fin_excl = job.limites_del_rango(desde, hasta)
@@ -36,7 +40,7 @@ def main():
     print("Citas por vendedor:", dict(Counter(visitas.vendedor_cita(c) for c in citas)))
     sin_vend = Counter(c.get("assignedUserId") for c in citas if visitas.vendedor_cita(c) == "Sin asignar")
     if sin_vend:
-        print("Usuarios asignados que no estan en VENDEDOR_GHL_IDS:", dict(sin_vend))
+        print("Usuarios asignados sin vendedor en comision_vendedor.ghl_user_id:", dict(sin_vend))
 
     visitados = {c.get("contactId") for c in citas if visitas.es_concretada(c)}
     pres = netsuite.traer_presupuestos(desde, hasta, visitados, print)
@@ -44,7 +48,7 @@ def main():
 
     print(f"\n{'Vendedor':28} {'Visitas':>8} {'c/presup':>9} {'Presup. periodo':>16}")
     vend = sorted({v['vendedor'] for v in bloque['visitas']} |
-                  {p['vendedor'] for p in bloque['presupuestos'] if p['en_periodo'] and p['vendedor'] in visitas.VENDEDORES_INFORME})
+                  {p['vendedor'] for p in bloque['presupuestos'] if p['en_periodo'] and p['vendedor'] in visitas.vendedores_informe()})
     for v in vend:
         vs = [x for x in bloque["visitas"] if x["vendedor"] == v]
         print(f"{v:28} {len(vs):>8} {sum(1 for x in vs if x['presupuestos']):>9} "
