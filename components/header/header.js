@@ -84,3 +84,29 @@
     })
     .catch(err => console.error('[header.js]', err));
 })();
+
+/**
+ * Franja de ambiente: en desarrollo muestra "AMBIENTE DE DESARROLLO" arriba
+ * de la página, para no confundirlo con producción. El ambiente lo decide
+ * js/config.js (window.SP_CONFIG). En producción, o en páginas que no
+ * cargan config.js, no muestra nada.
+ */
+(function franjaAmbiente() {
+  const cfg = window.SP_CONFIG;
+  if (!cfg || cfg.nombre !== 'desarrollo') return;
+
+  const franja = document.createElement('div');
+  franja.className = 'sp-franja-ambiente';
+  franja.setAttribute('role', 'note');
+  franja.textContent = 'AMBIENTE DE DESARROLLO — los cambios no afectan a producción';
+  franja.style.cssText = [
+    'background:#b45309',
+    'color:#ffffff',
+    'text-align:center',
+    'font:600 13px/1.4 Calibri, "Segoe UI", Arial, sans-serif',
+    'letter-spacing:0.04em',
+    'padding:6px 12px'
+  ].join(';');
+
+  document.body.insertAdjacentElement('afterbegin', franja);
+})();
