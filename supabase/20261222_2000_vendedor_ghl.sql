@@ -9,7 +9,8 @@
 --
 -- Solo agrega: se puede correr más de una vez.
 -- Orden del pase: correr esta migración ANTES de publicar informe-mkt-api,
--- porque la versión nueva del servicio lee ghl_user_id.
+-- porque la versión nueva del servicio lee ghl_user_id. Requiere
+-- 20261222_1900_registro_migraciones.sql (fn_registrar_migracion).
 
 -- 1. Columna nueva --------------------------------------------------------
 alter table public.comision_vendedor
@@ -241,7 +242,11 @@ $$;
 revoke all on function public.fn_cli_sin_compra(int) from public, anon;
 grant execute on function public.fn_cli_sin_compra(int) to authenticated;
 
--- 4. Verificación (correr a mano después de aplicar) ------------------------
+-- 4. Registro de esta migración --------------------------------------------
+select public.fn_registrar_migracion('20261222_2000_vendedor_ghl.sql',
+                                     'Fase 1: comision_vendedor.ghl_user_id y fn_cli_sin_compra lee los vendedores de la tabla.');
+
+-- 5. Verificación (correr a mano después de aplicar) ------------------------
 -- Tienen que salir los 4 vendedores con su ID de GHL:
 --   select id, nombre, nombre_netsuite, ghl_user_id, activo
 --   from public.comision_vendedor
