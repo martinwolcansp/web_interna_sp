@@ -36,10 +36,8 @@
       nombre: 'desarrollo',
       webOrigin: 'https://portaldesarrollo.blogdns.com',
       supabaseUrl: 'https://supabase.200.5.196.51.sslip.io',
-      // PENDIENTE: reemplazar por la anon key propia del Supabase de
-      // desarrollo cuando se regeneren sus claves. Hasta entonces el clon
-      // comparte las claves de producción y esta funciona igual.
-      supabaseAnonKey: 'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJzdXBhYmFzZSIsImlhdCI6MTc4NjM4MTA4MCwiZXhwIjo0OTQyMDU0NjgwLCJyb2xlIjoiYW5vbiJ9.eaoMMz2s1LH_YHn2qHfOV4eKbIHxjdcwUfpd_maoxZc',
+      // Anon key propia del Supabase de desarrollo (claves regeneradas el 22/12/2026).
+      supabaseAnonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6InN1cGFiYXNlIiwiaWF0IjoxNzk3OTY0Njk1LCJleHAiOjIxMTMzMjQ2OTV9.prE123f_rYpXs_f4egUU0FhKPZZuq2TS9ghg5JTga8g',
       clientesApiUrl: 'https://clientes-api.200.5.196.51.sslip.io',
       informeMktApiUrl: 'https://informe-mkt-api.200.5.196.51.sslip.io',
       indicadoresApiUrl: 'https://indicadores-api.200.5.196.51.sslip.io',
