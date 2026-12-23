@@ -5,7 +5,8 @@
 #     pasada y estado distinto de Cancelada / No asistio / Invalida (decidido
 #     el 08/10/2026: en septiembre ninguna cita estaba marcada Asistio; los
 #     vendedores no cargan la asistencia, las citas quedan "confirmed").
-#   - Vendedor de la visita = usuario asignado a la cita (VENDEDOR_GHL_IDS).
+#   - Vendedor de la visita = usuario asignado a la cita (VENDEDOR_GHL_IDS,
+#     cargado de comision_vendedor.ghl_user_id).
 #   - Presupuestos = transacciones Presupuesto (Estimate) de NetSuite. El total
 #     por vendedor cuenta los de fecha en el periodo de los representantes de
 #     la busqueda 2933.
@@ -32,7 +33,10 @@ ESTADOS_CITA = {
     "cancelled": "Cancelada",
     "invalid": "Inválida",
 }
-VENDEDORES_INFORME = {normalizar_vendedor_netsuite(v) for v in netsuite.VENDEDORES}
+def vendedores_informe():
+    """Vendedores del informe con el nombre unificado. Se calcula al usarla:
+    los alias salen de comision_vendedor y se cargan al empezar la corrida."""
+    return {normalizar_vendedor_netsuite(v) for v in netsuite.VENDEDORES}
 
 
 def _dia_hora(valor):
@@ -162,7 +166,7 @@ def generar(citas, presupuestos, contactos_por_id, desde, hasta):
         "version": 1,
         "desde": d_ini,
         "hasta": d_fin,
-        "vendedores_informe": sorted(VENDEDORES_INFORME),
+        "vendedores_informe": sorted(vendedores_informe()),
         "estados_citas": estados,
         "etiquetas_estado": ESTADOS_CITA,
         "visitas": visitas,

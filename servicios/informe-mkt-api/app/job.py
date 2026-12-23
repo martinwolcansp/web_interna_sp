@@ -163,6 +163,10 @@ def ejecutar(corrida_id, token, desde, hasta, completa=True):
     try:
         inicio, fin_excl = limites_del_rango(desde, hasta)
         log(f"Rango: {desde} a {hasta} ({config.ZONA_HORARIA}).")
+        # Vendedores de comision_vendedor (ghl_user_id, nombre_netsuite): sin
+        # ellos el informe saldria con todos los vendedores en "Sin asignar".
+        resumen_ejecutivo.cargar_vendedores(sb.leer_vendedores_comision(token))
+        log(f"Vendedores: {len(resumen_ejecutivo.VENDEDOR_GHL_IDS)} con ID de GHL.")
         if not completa:
             log("Actualizacion rapida: sin visitas, presupuestos ni Auditoria (se usan los ultimos datos guardados).")
 
