@@ -154,6 +154,12 @@
     link.id = 'sp-ux-preview-css';
     document.head.appendChild(link);
     document.documentElement.setAttribute('data-ux', 'v2');
+
+    // Vistas previas de navegación, home e informes (ux/propuesta/preview.js)
+    const script = document.createElement('script');
+    script.src = '/ux/propuesta/preview.js';
+    script.defer = true;
+    document.head.appendChild(script);
   }
 
   const franja = document.querySelector('.sp-franja-ambiente');
