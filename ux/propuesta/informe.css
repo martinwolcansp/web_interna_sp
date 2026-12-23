@@ -217,3 +217,14 @@
   .uxr-details { display: block; }
   .uxr-details > summary::before { content: ''; }
 }
+
+/* ── Modo embebido (iframe en la página de cada receptora) ── */
+.uxr-embed body { background: transparent; }
+.uxr-embed .sp-franja-ambiente,
+.uxr-embed .site-header,
+.uxr-embed .breadcrumb,
+.uxr-embed .uxp-nav,
+.uxr-embed .site-footer,
+.uxr-embed #r-original,
+.uxr-embed .uxr-head__actions .uxr-field { display: none !important; }
+.uxr-embed .uxr { margin: 0; padding: 0; max-width: none; }

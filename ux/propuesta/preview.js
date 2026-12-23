@@ -379,19 +379,34 @@
     cargarPermisos().then(p => { if (p === null) sec.hidden = true; });
   }
 
-  // ── 4. Enlace a la plantilla de informe en cada receptora ─────────
-  function avisoPlantillaInforme() {
+  // ── 4. Receptoras: la página muestra el informe con la plantilla ───
+  // En las 9 receptoras con el formato de datos común, el iframe pasa a
+  // cargar la plantilla (modo embebido) en lugar del informe original.
+  // Un enlace permite volver al informe original en esa misma página.
+  function plantillaEnReceptora() {
     const m = location.pathname.match(/^\/pages\/comunicacion-receptoras\/([a-z0-9]+)\.html$/);
     const conPlantilla = ['bosch', 'dahua', 'dx', 'electronic1', 'garnet', 'hik', 'inim', 'nanocomm', 'siap'];
     if (!m || !conPlantilla.includes(m[1])) return;
+    const frame = document.getElementById('receptora-frame');
     const main = document.querySelector('main');
-    if (!main || main.querySelector('.uxp-aviso')) return;
+    if (!frame || !main || main.querySelector('.uxp-aviso')) return;
+
+    const r = m[1];
+    const plantilla = '/ux/propuesta/informe-receptora.html?r=' + r + '&embed=1';
+    const verOriginal = /[?&]informe=original\b/.test(location.search);
+    if (!verOriginal) frame.setAttribute('src', plantilla);
+
     const aviso = document.createElement('div');
     aviso.className = 'uxp-aviso';
-    aviso.innerHTML = `<i class="ti ti-layout-dashboard" aria-hidden="true"></i>
-      <span>Propuesta: este informe con la plantilla común de informes.</span>
-      <a class="btn btn--secondary" href="/ux/propuesta/informe-receptora.html?r=${m[1]}">Ver con la plantilla</a>`;
-    main.insertAdjacentElement('afterbegin', aviso);
+    aviso.innerHTML = verOriginal
+      ? `<i class="ti ti-info-circle" aria-hidden="true"></i>
+         <span>Estás viendo el informe original.</span>
+         <a class="btn btn--secondary" href="${location.pathname}">Ver con la plantilla propuesta</a>`
+      : `<i class="ti ti-layout-dashboard" aria-hidden="true"></i>
+         <span>Propuesta: este informe usa la plantilla común de informes.</span>
+         <a class="btn btn--secondary" href="${location.pathname}?informe=original">Ver informe original</a>`;
+    const ref = main.querySelector('.comunicacion-receptoras-frame-wrap') || main.firstElementChild;
+    ref.insertAdjacentElement('beforebegin', aviso);
   }
 
   // ── Arranque ──────────────────────────────────────────────────────
@@ -404,12 +419,16 @@
     else fn();
   }
 
+  // Dentro de un iframe (por ejemplo la plantilla de informe embebida en
+  // la página de una receptora) no se arma nada: ya lo hace la página.
+  if (window.top !== window.self) return;
+
   registrarVisita();
   cuandoHayHeader(armarMenu);
   alCargar(() => {
     agruparHome();
     recientesHome();
-    avisoPlantillaInforme();
+    plantillaEnReceptora();
     abrirFichaDesdeHash();
   });
 })();
