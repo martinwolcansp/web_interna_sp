@@ -24,8 +24,8 @@ SUPABASE_URL = os.getenv("SUPABASE_URL", "").rstrip("/")
 SUPABASE_ANON_KEY = os.getenv("SUPABASE_ANON_KEY")
 
 # ---------- Usuario tecnico (cargas programadas y scripts desde la PC) ----------
-# Hoy necesita permiso editar en Informes de MKT (las politicas de las tablas
-# ns_*). En la entrega 2b pasa a la seccion datos-comunes.
+# Necesita permiso editar en Datos comunes (datos-comunes) o, mientras conviven,
+# en Informes de MKT (politicas de las tablas ns_*, migracion 20261223_1600).
 DATOS_BOT_EMAIL = os.getenv("DATOS_BOT_EMAIL")
 DATOS_BOT_PASSWORD = os.getenv("DATOS_BOT_PASSWORD")
 
