@@ -944,7 +944,7 @@ Datos acumulados día por día para el **Informe MKT** (sección `informes-mkt`)
 - `informe_mkt_ghl_*` guardan el objeto crudo de GHL (`crudo` jsonb); `informe_mkt_ns_*` guardan una fila de la búsqueda de NetSuite (`fila` jsonb, con las mismas columnas que el Excel). Las columnas sueltas son solo las que se usan para filtrar o cruzar.
 - `informe_mkt_dia_cargado` registra hasta qué hora está cargado cada día, para no volver a traerlo.
 - `ns_*` es un espejo de artículos (con familia y precios) y de presupuestos/OV con sus líneas, usado por la composición de ventas (`fn_mkt_composicion_ventas`) y las comisiones.
-- **Escribe:** servicio `servicios/informe-mkt-api`, desde el botón Actualizar, la tarea programada de Coolify o el botón Auditar de la consola de integración (`origen`). También hace upsert en `contacto` y `oportunidad` (módulo 8).
+- **Escriben:** las tablas `informe_mkt_*`, el servicio `servicios/informe-mkt-api`, desde el botón Actualizar, la tarea programada de Coolify o el botón Auditar de la consola de integración (`origen`); también hace upsert en `contacto` y `oportunidad` (módulo 8). Las tablas `ns_*`, desde el 23/12/2026, el servicio `servicios/datos-comunes-api` (antes `informe-mkt-api`).
 - **Leen:** `pages/informes-mkt/actualizable.html`, la auditoría de `integracion-ghl-ns` y `fn_cli_sin_compra`.
 
 ```mermaid

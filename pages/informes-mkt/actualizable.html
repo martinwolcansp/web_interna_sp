@@ -3501,7 +3501,7 @@ window.iniciarInforme = function (CONTACTS, OPTS) {
    Actualizaciones). Los datos salen de la base, sin llamar a NetSuite:
      fn_mkt_composicion_ventas(desde, hasta)  una fila por ganada (migracion 49)
      ns_sincronizacion                        ultima actualizacion de articulos
-   El boton llama a POST /articulos/actualizar (app/articulos.py, migracion 48).
+   El boton llama a POST /articulos/actualizar de datos-comunes-api (app/articulos.py, migracion 48).
    Criterios: ticket = EQUIPOS a la lista de precios vigente (sin IVA); los de
    comodato con el precio del articulo de venta equivalente; mano de obra y
    descuentos aparte. Cliente nuevo = alta en NetSuite hasta 30 dias antes de
@@ -3964,7 +3964,8 @@ window.iniciarInforme = function (CONTACTS, OPTS) {
     artBloquear(true);
     artEstado("Iniciando…");
     try {
-      var resp = await fetch(window.INFORME_MKT_API + "/articulos/actualizar", {
+      // Desde el 23/12/2026 lo atiende datos-comunes-api (antes informe-mkt-api).
+      var resp = await fetch(window.SP_CONFIG.datosComunesApiUrl + "/articulos/actualizar", {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
         body: JSON.stringify({ desde: d, hasta: h })
