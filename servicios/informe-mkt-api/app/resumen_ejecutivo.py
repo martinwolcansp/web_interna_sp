@@ -1,8 +1,9 @@
 # app/resumen_ejecutivo.py — Calculo del panel "Resumen ejecutivo" del informe MKT.
 #
 # Las constantes y funciones auxiliares de abajo son COPIA TEXTUAL de
-# Desarrollo/actualizar_resumen_ejecutivo.py (mismos mapas de vendedores,
-# etapas, alias de NetSuite y graficos). Si se cambian alla, copiarlas aca.
+# Desarrollo/actualizar_resumen_ejecutivo.py (etapas y graficos). Si se
+# cambian alla, copiarlas aca. Excepcion: los mapas de vendedores y alias de
+# NetSuite ya no son copia, salen de comision_vendedor (cargar_vendedores).
 # Lo nuevo es generar(), al final: misma logica que main() de ese script,
 # pero recibe los datos en memoria y devuelve el HTML del panel y el
 # arreglo CONTACTS en vez de reescribir un archivo.
@@ -61,28 +62,46 @@ CF_INTERESADO = "69JMvwOeep8gnaQTiDTD"
 # Desarrollo/canales_origen.py (24/10/2026).
 from app.canales_origen import canal_por_tags, canal_por_forma_contacto, origen_combinado, grupo_canal
 
-# Mapa de ID de usuario de GHL -> nombre real, confirmado con el usuario el
-# 21/09/2026 (antes de esta fecha no se reconstruía por precaución: una
-# revisión cruzada contra el informe anterior había encontrado una
-# inconsistencia en un ID). Se usa solo como respaldo cuando NetSuite no
-# tiene el dato para ese cliente (ver combinar_con_netsuite_html).
-VENDEDOR_GHL_IDS = {
-    "gsliIez5jPqQiJf2L8xw": "Gustavo Duarte",
-    "e2xSCStxUTstXbm2L6BS": "Martín Ramos",
-    "zJkQVddXy0ktGJqhUpgQ": "Gonzalo Martin De Castro",
-    "mS1a18rhRzZt2IsnpfrG": "Federico Ordoqui",
-}
+# Vendedores (Fase 1 de la reestructuración, 22/12/2026): ya no están fijos en
+# el código. Salen de la tabla comision_vendedor y se cargan al empezar cada
+# corrida o consulta con cargar_vendedores():
+#   - VENDEDOR_GHL_IDS: ID de usuario de GHL -> nombre (columna ghl_user_id).
+#     Se usa como respaldo cuando NetSuite no tiene el vendedor del cliente
+#     (ver combinar_con_netsuite_html) y para el vendedor de cada visita.
+#   - NETSUITE_VENDEDOR_ALIAS: texto de "Representante de Ventas" en NetSuite ->
+#     nombre (columna nombre_netsuite). En NetSuite aparecen "Gonzalo  De Castro"
+#     o "Martín German Ramos": sin unificarlos, la misma persona sale como dos
+#     vendedores distintos en el filtro.
+# Los dos diccionarios se rellenan en el lugar (otros módulos los importan).
+VENDEDOR_GHL_IDS = {}
+NETSUITE_VENDEDOR_ALIAS = {}
 
-# El texto de "Representante de Ventas" en el Excel de NetSuite no siempre
-# coincide letra por letra con el nombre de VENDEDOR_GHL_IDS de arriba (se
-# encontró "Gonzalo  De Castro" con doble espacio, y "Martín German Ramos"
-# con el segundo nombre) -- sin normalizar, el informe termina mostrando la
-# misma persona como 2 vendedores distintos en el filtro. Se normaliza al
-# mismo nombre canónico de VENDEDOR_GHL_IDS.
-NETSUITE_VENDEDOR_ALIAS = {
-    "Gonzalo De Castro": "Gonzalo Martin De Castro",  # espacios ya colapsados antes del lookup
-    "Martín German Ramos": "Martín Ramos",
-}
+
+def cargar_vendedores(filas):
+    """filas = comision_vendedor (nombre, nombre_netsuite, ghl_user_id), como las
+    devuelve supabase_rest.leer_vendedores_comision. Rellena VENDEDOR_GHL_IDS y
+    NETSUITE_VENDEDOR_ALIAS. Sin ningún vendedor con ID de GHL corta con error:
+    seguir armaría el informe con todos los vendedores en "Sin asignar"."""
+    if filas is None:
+        raise RuntimeError("No se pudo leer comision_vendedor.ghl_user_id: falta correr la migración "
+                           "20261222_2000_vendedor_ghl.sql en esta base.")
+    ghl, alias = {}, {}
+    for f in filas:
+        nombre = " ".join(str(f.get("nombre") or "").split())
+        if not nombre:
+            continue
+        uid = str(f.get("ghl_user_id") or "").strip()
+        if uid:
+            ghl[uid] = nombre
+        ns = " ".join(str(f.get("nombre_netsuite") or "").split())
+        if ns and ns != nombre:
+            alias[ns] = nombre
+    if not ghl:
+        raise RuntimeError("Ningún vendedor de comision_vendedor tiene ID de GHL. Cargalo en Comisiones → Vendedores.")
+    VENDEDOR_GHL_IDS.clear()
+    VENDEDOR_GHL_IDS.update(ghl)
+    NETSUITE_VENDEDOR_ALIAS.clear()
+    NETSUITE_VENDEDOR_ALIAS.update(alias)
 
 
 def normalizar_vendedor_netsuite(nombre):
