@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Informe de receptora — Plantilla propuesta — SP Seguridad</title>
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/ux/propuesta/propuesta.css">
+  <link rel="stylesheet" href="/ux/propuesta/informe.css">
+</head>
+<body>
+
+  <!--
+    Vista previa de la PLANTILLA COMÚN DE INFORMES (rediseño UX/UI, F1).
+    Lee los datos del informe actual de la receptora (const D en
+    pages/comunicacion-receptoras/<r>/informe.html) y los presenta con una
+    estructura fija. No modifica el informe original.
+    Uso: /ux/propuesta/informe-receptora.html?r=garnet
+  -->
+  <div id="site-header"
+    data-breadcrumb='[{"label":"Inicio","href":"/index.html"},{"label":"Comunicación Receptoras","href":"/pages/comunicacion-receptoras.html"},{"label":"Plantilla de informe (propuesta)"}]'>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/js/config.js"></script>
+  <script src="/js/supabase-client.js"></script>
+  <script src="/js/auth.js"></script>
+  <script>window.SP_SECCION_ID = 'comunicacion-receptoras';</script>
+  <script src="/js/page-guard.js"></script>
+  <script src="/components/header/header.js"></script>
+
+  <main class="uxr" role="main">
+
+    <header class="uxr-head">
+      <div class="uxr-head__text">
+        <p class="uxr-head__kicker">Informe de receptora · Plantilla propuesta</p>
+        <h1 class="uxr-head__title" id="r-title">Cargando informe…</h1>
+        <p class="uxr-head__meta" id="r-meta"></p>
+      </div>
+      <div class="uxr-head__actions">
+        <label class="uxr-field">
+          <span class="uxr-field__label">Receptora</span>
+          <select id="r-select"></select>
+        </label>
+        <a class="btn btn--secondary" id="r-original" href="#"><i class="ti ti-external-link" aria-hidden="true"></i> Informe actual</a>
+        <button type="button" class="btn btn--secondary" id="r-print"><i class="ti ti-printer" aria-hidden="true"></i> Imprimir</button>
+      </div>
+    </header>
+
+    <div id="r-error" class="uxr-error" hidden></div>
+
+    <section class="uxr-kpis" id="r-kpis" aria-label="Indicadores principales"></section>
+    <p class="uxr-kpis-sec" id="r-kpis-sec"></p>
+
+    <section class="uxr-block" id="r-alerts-block">
+      <h2 class="uxr-block__title">Puntos a revisar</h2>
+      <div id="r-alerts" class="uxr-alerts"></div>
+    </section>
+
+    <div class="uxr-cols">
+      <section class="uxr-block uxr-card">
+        <h2 class="uxr-block__title">Señales por tipo de evento</h2>
+        <p class="uxr-block__sub" id="r-cat-sub"></p>
+        <div id="r-cat" class="uxr-bars"></div>
+      </section>
+      <section class="uxr-block uxr-card">
+        <h2 class="uxr-block__title">Clientes comunicados por día</h2>
+        <p class="uxr-block__sub" id="r-trend-sub"></p>
+        <div id="r-trend" class="uxr-trend"></div>
+      </section>
+    </div>
+
+    <section class="uxr-block uxr-card" id="r-subs-block">
+      <h2 class="uxr-block__title">Por sub-receptora</h2>
+      <p class="uxr-block__sub">Un cliente con equipos en más de una sub-receptora se cuenta en cada una.</p>
+      <div class="uxr-table-wrap"><table class="uxr-table" id="r-subs"></table></div>
+    </section>
+
+    <section class="uxr-block uxr-card">
+      <div class="uxr-block__head">
+        <div>
+          <h2 class="uxr-block__title">Detalle por cliente</h2>
+          <p class="uxr-block__sub" id="r-cli-count"></p>
+        </div>
+        <button type="button" class="btn btn--secondary" id="r-csv"><i class="ti ti-download" aria-hidden="true"></i> Exportar CSV</button>
+      </div>
+      <div class="uxr-toolbar">
+        <label class="uxr-field uxr-field--grow">
+          <span class="uxr-field__label">Buscar</span>
+          <input type="search" id="f-q" placeholder="Código o nombre">
+        </label>
+        <label class="uxr-field">
+          <span class="uxr-field__label">Estado</span>
+          <select id="f-estado">
+            <option value="">Todos</option>
+            <option value="good">Comunicando</option>
+            <option value="warning">Atención</option>
+            <option value="critical">Sin señal reciente</option>
+          </select>
+        </label>
+        <label class="uxr-field">
+          <span class="uxr-field__label">Sub-receptora</span>
+          <select id="f-sub"><option value="">Todas</option></select>
+        </label>
+        <label class="uxr-field">
+          <span class="uxr-field__label">Otra receptora</span>
+          <select id="f-otra">
+            <option value="">Con o sin</option>
+            <option value="si">Comunica por otra</option>
+            <option value="no">Sólo por esta</option>
+          </select>
+        </label>
+      </div>
+      <div class="uxr-table-wrap uxr-table-wrap--tall">
+        <table class="uxr-table uxr-table--sticky" id="r-cli">
+          <thead>
+            <tr>
+              <th data-k="c" aria-sort="none"><button type="button">Código</button></th>
+              <th data-k="n" aria-sort="none"><button type="button">Cliente</button></th>
+              <th data-k="sub" aria-sort="none"><button type="button">Sub-receptora</button></th>
+              <th data-k="s" class="num" aria-sort="none"><button type="button">Señales</button></th>
+              <th data-k="d" class="num" aria-sort="none"><button type="button">Días con señal</button></th>
+              <th data-k="l" aria-sort="none"><button type="button">Última señal</button></th>
+              <th data-k="gap" class="num" aria-sort="descending"><button type="button">Días sin señal</button></th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="uxr-more">
+        <button type="button" class="btn btn--secondary" id="r-more" hidden>Mostrar 100 más</button>
+      </div>
+    </section>
+
+    <details class="uxr-block uxr-card uxr-details" id="r-noise-block">
+      <summary><span class="uxr-block__title">Señales sin identificar (excluidas)</span> <span class="uxr-block__sub" id="r-noise-sub"></span></summary>
+      <div class="uxr-table-wrap"><table class="uxr-table" id="r-noise"></table></div>
+    </details>
+
+    <details class="uxr-block uxr-card uxr-details">
+      <summary><span class="uxr-block__title">Notas metodológicas</span></summary>
+      <ul class="uxr-notes" id="r-notes"></ul>
+    </details>
+
+  </main>
+
+  <footer class="site-footer" role="contentinfo" style="max-width:1120px; margin:0 auto 2rem;">
+    <div>SP Seguridad Privada SA &nbsp;&middot;&nbsp; Av. 13 N 716, La Plata &nbsp;&middot;&nbsp; CUIT 30-64256032-4</div>
+    <div>Plantilla propuesta · rediseño UX/UI</div>
+  </footer>
+
+  <script src="/ux/propuesta/informe-receptora.js"></script>
+</body>
+</html>
