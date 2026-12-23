@@ -110,3 +110,73 @@
 
   document.body.insertAdjacentElement('afterbegin', franja);
 })();
+
+/**
+ * Vista previa del rediseño UX/UI (Fase 1). SOLO en desarrollo.
+ *
+ * Carga /ux/propuesta/propuesta.css encima de los estilos de la página,
+ * sin cambiar el HTML, para comparar el diseño actual con la propuesta
+ * con datos reales. Se activa y desactiva con el botón de la franja de
+ * ambiente, o desde la URL:
+ *   ?ux=v2  → activa la propuesta (queda guardada en este navegador)
+ *   ?ux=0   → vuelve al diseño actual
+ * En producción no hace nada: depende de window.SP_CONFIG, igual que la
+ * franja.
+ */
+(function vistaPreviaUX() {
+  const cfg = window.SP_CONFIG;
+  if (!cfg || cfg.nombre !== 'desarrollo') return;
+
+  const CLAVE = 'sp-ux-preview';
+  const HOJA = '/ux/propuesta/propuesta.css';
+
+  function leer() {
+    try { return window.localStorage.getItem(CLAVE); } catch (e) { return null; }
+  }
+  function guardar(valor) {
+    try {
+      if (valor) window.localStorage.setItem(CLAVE, valor);
+      else window.localStorage.removeItem(CLAVE);
+    } catch (e) { /* sin almacenamiento: la vista previa dura solo esta carga */ }
+  }
+
+  const params = new URLSearchParams(window.location.search);
+  const pedido = params.get('ux');
+  if (pedido === 'v2') guardar('v2');
+  if (pedido === '0') guardar(null);
+
+  const activa = pedido === 'v2' || (pedido !== '0' && leer() === 'v2');
+
+  if (activa) {
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = HOJA;
+    link.id = 'sp-ux-preview-css';
+    document.head.appendChild(link);
+    document.documentElement.setAttribute('data-ux', 'v2');
+  }
+
+  const franja = document.querySelector('.sp-franja-ambiente');
+  if (!franja) return;
+
+  const boton = document.createElement('button');
+  boton.type = 'button';
+  boton.textContent = activa ? 'Volver al diseño actual' : 'Ver propuesta UX v2';
+  boton.style.cssText = [
+    'margin-left:12px',
+    'background:#ffffff',
+    'color:#7c2d12',
+    'border:0',
+    'border-radius:4px',
+    'padding:2px 10px',
+    'font:600 12px/1.4 inherit',
+    'cursor:pointer'
+  ].join(';');
+  boton.addEventListener('click', function () {
+    guardar(activa ? null : 'v2');
+    const url = new URL(window.location.href);
+    url.searchParams.delete('ux');
+    window.location.replace(url.toString());
+  });
+  franja.appendChild(boton);
+})();
