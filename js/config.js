@@ -30,6 +30,7 @@
       clientesApiUrl: 'https://clientes-api.200.5.196.50.sslip.io',
       informeMktApiUrl: 'https://informe-mkt-api.200.5.196.50.sslip.io',
       indicadoresApiUrl: 'https://indicadores-api.200.5.196.50.sslip.io',
+      datosComunesApiUrl: 'https://datos-comunes-api.200.5.196.50.sslip.io',
       integracionSyncApiUrl: 'https://ghl-ns-opportunities.blogdns.com'
     },
     desarrollo: {
@@ -41,6 +42,7 @@
       clientesApiUrl: 'https://clientes-api.200.5.196.51.sslip.io',
       informeMktApiUrl: 'https://informe-mkt-api.200.5.196.51.sslip.io',
       indicadoresApiUrl: 'https://indicadores-api.200.5.196.51.sslip.io',
+      datosComunesApiUrl: 'https://datos-comunes-api.200.5.196.51.sslip.io',
       // Los servicios de la integración NetSuite <-> GHL no corren en
       // desarrollo: vacío para que la consola no llame a producción.
       integracionSyncApiUrl: ''

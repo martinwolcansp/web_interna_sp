@@ -1,6 +1,9 @@
 # app/articulos.py — Actualizacion de articulos, precios, presupuestos y OV de
 # productos de NetSuite (13/11/2026, migracion 48).
 #
+# Movido de informe-mkt-api a datos-comunes-api el 23/12/2026 (Fase 2 de la
+# reestructuracion de la base, entrega 2a): mismo codigo, otro servicio.
+#
 # Es una actualizacion MANUAL y aparte del Informe MKT (no le suma tiempo a la
 # corrida del informe). La dispara POST /articulos/actualizar {desde, hasta} o,
 # desde la PC, actualizar_articulos.py.

@@ -1,12 +1,13 @@
 # actualizar_articulos.py — Actualizacion de articulos, precios, presupuestos y
-# OV de productos desde la PC (13/11/2026). Misma logica que el boton
+# OV de productos desde la PC (13/11/2026; en datos-comunes-api desde el
+# 23/12/2026). Misma logica que el boton
 # (POST /articulos/actualizar, app/articulos.py).
 #
 #   python actualizar_articulos.py 2026-09-01 2026-09-30 --simular
 #       Trae todo de NetSuite y muestra el resumen. NO escribe nada.
 #   python actualizar_articulos.py 2026-09-01 2026-09-30
 #       Trae y guarda en Supabase con el usuario tecnico del .env
-#       (INFORME_BOT_EMAIL / INFORME_BOT_PASSWORD). Requiere la migracion 48.
+#       (DATOS_BOT_EMAIL / DATOS_BOT_PASSWORD). Requiere la migracion 48.
 
 import sys
 from collections import Counter
@@ -54,9 +55,9 @@ if simular:
     print("\nDetalle:", r["detalle"])
     sys.exit(0)
 
-if not (config.INFORME_BOT_EMAIL and config.INFORME_BOT_PASSWORD):
-    sys.exit("Falta INFORME_BOT_EMAIL / INFORME_BOT_PASSWORD en el .env.")
-token = sb.iniciar_sesion(config.INFORME_BOT_EMAIL, config.INFORME_BOT_PASSWORD)
+if not (config.DATOS_BOT_EMAIL and config.DATOS_BOT_PASSWORD):
+    sys.exit("Falta DATOS_BOT_EMAIL / DATOS_BOT_PASSWORD en el .env.")
+token = sb.iniciar_sesion(config.DATOS_BOT_EMAIL, config.DATOS_BOT_PASSWORD)
 sinc = articulos.crear_sincronizacion(token, desde, hasta, "actualizar_articulos.py")
 if not sinc:
     sys.exit("Ya hay una actualizacion de articulos en curso.")
