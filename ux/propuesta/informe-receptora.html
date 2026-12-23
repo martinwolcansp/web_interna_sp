@@ -13,6 +13,11 @@
   <link rel="stylesheet" href="/ux/propuesta/informe.css">
 </head>
 <body>
+  <script>
+    // Modo embebido: dentro de la página de cada receptora (iframe) se
+    // ocultan header, menú y pie, que ya muestra la página contenedora.
+    if (/[?&]embed=1\b/.test(location.search)) document.documentElement.classList.add('uxr-embed');
+  </script>
 
   <!--
     Vista previa de la PLANTILLA COMÚN DE INFORMES (rediseño UX/UI, F1).

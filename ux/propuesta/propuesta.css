@@ -687,3 +687,166 @@ a:hover { color: var(--ux-blue-hover); }
   .uxp-nav__menu { position: fixed; left: 8px; right: 8px; top: auto; min-width: 0; }
   .uxp-aviso { flex-wrap: wrap; }
 }
+
+/* ============================================================
+   OLEADA A — Páginas de sección
+   Mapa de Servicios (transversales, glosario), Sector
+   Comunicaciones (ejes), Organigrama, Procesos, Comunicación
+   Receptoras, Indicadores, Clientes activos, Informes MKT.
+   Mismo criterio que el home: título sin caja, etiquetas sin
+   mayúsculas, tarjetas sin borde superior de color.
+   ============================================================ */
+
+/* ── Encabezados de sección: sin caja, como el home ── */
+.proc-intro,
+.ind-intro {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 0;
+  margin-bottom: 28px;
+}
+.proc-intro__eyebrow,
+.ind-intro__eyebrow,
+.cr-intro__eyebrow,
+.cr-summary__eyebrow {
+  font-size: var(--ux-fs-sm);
+  font-weight: 500;
+  color: var(--ux-n-600);
+  text-transform: none;
+  letter-spacing: 0;
+  margin-bottom: 4px;
+}
+.proc-intro__title,
+.ind-intro__title,
+.cr-intro__title {
+  font-size: var(--ux-fs-3xl);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  color: var(--ux-navy);
+}
+.proc-intro__desc,
+.ind-intro__desc,
+.cr-intro__desc {
+  font-size: var(--ux-fs-body);
+  color: var(--ux-n-600);
+  max-width: 68ch;
+  margin-top: 8px;
+}
+
+/* ── Anchos: las secciones usan el mismo ancho que el home ── */
+.proc-wrap,
+.indicadores-wrap,
+.org-wrap,
+.mapa-wrap,
+.comunicacion-receptoras-wrap { max-width: 1120px; }
+.indicadores-wrap--angosta { max-width: 1120px; }
+
+/* ── Etiquetas de grupo: sin mayúsculas ── */
+.proc-section-label,
+.ind-section-label,
+.org-modal__section-title {
+  font-size: var(--ux-fs-sm);
+  font-weight: 600;
+  color: var(--ux-n-600);
+  text-transform: none;
+  letter-spacing: 0;
+}
+.org-section__title,
+.org-modal__title {
+  font-size: var(--ux-fs-2xl);
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: -0.01em;
+}
+.proc-table th,
+.proc-table--etapas .proc-etapa--grupo td {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: var(--ux-fs-sm);
+}
+
+/* ── Tarjetas: un solo estilo, sin borde superior de color ── */
+.transversal-card,
+.cr-card,
+.cr-summary,
+.org-modal__dialog {
+  border: 1px solid var(--ux-n-100);
+  border-radius: var(--ux-radius);
+  box-shadow: none;
+}
+.transversal-grid { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+.transversal-card { padding: 16px 18px; }
+.cr-card { transition: border-color 150ms ease; }
+.cr-card:hover, .cr-card:focus-visible { border-color: var(--ux-blue); box-shadow: none; }
+.cr-card__nombre { font-size: var(--ux-fs-body); font-weight: 600; }
+.cr-card__via {
+  font-size: var(--ux-fs-xs);
+  font-weight: 500;
+  color: var(--ux-n-600);
+  text-transform: none;
+  letter-spacing: 0;
+  white-space: normal;
+  text-align: right;
+}
+.cr-stat__value, .cr-kpi__value { font-family: var(--ux-font); font-weight: 600; letter-spacing: -0.01em; }
+
+/* ── Segmento (Mapa de Servicios): acento como borde izquierdo fino ── */
+.segment-hero { border: 1px solid var(--ux-n-100); padding: 22px 28px; }
+.segment-hero::before { width: 3px; }
+
+/* ── Pestañas de Sector Comunicaciones (ejes): subrayadas ── */
+.module-nav {
+  gap: 4px;
+  border-bottom: 1px solid var(--ux-n-100);
+  max-width: 960px;
+}
+.module-nav__item {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: var(--ux-fs-md);
+  font-weight: 500;
+  color: var(--ux-n-600);
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  padding: 10px 14px;
+  margin-bottom: -1px;
+}
+.module-nav__item:hover { color: var(--ux-navy); border-bottom-color: var(--ux-n-200); }
+.module-nav__item.is-active { color: var(--ux-navy); font-weight: 600; background: transparent; border: 0; border-bottom: 2px solid var(--ux-red); }
+
+/* ── Subnavegación de Comunicación Receptoras ── */
+.cr-subnav { border-bottom: 1px solid var(--ux-n-100); }
+
+/* ── Organigrama ── */
+.org-node__card { border-color: var(--ux-n-100); transition: border-color 150ms ease; }
+.org-node__card:hover { border-color: var(--ux-blue); box-shadow: none; transform: none; }
+.org-node__card--root {
+  background: var(--ux-n-0);
+  color: var(--ux-navy);
+  border: 1px solid var(--ux-n-100);
+  border-left: 3px solid var(--ux-red);
+}
+.org-node__card--root .org-node__cargo { color: var(--ux-n-600); }
+.org-node__card--item { background: var(--ux-n-0); }
+.org-node__area { font-size: var(--ux-fs-md); font-weight: 600; }
+
+/* ── Modal de servicio (Mapa de Servicios) ── */
+.modal { border-radius: var(--ux-radius); box-shadow: 0 24px 60px rgba(12, 35, 64, 0.25); }
+.modal-overlay { background: rgba(12, 35, 64, 0.35); }
+
+/* ── Oleada A: celular ── */
+/* Tablas anchas dentro de tarjetas: scroll propio, no de toda la página */
+.ficha-card-full, .ficha-card { overflow-x: auto; }
+@media (max-width: 720px) {
+  /* Organigrama: menos sangría por nivel (bug previo: la página se
+     ensanchaba a 441 px en un celular de 375 px) */
+  .org-chart__list .org-chart__list { margin-left: 6px; padding-left: 8px; }
+  .org-node__children { margin-left: 12px; }
+  .org-node__card { min-width: 0; }
+  .org-node__area, .org-node__responsable, .org-node__cargo { overflow-wrap: anywhere; }
+}
