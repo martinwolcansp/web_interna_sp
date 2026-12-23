@@ -85,6 +85,8 @@ La web no expone el código del servicio: `serve.json` en la raíz redirige `/se
 
 Como no hay un usuario de la web, inicia sesión con un **usuario técnico** de Supabase (`INFORME_BOT_EMAIL` / `INFORME_BOT_PASSWORD`). Ese usuario necesita permiso **editar** en *Informes de MKT* y en *Integración NetSuite-GHL*.
 
+**Capa común (desde la Fase 2, 23/12/2026):** antes de los rangos, la corrida le pide a `datos-comunes-api` que traiga los presupuestos y OV modificados en NetSuite (`POST /transacciones/actualizar`, `app/capa_comun.py`) y espera hasta `MINUTOS_ESPERA_CAPA_COMUN` (5) a que termine. Usa `DATOS_COMUNES_API_URL`, la dirección **interna** de `datos-comunes-api` en la red de Docker (la pública no funciona desde la VM). Si falla, el informe se actualiza igual y la tarea termina con error. El usuario técnico necesita además permiso editar en *Datos comunes*. `--sin-capa-comun` lo saltea.
+
 **Tarea en Coolify:** aplicación `informe-mkt-api` → **Scheduled Tasks** → **Add**.
 
 - Command: `python -m app.corrida_programada`

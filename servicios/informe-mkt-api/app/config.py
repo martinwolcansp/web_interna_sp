@@ -63,5 +63,14 @@ DIAS_HABILES_MES_ANTERIOR = int(os.getenv("DIAS_HABILES_MES_ANTERIOR", "3"))
 # termine antes de desistir.
 MINUTOS_ESPERA_EN_CURSO = int(os.getenv("MINUTOS_ESPERA_EN_CURSO", "20"))
 
+# ---------- Capa comun (datos-comunes-api, Fase 2) ----------
+# La corrida programada le pide primero que traiga los presupuestos y OV
+# modificados en NetSuite (app/capa_comun.py). URL interna de la red de Docker
+# (ej. http://<nombre del contenedor>:8000), no la publica: desde la VM la IP
+# publica no vuelve a la misma maquina. Vacia = no se pide.
+DATOS_COMUNES_API_URL = os.getenv("DATOS_COMUNES_API_URL", "").rstrip("/")
+# Cuantos minutos esperar a que termine esa carga (incremental: segundos).
+MINUTOS_ESPERA_CAPA_COMUN = int(os.getenv("MINUTOS_ESPERA_CAPA_COMUN", "5"))
+
 # ---------- CORS ----------
 ALLOWED_ORIGINS = [o.strip() for o in os.getenv("ALLOWED_ORIGINS", "").split(",") if o.strip()]
