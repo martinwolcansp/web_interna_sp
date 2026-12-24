@@ -1272,3 +1272,13 @@ tr.sp-tabla-vacia td { text-align: center; color: var(--ux-n-600); padding: 20px
   .uxp-nav__inner { padding: 0 8px; }
   .breadcrumb { padding: 14px 16px 4px; }
 }
+
+/* Menú global como franja propia: fondo gris suave, separado de la
+   cabecera blanca y del contenido */
+.uxp-nav {
+  background: var(--ux-n-50);
+  border-top: 0;
+  border-bottom: 1px solid var(--ux-n-100);
+}
+.uxp-nav__link:hover { background: rgba(12, 35, 64, 0.04); }
+.uxp-search-btn { background: var(--ux-n-0); }

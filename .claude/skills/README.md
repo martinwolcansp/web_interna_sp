@@ -41,3 +41,4 @@ No se versiona en el repo (122 MB, scripts Node y un hook de cierre). Quien la q
 - Informes embebidos (iframes): enlazar `/css/informe-base.css` al final del `<head>`. Un informe de receptora con el formato de datos común (`const D = {...}`) se muestra con `pages/comunicacion-receptoras/informe-receptora.html?r=<id>&embed=1`.
 - No usar `alert()` ni `confirm()`: usar `window.spAviso` y `window.spConfirmar`.
 - Fecha de actualización en el encabezado: agregar `<meta name="sp-actualizado" content="AAAA-MM-DD">` en el `<head>` de la página.
+- Al cambiar `sp-ui.css`, `sp-ui.js`, `informe-base.css` o los archivos de la plantilla de informes, subir la versión `?v=AAAAMMDD` en sus enlaces de todas las páginas, para que los navegadores no sigan usando la copia vieja.
