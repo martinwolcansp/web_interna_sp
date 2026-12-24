@@ -29,8 +29,12 @@
 #     python -m app.corrida_programada --desde 2026-10-01 --hasta 2026-10-06
 #     python -m app.corrida_programada --completa   (con visitas, presupuestos y Auditoria)
 #
-# Sale con codigo 1 si alguna corrida termino con error o no se pudo hacer,
-# asi Coolify la marca como fallida.
+# Antes de los rangos le pide a datos-comunes-api que traiga los presupuestos y
+# OV modificados en NetSuite (capa comun, app/capa_comun.py) y espera a que
+# termine. Si falla, el informe se actualiza igual. --sin-capa-comun lo saltea.
+#
+# Sale con codigo 1 si alguna corrida (o la carga de la capa comun) termino con
+# error o no se pudo hacer, asi Coolify la marca como fallida.
 
 import argparse
 import logging
@@ -39,7 +43,7 @@ import time
 from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
-from app import config, job
+from app import capa_comun, config, job
 from app import supabase_rest as sb
 
 logger = logging.getLogger("informe_mkt_programada")
@@ -127,6 +131,8 @@ def main(argv=None):
     parser.add_argument("--forzar", action="store_true", help="corre aunque hoy sea sabado o domingo")
     parser.add_argument("--completa", action="store_true",
                         help="incluye visitas, presupuestos y Auditoria (por defecto, actualizacion rapida)")
+    parser.add_argument("--sin-capa-comun", action="store_true",
+                        help="no le pide a datos-comunes-api la carga de presupuestos y OV")
     args = parser.parse_args(argv)
 
     hoy = hoy_argentina()
@@ -152,6 +158,15 @@ def main(argv=None):
         return 1
 
     fallidas = 0
+    if not args.sin_capa_comun:
+        try:
+            token = sb.iniciar_sesion(config.INFORME_BOT_EMAIL, config.INFORME_BOT_PASSWORD)
+            if not capa_comun.actualizar(token):
+                fallidas += 1
+        except Exception:
+            logger.exception("Fallo el pedido a la capa comun")
+            fallidas += 1
+
     for desde, hasta in rangos:
         try:
             if not correr_rango(desde, hasta, completa=args.completa):
@@ -160,7 +175,7 @@ def main(argv=None):
             logger.exception("Fallo la actualizacion %s a %s", desde, hasta)
             fallidas += 1
 
-    logger.info("Fin: %s de %s rangos OK.", len(rangos) - fallidas, len(rangos))
+    logger.info("Fin: %s errores (rangos del informe: %s).", fallidas, len(rangos))
     return 1 if fallidas else 0
 
 

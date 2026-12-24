@@ -1,0 +1,658 @@
+{
+  "resumen": {
+    "fecha": "2026-12-23",
+    "paginasHtml": 71,
+    "paginasSinTokens": 32,
+    "archivosCss": 21,
+    "coloresHexDistintos": 252,
+    "coloresHexEnTokens": 29,
+    "coloresHexFueraDeTokens": 223,
+    "familiasTipograficas": 8,
+    "tamanosFuentePxDistintos": 26,
+    "atributosStyle": 250,
+    "bloquesStyleEnHtml": 35,
+    "mediaQueries": 124,
+    "focusVisible": 8,
+    "prefersReducedMotion": 7,
+    "zIndexDistintos": [
+      0,
+      1,
+      2,
+      3,
+      5,
+      20,
+      100,
+      200,
+      1000
+    ],
+    "alertEnJs": 10,
+    "confirmEnJs": 6
+  },
+  "sinTokens": [
+    "Informe MKT/Informe_MKT_Agosto2026.html",
+    "components/header/header.html",
+    "pages/clientes-activos/bajas.html",
+    "pages/clientes-activos/contactos.html",
+    "pages/clientes-activos/segmentacion.html",
+    "pages/clientes-activos/sin-compra.html",
+    "pages/comunicacion-receptoras/ajax/informe.html",
+    "pages/comunicacion-receptoras/bosch/informe-2026-08.html",
+    "pages/comunicacion-receptoras/bosch/informe.html",
+    "pages/comunicacion-receptoras/dahua/informe.html",
+    "pages/comunicacion-receptoras/dx/informe-2026-08.html",
+    "pages/comunicacion-receptoras/dx/informe.html",
+    "pages/comunicacion-receptoras/electronic1/informe.html",
+    "pages/comunicacion-receptoras/garnet/informe-2026-08.html",
+    "pages/comunicacion-receptoras/garnet/informe.html",
+    "pages/comunicacion-receptoras/general/informe.html",
+    "pages/comunicacion-receptoras/hik/informe-2026-08.html",
+    "pages/comunicacion-receptoras/hik/informe.html",
+    "pages/comunicacion-receptoras/incomunicados/informe-2026-09.html",
+    "pages/comunicacion-receptoras/incomunicados/informe.html",
+    "pages/comunicacion-receptoras/inim/informe.html",
+    "pages/comunicacion-receptoras/nanocomm/informe-2026-08.html",
+    "pages/comunicacion-receptoras/nanocomm/informe.html",
+    "pages/comunicacion-receptoras/siap/informe-2026-08.html",
+    "pages/comunicacion-receptoras/siap/informe.html",
+    "pages/indicadores-area/ampliaciones.html",
+    "pages/indicadores-area/instalaciones.html",
+    "pages/indicadores-area/posventa.html",
+    "pages/indicadores-area/servicio-tecnico.html",
+    "pages/informes-mkt/2026-08.html",
+    "pages/informes-mkt/2026-09.html",
+    "pages/informes-mkt/actualizable.html"
+  ],
+  "fuentes": {
+    "Calibri,": 9,
+    "inherit": 18,
+    "Calibri, Carlito,": 1,
+    "var(--font-base)": 7,
+    "var(--font-mono)": 8,
+    "ui-monospace, Consolas, monospace": 1,
+    "var(--font-mono, monospace)": 4,
+    "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace": 1
+  },
+  "porArchivo": [
+    {
+      "archivo": "Informe MKT/Informe_MKT_Agosto2026.html",
+      "hexFueraDeTokens": 9,
+      "styleAttr": 4,
+      "styleBlocks": 1,
+      "tokens": false
+    },
+    {
+      "archivo": "components/header/header.html",
+      "hexFueraDeTokens": 0,
+      "styleAttr": 0,
+      "styleBlocks": 0,
+      "tokens": false
+    },
+    {
+      "archivo": "index.html",
+      "hexFueraDeTokens": 0,
+      "styleAttr": 6,
+      "styleBlocks": 1,
+      "tokens": true
+    },
+    {
+      "archivo": "pages/admin.html",
+      "hexFueraDeTokens": 0,
+      "styleAttr": 2,
+      "styleBlocks": 0,
+      "tokens": true
+    },
+    {
+      "archivo": "pages/clientes-activos/bajas.html",
+      "hexFueraDeTokens": 0,
+      "styleAttr": 3,
+      "styleBlocks": 0,
+      "tokens": false
+    },
+    {
+      "archivo": "pages/clientes-activos/contactos.html",
+      "hexFueraDeTokens": 3,
+      "styleAttr": 1,
+      "styleBlocks": 1,
+      "tokens": false
+    },
+    {
+      "archivo": "pages/clientes-activos/segmentacion.html",
+      "hexFueraDeTokens": 0,
+      "styleAttr": 0,
+      "styleBlocks": 0,
+      "tokens": false
+    },
+    {
+      "archivo": "pages/clientes-activos/sin-compra.html",
+      "hexFueraDeTokens": 0,
+      "styleAttr": 0,
+      "styleBlocks": 0,
+      "tokens": false
+    },
+    {
+      "archivo": "pages/clientes-activos.html",
+      "hexFueraDeTokens": 0,
+      "styleAttr": 0,
+      "styleBlocks": 0,
+      "tokens": true
+    },
+    {
+      "archivo": "pages/comisiones.html",
+      "hexFueraDeTokens": 0,
+      "styleAttr": 1,
+      "styleBlocks": 0,
+      "tokens": true
+    },
+    {
+      "archivo": "pages/comunicacion-receptoras/ajax/informe.html",
+      "hexFueraDeTokens": 48,
+      "styleAttr": 8,
+      "styleBlocks": 2,
+      "tokens": false
+    },
+    {
+      "archivo": "pages/comunicacion-receptoras/ajax.html",
+      "hexFueraDeTokens": 0,
+      "styleAttr": 0,
+      "styleBlocks": 0,
+      "tokens": true
+    },
+    {
+      "archivo": "pages/comunicacion-receptoras/bosch/informe-2026-08.html",
+      "hexFueraDeTokens": 50,
+      "styleAttr": 9,
+      "styleBlocks": 2,
+      "tokens": false
+    },
+    {
+      "archivo": "pages/comunicacion-receptoras/bosch/informe.html",
+      "hexFueraDeTokens": 48,
+      "styleAttr": 6,
+      "styleBlocks": 1,
+      "tokens": false
+    },
+    {
+      "archivo": "pages/comunicacion-receptoras/bosch.html",
+      "hexFueraDeTokens": 0,
+      "styleAttr": 0,
+      "styleBlocks": 0,
+      "tokens": true
+    },
+    {
+      "archivo": "pages/comunicacion-receptoras/dahua/informe.html",
+      "hexFueraDeTokens": 48,
+      "styleAttr": 6,
+      "styleBlocks": 1,
+      "tokens": false
+    },
+    {
+      "archivo": "pages/comunicacion-receptoras/dahua.html",
+      "hexFueraDeTokens": 0,
+      "styleAttr": 0,
+      "styleBlocks": 0,
+      "tokens": true
+    },
+    {
+      "archivo": "pages/comunicacion-receptoras/dx/informe-2026-08.html",
+      "hexFueraDeTokens": 51,
+      "styleAttr": 10,
+      "styleBlocks": 2,
+      "tokens": false
+    },
+    {
+      "archivo": "pages/comunicacion-receptoras/dx/informe.html",
+      "hexFueraDeTokens": 48,
+      "styleAttr": 6,
+      "styleBlocks": 1,
+      "tokens": false
+    },
+    {
+      "archivo": "pages/comunicacion-receptoras/dx.html",
+      "hexFueraDeTokens": 0,
+      "styleAttr": 0,
+      "styleBlocks": 0,
+      "tokens": true
+    },
+    {
+      "archivo": "pages/comunicacion-receptoras/electronic1/informe.html",
+      "hexFueraDeTokens": 50,
+      "styleAttr": 6,
+      "styleBlocks": 1,
+      "tokens": false
+    },
+    {
+      "archivo": "pages/comunicacion-receptoras/electronic1.html",
+      "hexFueraDeTokens": 0,
+      "styleAttr": 0,
+      "styleBlocks": 0,
+      "tokens": true
+    },
+    {
+      "archivo": "pages/comunicacion-receptoras/garnet/informe-2026-08.html",
+      "hexFueraDeTokens": 64,
+      "styleAttr": 14,
+      "styleBlocks": 1,
+      "tokens": false
+    },
+    {
+      "archivo": "pages/comunicacion-receptoras/garnet/informe.html",
+      "hexFueraDeTokens": 65,
+      "styleAttr": 6,
+      "styleBlocks": 1,
+      "tokens": false
+    },
+    {
+      "archivo": "pages/comunicacion-receptoras/garnet.html",
+      "hexFueraDeTokens": 0,
+      "styleAttr": 0,
+      "styleBlocks": 0,
+      "tokens": true
+    },
+    {
+      "archivo": "pages/comunicacion-receptoras/general/informe.html",
+      "hexFueraDeTokens": 48,
+      "styleAttr": 10,
+      "styleBlocks": 1,
+      "tokens": false
+    },
+    {
+      "archivo": "pages/comunicacion-receptoras/general.html",
+      "hexFueraDeTokens": 0,
+      "styleAttr": 0,
+      "styleBlocks": 0,
+      "tokens": true
+    },
+    {
+      "archivo": "pages/comunicacion-receptoras/hik/informe-2026-08.html",
+      "hexFueraDeTokens": 69,
+      "styleAttr": 8,
+      "styleBlocks": 2,
+      "tokens": false
+    },
+    {
+      "archivo": "pages/comunicacion-receptoras/hik/informe.html",
+      "hexFueraDeTokens": 64,
+      "styleAttr": 6,
+      "styleBlocks": 1,
+      "tokens": false
+    },
+    {
+      "archivo": "pages/comunicacion-receptoras/hik.html",
+      "hexFueraDeTokens": 0,
+      "styleAttr": 0,
+      "styleBlocks": 0,
+      "tokens": true
+    },
+    {
+      "archivo": "pages/comunicacion-receptoras/incomunicados/informe-2026-09.html",
+      "hexFueraDeTokens": 76,
+      "styleAttr": 7,
+      "styleBlocks": 1,
+      "tokens": false
+    },
+    {
+      "archivo": "pages/comunicacion-receptoras/incomunicados/informe.html",
+      "hexFueraDeTokens": 76,
+      "styleAttr": 7,
+      "styleBlocks": 1,
+      "tokens": false
+    },
+    {
+      "archivo": "pages/comunicacion-receptoras/incomunicados.html",
+      "hexFueraDeTokens": 0,
+      "styleAttr": 0,
+      "styleBlocks": 0,
+      "tokens": true
+    },
+    {
+      "archivo": "pages/comunicacion-receptoras/inim/informe.html",
+      "hexFueraDeTokens": 48,
+      "styleAttr": 6,
+      "styleBlocks": 1,
+      "tokens": false
+    },
+    {
+      "archivo": "pages/comunicacion-receptoras/inim.html",
+      "hexFueraDeTokens": 0,
+      "styleAttr": 0,
+      "styleBlocks": 0,
+      "tokens": true
+    },
+    {
+      "archivo": "pages/comunicacion-receptoras/nanocomm/informe-2026-08.html",
+      "hexFueraDeTokens": 50,
+      "styleAttr": 8,
+      "styleBlocks": 2,
+      "tokens": false
+    },
+    {
+      "archivo": "pages/comunicacion-receptoras/nanocomm/informe.html",
+      "hexFueraDeTokens": 48,
+      "styleAttr": 6,
+      "styleBlocks": 1,
+      "tokens": false
+    },
+    {
+      "archivo": "pages/comunicacion-receptoras/nanocomm.html",
+      "hexFueraDeTokens": 0,
+      "styleAttr": 0,
+      "styleBlocks": 0,
+      "tokens": true
+    },
+    {
+      "archivo": "pages/comunicacion-receptoras/receptoras.html",
+      "hexFueraDeTokens": 0,
+      "styleAttr": 0,
+      "styleBlocks": 0,
+      "tokens": true
+    },
+    {
+      "archivo": "pages/comunicacion-receptoras/siap/informe-2026-08.html",
+      "hexFueraDeTokens": 58,
+      "styleAttr": 9,
+      "styleBlocks": 2,
+      "tokens": false
+    },
+    {
+      "archivo": "pages/comunicacion-receptoras/siap/informe.html",
+      "hexFueraDeTokens": 56,
+      "styleAttr": 6,
+      "styleBlocks": 1,
+      "tokens": false
+    },
+    {
+      "archivo": "pages/comunicacion-receptoras/siap.html",
+      "hexFueraDeTokens": 0,
+      "styleAttr": 0,
+      "styleBlocks": 0,
+      "tokens": true
+    },
+    {
+      "archivo": "pages/comunicacion-receptoras.html",
+      "hexFueraDeTokens": 0,
+      "styleAttr": 0,
+      "styleBlocks": 0,
+      "tokens": true
+    },
+    {
+      "archivo": "pages/fichas-editor.html",
+      "hexFueraDeTokens": 0,
+      "styleAttr": 3,
+      "styleBlocks": 0,
+      "tokens": true
+    },
+    {
+      "archivo": "pages/indicadores-area/ampliaciones.html",
+      "hexFueraDeTokens": 32,
+      "styleAttr": 1,
+      "styleBlocks": 1,
+      "tokens": false
+    },
+    {
+      "archivo": "pages/indicadores-area/area.html",
+      "hexFueraDeTokens": 0,
+      "styleAttr": 0,
+      "styleBlocks": 0,
+      "tokens": true
+    },
+    {
+      "archivo": "pages/indicadores-area/instalaciones.html",
+      "hexFueraDeTokens": 34,
+      "styleAttr": 1,
+      "styleBlocks": 1,
+      "tokens": false
+    },
+    {
+      "archivo": "pages/indicadores-area/posventa.html",
+      "hexFueraDeTokens": 27,
+      "styleAttr": 5,
+      "styleBlocks": 1,
+      "tokens": false
+    },
+    {
+      "archivo": "pages/indicadores-area/servicio-tecnico.html",
+      "hexFueraDeTokens": 33,
+      "styleAttr": 6,
+      "styleBlocks": 1,
+      "tokens": false
+    },
+    {
+      "archivo": "pages/indicadores-area.html",
+      "hexFueraDeTokens": 0,
+      "styleAttr": 0,
+      "styleBlocks": 0,
+      "tokens": true
+    },
+    {
+      "archivo": "pages/informes-mkt/2026-08.html",
+      "hexFueraDeTokens": 9,
+      "styleAttr": 4,
+      "styleBlocks": 1,
+      "tokens": false
+    },
+    {
+      "archivo": "pages/informes-mkt/2026-09.html",
+      "hexFueraDeTokens": 22,
+      "styleAttr": 14,
+      "styleBlocks": 1,
+      "tokens": false
+    },
+    {
+      "archivo": "pages/informes-mkt/actualizable.html",
+      "hexFueraDeTokens": 56,
+      "styleAttr": 32,
+      "styleBlocks": 1,
+      "tokens": false
+    },
+    {
+      "archivo": "pages/informes-mkt.html",
+      "hexFueraDeTokens": 0,
+      "styleAttr": 0,
+      "styleBlocks": 0,
+      "tokens": true
+    },
+    {
+      "archivo": "pages/integracion-ghl-ns.html",
+      "hexFueraDeTokens": 0,
+      "styleAttr": 4,
+      "styleBlocks": 0,
+      "tokens": true
+    },
+    {
+      "archivo": "pages/mapa-servicios-catalogo.html",
+      "hexFueraDeTokens": 0,
+      "styleAttr": 2,
+      "styleBlocks": 0,
+      "tokens": true
+    },
+    {
+      "archivo": "pages/mapa-servicios-glosario.html",
+      "hexFueraDeTokens": 0,
+      "styleAttr": 0,
+      "styleBlocks": 0,
+      "tokens": true
+    },
+    {
+      "archivo": "pages/mapa-servicios-transversales.html",
+      "hexFueraDeTokens": 0,
+      "styleAttr": 0,
+      "styleBlocks": 0,
+      "tokens": true
+    },
+    {
+      "archivo": "pages/mapa-servicios.html",
+      "hexFueraDeTokens": 0,
+      "styleAttr": 0,
+      "styleBlocks": 0,
+      "tokens": true
+    },
+    {
+      "archivo": "pages/novedad.html",
+      "hexFueraDeTokens": 0,
+      "styleAttr": 3,
+      "styleBlocks": 0,
+      "tokens": true
+    },
+    {
+      "archivo": "pages/organigrama.html",
+      "hexFueraDeTokens": 0,
+      "styleAttr": 0,
+      "styleBlocks": 0,
+      "tokens": true
+    },
+    {
+      "archivo": "pages/panel-admin.html",
+      "hexFueraDeTokens": 0,
+      "styleAttr": 3,
+      "styleBlocks": 0,
+      "tokens": true
+    },
+    {
+      "archivo": "pages/permisos-area.html",
+      "hexFueraDeTokens": 0,
+      "styleAttr": 5,
+      "styleBlocks": 0,
+      "tokens": true
+    },
+    {
+      "archivo": "pages/pizarra-editor.html",
+      "hexFueraDeTokens": 0,
+      "styleAttr": 6,
+      "styleBlocks": 0,
+      "tokens": true
+    },
+    {
+      "archivo": "pages/procesos/metodologia.html",
+      "hexFueraDeTokens": 0,
+      "styleAttr": 0,
+      "styleBlocks": 0,
+      "tokens": true
+    },
+    {
+      "archivo": "pages/procesos/nuevos-clientes-instalacion.html",
+      "hexFueraDeTokens": 0,
+      "styleAttr": 0,
+      "styleBlocks": 0,
+      "tokens": true
+    },
+    {
+      "archivo": "pages/procesos/servicio-cliente-activo.html",
+      "hexFueraDeTokens": 0,
+      "styleAttr": 0,
+      "styleBlocks": 0,
+      "tokens": true
+    },
+    {
+      "archivo": "pages/procesos-operativos.html",
+      "hexFueraDeTokens": 0,
+      "styleAttr": 0,
+      "styleBlocks": 0,
+      "tokens": true
+    },
+    {
+      "archivo": "pages/sector-comunicaciones-eje1.html",
+      "hexFueraDeTokens": 0,
+      "styleAttr": 0,
+      "styleBlocks": 0,
+      "tokens": true
+    },
+    {
+      "archivo": "pages/sector-comunicaciones-eje2.html",
+      "hexFueraDeTokens": 0,
+      "styleAttr": 0,
+      "styleBlocks": 0,
+      "tokens": true
+    },
+    {
+      "archivo": "pages/sector-comunicaciones.html",
+      "hexFueraDeTokens": 0,
+      "styleAttr": 0,
+      "styleBlocks": 0,
+      "tokens": true
+    },
+    {
+      "archivo": "css/admin.css",
+      "hexFueraDeTokens": 1
+    },
+    {
+      "archivo": "css/base.css",
+      "hexFueraDeTokens": 0
+    },
+    {
+      "archivo": "css/clientes-informe.css",
+      "hexFueraDeTokens": 26
+    },
+    {
+      "archivo": "css/comisiones.css",
+      "hexFueraDeTokens": 17
+    },
+    {
+      "archivo": "css/components.css",
+      "hexFueraDeTokens": 6
+    },
+    {
+      "archivo": "css/comunicacion-receptoras.css",
+      "hexFueraDeTokens": 8
+    },
+    {
+      "archivo": "css/ficha.css",
+      "hexFueraDeTokens": 3
+    },
+    {
+      "archivo": "css/fichas-editor.css",
+      "hexFueraDeTokens": 0
+    },
+    {
+      "archivo": "css/indicadores-area.css",
+      "hexFueraDeTokens": 0
+    },
+    {
+      "archivo": "css/informes-mkt.css",
+      "hexFueraDeTokens": 0
+    },
+    {
+      "archivo": "css/integracion-ghl-ns-auditoria.css",
+      "hexFueraDeTokens": 2
+    },
+    {
+      "archivo": "css/integracion-ghl-ns-envivo.css",
+      "hexFueraDeTokens": 0
+    },
+    {
+      "archivo": "css/integracion-ghl-ns.css",
+      "hexFueraDeTokens": 0
+    },
+    {
+      "archivo": "css/mapa-servicios.css",
+      "hexFueraDeTokens": 0
+    },
+    {
+      "archivo": "css/novedad.css",
+      "hexFueraDeTokens": 0
+    },
+    {
+      "archivo": "css/organigrama.css",
+      "hexFueraDeTokens": 1
+    },
+    {
+      "archivo": "css/panel-admin.css",
+      "hexFueraDeTokens": 0
+    },
+    {
+      "archivo": "css/permisos-area.css",
+      "hexFueraDeTokens": 0
+    },
+    {
+      "archivo": "css/pizarra-editor.css",
+      "hexFueraDeTokens": 0
+    },
+    {
+      "archivo": "css/procesos.css",
+      "hexFueraDeTokens": 3
+    },
+    {
+      "archivo": "css/tokens.css",
+      "hexFueraDeTokens": 0
+    }
+  ]
+}

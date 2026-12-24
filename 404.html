@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Página no encontrada — SP Seguridad</title>
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <style>
+    .nf-wrap { max-width: 640px; margin: 72px auto; padding: 0 24px; }
+    .nf-code { margin: 0 0 6px; font-size: 13px; font-weight: 600; color: var(--color-text-muted); }
+    .nf-title { margin: 0 0 10px; font-size: 30px; font-weight: 600; color: var(--color-navy); letter-spacing: -0.02em; }
+    .nf-desc { margin: 0 0 24px; color: var(--color-text-muted); max-width: 52ch; }
+    .nf-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .nf-actions .btn { display: inline-flex; align-items: center; gap: 6px; }
+  </style>
+  <link rel="stylesheet" href="/css/sp-ui.css">
+  <link rel="icon" type="image/png" sizes="64x64" href="/assets/images/favicon-64.png">
+  <link rel="apple-touch-icon" href="/assets/images/favicon-180.png">
+</head>
+<body>
+
+  <div id="site-header"></div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/js/config.js"></script>
+  <script src="/js/supabase-client.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/components/header/header.js"></script>
+  <script src="/js/sp-ui.js"></script>
+
+  <main class="nf-wrap" role="main">
+    <p class="nf-code">Error 404</p>
+    <h1 class="nf-title">No encontramos esta página</h1>
+    <p class="nf-desc">
+      Puede que la dirección esté mal escrita o que la página se haya movido.
+      Probá buscarla o volvé al inicio.
+    </p>
+    <div class="nf-actions">
+      <a class="btn btn--primary" href="/index.html"><i class="ti ti-home" aria-hidden="true"></i> Ir al inicio</a>
+      <button type="button" class="btn btn--secondary" id="nf-buscar"><i class="ti ti-search" aria-hidden="true"></i> Buscar en el portal</button>
+    </div>
+  </main>
+
+  <script>
+    // Abre el buscador de sp-ui.js con el mismo atajo que el teclado.
+    document.getElementById('nf-buscar').addEventListener('click', function () {
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true, bubbles: true }));
+    });
+  </script>
+</body>
+</html>

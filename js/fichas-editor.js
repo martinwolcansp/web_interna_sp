@@ -448,11 +448,11 @@ async function onNewVersion() {
 
   if (!nuevaKey) return;
   if (!/^v\d+\.\d+$/.test(nuevaKey)) {
-    alert('Formato inválido. Tiene que ser "v" + número + "." + número, ej. v1.11');
+    (window.spAviso || window.alert)('Formato inválido. Tiene que ser "v" + número + "." + número, ej. v1.11');
     return;
   }
   if (rows.some(v => v.version_key === nuevaKey)) {
-    alert('Ya existe una versión con esa clave.');
+    (window.spAviso || window.alert)('Ya existe una versión con esa clave.');
     return;
   }
 
@@ -460,7 +460,7 @@ async function onNewVersion() {
   // un error de tipeo a la versión nueva.
   const { ok, valores } = validarTabs();
   if (!ok) {
-    alert('Hay JSON inválido en alguna pestaña — corregilo antes de crear una versión nueva.');
+    (window.spAviso || window.alert)('Hay JSON inválido en alguna pestaña — corregilo antes de crear una versión nueva.');
     return;
   }
 
@@ -486,7 +486,7 @@ async function onNewVersion() {
     .single();
 
   if (error || !data) {
-    alert('No se pudo crear la nueva versión.');
+    (window.spAviso || window.alert)('No se pudo crear la nueva versión.');
     console.error('[fichas-editor.js] error creando version', error);
     return;
   }

@@ -383,6 +383,7 @@ details.cv-det { margin: 10px 0 14px; }
 details.cv-det summary { cursor: pointer; color: var(--navy); font-weight: 700; font-size: 15px; margin: 8px 0; }
 .cv-tag { display: inline-block; font-size: 11px; padding: 1px 6px; border-radius: 999px; background: var(--warn-bg); color: #8a3b12; margin-left: 4px; }
 </style>
+  <link rel="stylesheet" href="/css/informe-base.css">
 </head>
 <body>
 <div class="wrap">
@@ -447,6 +448,18 @@ details.cv-det summary { cursor: pointer; color: var(--navy); font-weight: 700; 
           </div>
           <div class="upd-estado" id="art-estado" role="status" aria-live="polite"></div>
           <div class="upd-panel-ayuda" id="art-ultima"></div>
+        </div>
+        <div class="upd-panel-seccion">
+          <div class="upd-panel-titulo">Presupuestos y OV (datos comunes)</div>
+          <div class="upd-panel-ayuda">Copia única de presupuestos y OV de productos desde 2022, que van a usar varios módulos. Se actualiza sola con la corrida de las 16 hs (trae lo modificado en NetSuite). <strong>Traer cambios</strong> hace lo mismo en el momento. <strong>Recargar período</strong> vuelve a traer todo lo del rango (hasta un año) y quita lo que ya no está en NetSuite: sirve para la carga inicial y si se detecta una diferencia.</div>
+          <div class="upd-controles">
+            <button type="button" class="upd-btn" id="tr-btn-cambios">Traer cambios</button>
+            <label class="upd-campo">Desde <input type="date" id="tr-desde"></label>
+            <label class="upd-campo">Hasta <input type="date" id="tr-hasta"></label>
+            <button type="button" class="upd-btn" id="tr-btn-recargar">Recargar período</button>
+          </div>
+          <div class="upd-estado" id="tr-estado" role="status" aria-live="polite"></div>
+          <div class="upd-panel-ayuda" id="tr-ultima"></div>
         </div>
       </div>
     </div>
@@ -3501,7 +3514,7 @@ window.iniciarInforme = function (CONTACTS, OPTS) {
    Actualizaciones). Los datos salen de la base, sin llamar a NetSuite:
      fn_mkt_composicion_ventas(desde, hasta)  una fila por ganada (migracion 49)
      ns_sincronizacion                        ultima actualizacion de articulos
-   El boton llama a POST /articulos/actualizar (app/articulos.py, migracion 48).
+   El boton llama a POST /articulos/actualizar de datos-comunes-api (app/articulos.py, migracion 48).
    Criterios: ticket = EQUIPOS a la lista de precios vigente (sin IVA); los de
    comodato con el precio del articulo de venta equivalente; mano de obra y
    descuentos aparte. Cliente nuevo = alta en NetSuite hasta 30 dias antes de
@@ -3964,7 +3977,8 @@ window.iniciarInforme = function (CONTACTS, OPTS) {
     artBloquear(true);
     artEstado("Iniciando…");
     try {
-      var resp = await fetch(window.INFORME_MKT_API + "/articulos/actualizar", {
+      // Desde el 23/12/2026 lo atiende datos-comunes-api (antes informe-mkt-api).
+      var resp = await fetch(window.SP_CONFIG.datosComunesApiUrl + "/articulos/actualizar", {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
         body: JSON.stringify({ desde: d, hasta: h })
@@ -3983,6 +3997,80 @@ window.iniciarInforme = function (CONTACTS, OPTS) {
       artBloquear(false);
       artEstado("No se pudo contactar al servicio (" + esc(e.message) + ").", "error");
     }
+  }
+
+  // ---- Presupuestos y OV de la capa comun (datos-comunes-api, Fase 2) ----
+  // "Traer cambios" -> POST /transacciones/actualizar (lo modificado desde la
+  // ultima carga correcta); "Recargar periodo" -> POST /transacciones/recargar.
+  // El avance se lee de ns_sincronizacion (tipo "transacciones").
+  var trTimer = null;
+  function trEstado(texto, tipo) {
+    var el = $("tr-estado");
+    if (!el) return;
+    el.innerHTML = texto || "";
+    el.className = "upd-estado" + (tipo ? " upd-estado--" + tipo : "");
+  }
+  function trBloquear(b) {
+    ["tr-btn-cambios", "tr-btn-recargar", "tr-desde", "tr-hasta"].forEach(function (id) { $(id).disabled = b; });
+  }
+  async function trUltima() {
+    var r = await sb.from("ns_sincronizacion").select("id,desde,hasta,estado,paso,mensaje,detalle,iniciada_en,finalizada_en")
+      .eq("tipo", "transacciones").order("iniciada_en", { ascending: false }).limit(1);
+    var el = $("tr-ultima");
+    if (r.error) { if (el) el.textContent = ""; return null; }
+    var u = r.data && r.data[0];
+    var modo = u && u.detalle && u.detalle.modo === "incremental" ? "cambios desde el " + fmtDia(u.desde) : u ? "período del " + fmtDia(u.desde) + " al " + fmtDia(u.hasta) : "";
+    if (el) el.innerHTML = u ? "Última: " + fmtFechaHora(u.finalizada_en || u.iniciada_en) + " · " + modo +
+      " · " + (u.estado === "ok" ? "OK" : u.estado === "error" ? "con error" : "en curso") + (u.mensaje ? " · " + esc(u.mensaje) : "") : "Todavía no se cargaron presupuestos y OV.";
+    return u;
+  }
+  function trSeguir(id) {
+    trBloquear(true);
+    if (trTimer) clearInterval(trTimer);
+    trTimer = setInterval(async function () {
+      var r = await sb.from("ns_sincronizacion").select("estado,paso,mensaje").eq("id", id).single();
+      if (r.error) { trEstado("No se pudo consultar el avance: " + esc(r.error.message), "error"); return; }
+      if (r.data.estado === "en_curso") { trEstado("Cargando presupuestos y OV: " + esc(r.data.paso || "…")); return; }
+      clearInterval(trTimer); trTimer = null; trBloquear(false);
+      await trUltima();
+      if (r.data.estado === "ok") trEstado("Presupuestos y OV actualizados.", "ok");
+      else trEstado("La carga de presupuestos y OV falló: " + esc(r.data.mensaje || "error desconocido"), "error");
+    }, POLL_MS);
+  }
+  async function trIniciar(ruta, cuerpo) {
+    var s = await sb.auth.getSession();
+    var token = s.data && s.data.session && s.data.session.access_token;
+    if (!token) { trEstado("Tu sesión venció: volvé a ingresar a la web interna.", "error"); return; }
+    trBloquear(true);
+    trEstado("Iniciando…");
+    try {
+      var resp = await fetch(window.SP_CONFIG.datosComunesApiUrl + ruta, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+        body: cuerpo ? JSON.stringify(cuerpo) : undefined
+      });
+      var body = await resp.json().catch(function () { return {}; });
+      if (!resp.ok) {
+        trBloquear(false);
+        var det = body.detail;
+        if (resp.status === 409) { var u = await trUltima(); if (u && u.estado === "en_curso") { trSeguir(u.id); return; } }
+        if (resp.status === 404) det = "el servicio todavía no tiene esta función: falta el Redeploy de datos-comunes-api";
+        trEstado("No se pudo iniciar: " + esc(typeof det === "string" ? det : (det && det.mensaje) || ("error " + resp.status)), "error");
+        return;
+      }
+      trSeguir(body.sincronizacion_id);
+    } catch (e) {
+      trBloquear(false);
+      trEstado("No se pudo contactar al servicio (" + esc(e.message) + ").", "error");
+    }
+  }
+  function trRecargar() {
+    var d = $("tr-desde").value, h = $("tr-hasta").value;
+    if (!d || !h) { trEstado("Completá las dos fechas.", "error"); return; }
+    if (d > h) { trEstado("La fecha Desde no puede ser posterior a Hasta.", "error"); return; }
+    if (h > hoyAR()) { trEstado("La fecha Hasta no puede ser posterior a hoy.", "error"); return; }
+    if (h < "2022-01-01") { trEstado("Solo se cargan presupuestos y OV desde el 01/01/2022.", "error"); return; }
+    trIniciar("/transacciones/recargar", { desde: d, hasta: h });
   }
 
   // Pestanas del panel Actualizaciones: informe / articulos y precios.
@@ -4016,6 +4104,16 @@ window.iniciarInforme = function (CONTACTS, OPTS) {
       $("art-btn").addEventListener("click", artActualizar);
       var u = await artUltima();
       if (u && u.estado === "en_curso") artSeguir(u.id);
+    }
+    if ($("tr-btn-cambios")) {
+      $("tr-desde").min = "2022-01-01"; $("tr-hasta").min = "2022-01-01";
+      $("tr-desde").max = hoyAR(); $("tr-hasta").max = hoyAR();
+      $("tr-desde").value = "2022-01-01";
+      $("tr-hasta").value = "2022-12-31";
+      $("tr-btn-cambios").addEventListener("click", function () { trIniciar("/transacciones/actualizar"); });
+      $("tr-btn-recargar").addEventListener("click", trRecargar);
+      var ut = await trUltima();
+      if (ut && ut.estado === "en_curso") trSeguir(ut.id);
     }
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", iniciar);

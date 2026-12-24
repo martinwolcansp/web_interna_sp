@@ -85,6 +85,8 @@ La web no expone el código del servicio: `serve.json` en la raíz redirige `/se
 
 Como no hay un usuario de la web, inicia sesión con un **usuario técnico** de Supabase (`INFORME_BOT_EMAIL` / `INFORME_BOT_PASSWORD`). Ese usuario necesita permiso **editar** en *Informes de MKT* y en *Integración NetSuite-GHL*.
 
+**Capa común (desde la Fase 2, 23/12/2026):** antes de los rangos, la corrida le pide a `datos-comunes-api` que traiga los presupuestos y OV modificados en NetSuite (`POST /transacciones/actualizar`, `app/capa_comun.py`) y espera hasta `MINUTOS_ESPERA_CAPA_COMUN` (5) a que termine. Usa `DATOS_COMUNES_API_URL`, la dirección **interna** de `datos-comunes-api` en la red de Docker (la pública no funciona desde la VM). Si falla, el informe se actualiza igual y la tarea termina con error. El usuario técnico necesita además permiso editar en *Datos comunes*. `--sin-capa-comun` lo saltea.
+
 **Tarea en Coolify:** aplicación `informe-mkt-api` → **Scheduled Tasks** → **Add**.
 
 - Command: `python -m app.corrida_programada`
@@ -107,10 +109,7 @@ curl -X POST "https://<dominio-coolify>/informe-mkt/actualizar" -H "Authorizatio
 
 El avance queda en la tabla `informe_mkt_corrida`, en las columnas `estado`, `paso`, `mensaje` y `log`.
 
-## Artículos, precios, presupuestos y OV de productos (13/11/2026)
+## Artículos, precios, presupuestos y OV de productos
 
-Actualización **manual** y aparte del informe (no le suma tiempo a la corrida): `POST /articulos/actualizar {desde, hasta}` (permiso editar en Informes de MKT) o, desde la PC, `python actualizar_articulos.py AAAA-MM-DD AAAA-MM-DD [--simular]`. Lógica en `app/articulos.py`; tablas de la migración 48 (`ns_articulo`, `ns_articulo_precio`, `ns_familia_articulo`, `ns_articulo_familia`, `ns_transaccion`, `ns_transaccion_linea`, `ns_sincronizacion` y la vista `ns_articulo_clasificado`).
+Desde el 23/12/2026 esta actualización está en **`datos-comunes-api`** (Fase 2 de la reestructuración de la base, entrega 2a): mismo código (`app/articulos.py`), mismo endpoint (`POST /articulos/actualizar`) y mismas tablas (`ns_*`), en otro servicio. Ver `servicios/datos-comunes-api/README.md`. `diagnostico_articulos.py` quedó acá porque usa las oportunidades y las comisiones del Informe MKT.
 
-- Catálogo completo y precio base en pesos (`pricing`, nivel 1, moneda 1). Los artículos de comodato `CC-XXX` se valorizan con el de venta `XXX`. Cada cambio de precio queda en el historial.
-- Presupuestos y OV de PRODUCTOS / PRODUCTOS y ABONOS del rango con sus líneas (Equipo, Servicio, Descuento, ABO; los descuentos restan). Las OV mensuales de ABONOS no se guardan.
-- Requiere en el rol Listas → Artículos (Ver). Pruebas previas: `python diagnostico_articulos.py AAAA-MM-DD AAAA-MM-DD`.

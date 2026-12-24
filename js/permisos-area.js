@@ -191,7 +191,7 @@ async function exportarExcel() {
     URL.revokeObjectURL(url);
   } catch (err) {
     console.error('[permisos-area.js] error generando el Excel', err);
-    alert('No se pudo generar el Excel. Revisá la consola para más detalle.');
+    (window.spAviso || window.alert)('No se pudo generar el Excel. Revisá la consola para más detalle.');
   } finally {
     btn.disabled = false;
     btn.innerHTML = textoOriginal;
