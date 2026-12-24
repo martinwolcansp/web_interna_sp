@@ -1,14 +1,10 @@
 /* ============================================================
-   propuesta.css — Propuesta visual UX/UI v2 (Fase 1)
+   sp-ui.css — Capa visual del rediseño UX/UI (IBM Plex + tokens v2)
 
-   Se carga DESPUÉS de los estilos de cada página y solo en el
-   ambiente de desarrollo, cuando la vista previa está activa
-   (ver components/header/header.js → vistaPreviaUX).
-
-   Estrategia: no cambia ninguna clase ni el HTML. Redefine los
-   tokens existentes (--color-*, --font-size-*, etc.) con valores
-   nuevos, por eso todo el sitio que usa tokens.css cambia junto,
-   y ajusta algunos componentes compartidos (header, home, ficha).
+   Se carga ÚLTIMA en cada página (después de tokens, base,
+   components y el CSS propio de la página). No cambia clases ni
+   HTML: redefine los tokens existentes (--color-*, --font-size-*,
+   etc.) y ajusta los componentes compartidos.
 
    Diales Taste Skill: DESIGN_VARIANCE 3 · MOTION_INTENSITY 2 ·
    VISUAL_DENSITY 6. Ver .claude/skills/README.md.
@@ -83,7 +79,7 @@
 
   /* ── Tokens existentes, remapeados ──
      Las páginas actuales usan estos nombres; al redefinirlos acá
-     heredan la propuesta sin tocar su CSS. */
+     heredan el diseño nuevo sin tocar su CSS. */
   --color-navy:          var(--ux-navy);
   --color-blue:          var(--ux-blue);
   --color-accent:        var(--ux-blue);
@@ -494,9 +490,8 @@ a:hover { color: var(--ux-blue-hover); }
 }
 
 /* ============================================================
-   VISTAS PREVIAS (ux/propuesta/preview.js)
-   Menú global, buscador, home agrupado, recientes y aviso de
-   plantilla de informe. Solo existen con la vista previa activa.
+   NAVEGACIÓN Y HOME (js/sp-ui.js)
+   Menú global, buscador, home agrupado y recientes.
    ============================================================ */
 
 /* ── Menú global ── */
@@ -850,3 +845,281 @@ a:hover { color: var(--ux-blue-hover); }
   .org-node__card { min-width: 0; }
   .org-node__area, .org-node__responsable, .org-node__cargo { overflow-wrap: anywhere; }
 }
+
+/* ============================================================
+   HOME: PARA VOS Y FIJADOS
+   ============================================================ */
+.sp-paravos { margin: -8px 0 32px; }
+.sp-paravos[hidden] { display: none; }
+.sp-paravos__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+.sp-paravos__col {
+  padding: 14px 16px;
+  background: var(--ux-n-0);
+  border: 1px solid var(--ux-n-100);
+  border-radius: var(--ux-radius);
+}
+.sp-paravos__label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+  font-size: var(--ux-fs-sm);
+  font-weight: 600;
+  color: var(--ux-navy);
+}
+.sp-badge {
+  display: inline-block;
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: var(--ux-red);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 18px;
+  text-align: center;
+}
+.sp-paravos__news { list-style: none; margin: 0; padding: 0; }
+.sp-paravos__news li { padding: 6px 0; border-bottom: 1px solid var(--ux-n-50); font-size: var(--ux-fs-md); }
+.sp-paravos__news li:last-child { border-bottom: 0; }
+.sp-paravos__news a { color: var(--ux-navy); font-weight: 500; }
+.sp-paravos__news a:hover { color: var(--ux-blue); }
+.sp-paravos__more { display: inline-block; margin-top: 8px; font-size: var(--ux-fs-sm); font-weight: 500; }
+
+.sp-card-wrap { position: relative; display: flex; min-width: 0; }
+.sp-card-wrap[hidden] { display: none; }
+.sp-card-wrap > .home-card { flex: 1; min-width: 0; padding-right: 44px; }
+.sp-fijar {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 30px;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: var(--ux-radius-sm);
+  background: transparent;
+  color: var(--ux-n-400);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 150ms ease, background-color 150ms ease, color 150ms ease;
+}
+.sp-card-wrap:hover .sp-fijar,
+.sp-fijar:focus-visible,
+.sp-fijar[aria-pressed="true"] { opacity: 1; }
+.sp-fijar:hover { background: var(--ux-n-50); color: var(--ux-navy); }
+.sp-fijar[aria-pressed="true"] { color: var(--ux-blue); }
+.sp-fijar .ti { font-size: 17px; }
+@media (hover: none) { .sp-fijar { opacity: 1; } }
+
+/* ============================================================
+   DIÁLOGO PROPIO Y AVISOS (reemplazan alert y confirm)
+   ============================================================ */
+.sp-dialog {
+  /* base.css pone margin: 0 a todo; el diálogo modal se centra con auto */
+  margin: auto;
+  width: min(460px, calc(100vw - 32px));
+  padding: 22px 24px 18px;
+  border: 1px solid var(--ux-n-100);
+  border-radius: var(--ux-radius);
+  box-shadow: 0 24px 60px rgba(12, 35, 64, 0.25);
+  font-family: var(--ux-font);
+  color: var(--ux-n-800);
+}
+.sp-dialog::backdrop { background: rgba(12, 35, 64, 0.35); }
+.sp-dialog__title { margin: 0 0 8px; font-size: var(--ux-fs-lg); font-weight: 600; color: var(--ux-navy); }
+.sp-dialog__body { margin: 0 0 20px; font-size: var(--ux-fs-md); line-height: 1.55; }
+.sp-dialog__actions { display: flex; justify-content: flex-end; gap: 8px; }
+.sp-btn--danger {
+  background: var(--ux-error);
+  border: 1px solid var(--ux-error);
+  color: #fff;
+}
+.sp-btn--danger:hover { background: #941217; border-color: #941217; color: #fff; }
+
+.sp-toasts {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: var(--ux-z-modal);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: min(420px, calc(100vw - 32px));
+}
+.sp-toast {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 12px 12px 14px;
+  background: var(--ux-n-0);
+  border: 1px solid var(--ux-n-100);
+  border-left: 3px solid var(--ux-blue);
+  border-radius: var(--ux-radius-sm);
+  box-shadow: var(--ux-shadow-2);
+  font-size: var(--ux-fs-md);
+  color: var(--ux-n-800);
+}
+.sp-toast span { flex: 1; }
+.sp-toast > .ti { font-size: 19px; margin-top: 1px; color: var(--ux-blue); }
+.sp-toast--error { border-left-color: var(--ux-error); }
+.sp-toast--error > .ti { color: var(--ux-error); }
+.sp-toast--ok { border-left-color: var(--ux-ok); }
+.sp-toast--ok > .ti { color: var(--ux-ok); }
+.sp-toast__close { border: 0; background: transparent; color: var(--ux-n-400); cursor: pointer; padding: 2px; }
+.sp-toast__close:hover { color: var(--ux-navy); }
+
+/* ── Esqueleto de carga: reemplaza visualmente los "Cargando…" ── */
+.sp-cargando {
+  color: transparent !important;
+  position: relative;
+  min-height: 52px;
+  border-radius: var(--ux-radius-sm);
+  background:
+    linear-gradient(var(--ux-n-50) 0 0) 0 6px / 60% 12px no-repeat,
+    linear-gradient(var(--ux-n-50) 0 0) 0 26px / 85% 12px no-repeat,
+    linear-gradient(var(--ux-n-50) 0 0) 0 46px / 40% 12px no-repeat;
+  user-select: none;
+}
+.sp-cargando::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.7), transparent);
+  animation: sp-brillo 1.4s ease-in-out infinite;
+}
+@keyframes sp-brillo { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+
+/* ── Saltar al contenido ── */
+.sp-skip {
+  position: absolute;
+  left: 12px;
+  top: -48px;
+  z-index: var(--ux-z-modal);
+  padding: 8px 14px;
+  background: var(--ux-navy);
+  color: #fff;
+  border-radius: var(--ux-radius-sm);
+  font-weight: 600;
+  font-size: var(--ux-fs-md);
+}
+.sp-skip:focus { top: 12px; color: #fff; }
+main:focus { outline: none; }
+
+/* ============================================================
+   TABLAS ESTÁNDAR
+   Encabezado sin mayúsculas, números alineados a la derecha
+   (js/sp-ui.js marca .sp-num) y filas con hover suave.
+   ============================================================ */
+.admin-table th,
+.data-table th,
+.proc-table th,
+.tbl th,
+.pivot th,
+.au-tabla th {
+  font-size: var(--ux-fs-sm);
+  font-weight: 600;
+  color: var(--ux-n-600);
+  text-transform: none;
+  letter-spacing: 0;
+  background: var(--ux-n-25);
+  border-bottom: 1px solid var(--ux-n-100);
+}
+.admin-table td,
+.data-table td,
+.proc-table td { font-size: var(--ux-fs-md); border-bottom-color: var(--ux-n-50); }
+.admin-table tbody tr:hover td,
+.data-table tbody tr:hover td { background: var(--ux-n-25); }
+td.sp-num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.admin-table-wrap { border: 1px solid var(--ux-n-100); border-radius: var(--ux-radius-sm); }
+.admin-table-wrap .admin-table th:first-child,
+.admin-table-wrap .admin-table td:first-child { padding-left: 14px; }
+.admin-section { border: 1px solid var(--ux-n-100); border-radius: var(--ux-radius); box-shadow: none; }
+.pa-card { border: 1px solid var(--ux-n-100); border-radius: var(--ux-radius); box-shadow: none; }
+.pa-card:hover { border-color: var(--ux-blue); box-shadow: none; transform: none; }
+.ig-label, .ig-dl dt, .pe-label, .au-kpi-grupo__titulo, .fe-search-result__path, .com-kpi span, .upd-hero-label {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: var(--ux-fs-sm);
+  font-weight: 600;
+}
+.novedad-article { border: 1px solid var(--ux-n-100); border-left: 3px solid var(--ux-red); border-radius: var(--ux-radius); box-shadow: none; }
+
+/* ============================================================
+   FICHA DE PRODUCTO
+   ============================================================ */
+/* Pestañas fijas debajo del menú global al hacer scroll */
+.section-tab-row {
+  position: sticky;
+  top: 44px;
+  z-index: 5;
+  background: var(--ux-n-25);
+  padding-top: 4px;
+}
+
+/* Datos pendientes: quien edita los ve resaltados; el resto, "Por definir" */
+.sp-pendiente {
+  font-size: 0;
+  white-space: nowrap;
+}
+.sp-pendiente::before {
+  content: 'Por definir';
+  display: inline-block;
+  padding: 0 6px;
+  border-radius: 4px;
+  background: var(--ux-n-50);
+  color: var(--ux-n-600);
+  font-size: var(--ux-fs-xs);
+  font-weight: 500;
+  line-height: 1.6;
+}
+.sp-puede-editar .sp-pendiente {
+  font-size: inherit;
+  white-space: normal;
+  padding: 0 3px;
+  border-radius: 3px;
+  background: var(--ux-warn-tint);
+  color: var(--ux-warn);
+  box-shadow: inset 0 -1px 0 #e5c36f;
+}
+.sp-puede-editar .sp-pendiente::before { content: none; }
+
+/* Historial de versiones como panel lateral (solo superadmin lo ve) */
+.version-selector__dropdown.is-open {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: auto;
+  width: min(420px, 100vw);
+  max-width: none;
+  margin: 0;
+  padding: 56px 12px 16px;
+  border: 0;
+  border-left: 1px solid var(--ux-n-100);
+  border-radius: 0;
+  overflow-y: auto;
+  box-shadow: -12px 0 40px rgba(12, 35, 64, 0.18);
+  z-index: var(--ux-z-modal);
+}
+.version-selector__dropdown.is-open::before {
+  content: 'Historial de versiones';
+  position: absolute;
+  top: 18px;
+  left: 22px;
+  font-size: var(--ux-fs-lg);
+  font-weight: 600;
+  color: var(--ux-navy);
+}
+.version-selector__item { align-items: flex-start; flex-direction: column; gap: 2px; padding: 10px 12px; }
+.version-selector__item-desc { white-space: normal; line-height: 1.45; }
+
+/* ============================================================
+   RECEPTORAS: enlace al informe original sobre la plantilla
+   ============================================================ */
+.cr-informe-original { margin: 0 0 10px; text-align: right; font-size: var(--ux-fs-sm); }
+.cr-informe-original a { display: inline-flex; align-items: center; gap: 4px; font-weight: 500; }
+/* La plantilla embebida ya trae sus propias tarjetas: sin marco extra */
+.comunicacion-receptoras-frame-wrap { border: 0; background: transparent; box-shadow: none; padding: 0; border-radius: 0; }

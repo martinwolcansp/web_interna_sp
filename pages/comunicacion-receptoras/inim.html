@@ -11,6 +11,9 @@
   <link rel="stylesheet" href="../../css/base.css">
   <link rel="stylesheet" href="../../css/components.css">
   <link rel="stylesheet" href="../../css/comunicacion-receptoras.css">
+  <link rel="stylesheet" href="/css/sp-ui.css">
+  <link rel="icon" type="image/png" sizes="64x64" href="/assets/images/favicon-64.png">
+  <link rel="apple-touch-icon" href="/assets/images/favicon-180.png">
 </head>
 <body>
 
@@ -24,14 +27,17 @@
   <script>window.SP_SECCION_ID = 'comunicacion-receptoras';</script>
   <script src="/js/page-guard.js"></script>
   <script src="/components/header/header.js"></script>
+  <script src="/js/sp-ui.js"></script>
 
   <main class="comunicacion-receptoras-wrap" role="main">
 
     <nav id="cr-subnav" class="cr-subnav" data-active="receptoras"></nav>
 
+    <p class="cr-informe-original"><a href="inim/informe.html" target="_blank" rel="noopener"><i class="ti ti-external-link" aria-hidden="true"></i> Ver el informe original</a></p>
+
     <div class="comunicacion-receptoras-frame-wrap">
       <iframe id="receptora-frame" class="comunicacion-receptoras-frame"
-              src="inim/informe.html"
+              src="informe-receptora.html?r=inim&amp;embed=1"
               title="Comunicación de clientes vía receptora INIM"></iframe>
     </div>
 

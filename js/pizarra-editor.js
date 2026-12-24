@@ -232,7 +232,7 @@ async function saveCategoria(row, id) {
 }
 
 async function deleteCategoria(id) {
-  if (!confirm('¿Borrar esta categoría? Sólo se puede si ninguna publicación la está usando.')) return;
+  if (!(window.spConfirmar ? await window.spConfirmar('¿Borrar esta categoría? Sólo se puede si ninguna publicación la está usando.', { titulo: 'Borrar categoría', aceptar: 'Borrar', peligro: true }) : confirm('¿Borrar esta categoría? Sólo se puede si ninguna publicación la está usando.'))) return;
 
   const { error } = await window.supabaseClient
     .from('categorias_novedades')
@@ -240,7 +240,7 @@ async function deleteCategoria(id) {
     .eq('id', id);
 
   if (error) {
-    alert('No se pudo borrar: probablemente hay publicaciones usando esta categoría.');
+    (window.spAviso || window.alert)('No se pudo borrar: probablemente hay publicaciones usando esta categoría.');
     console.error('[pizarra-editor.js] error borrando categoria', error);
     return;
   }
@@ -495,12 +495,12 @@ function renderPost(n) {
 }
 
 async function deleteNovedad(id) {
-  if (!confirm('¿Borrar esta publicación? No se puede deshacer.')) return;
+  if (!(window.spConfirmar ? await window.spConfirmar('¿Borrar esta publicación? No se puede deshacer.', { titulo: 'Borrar publicación', aceptar: 'Borrar', peligro: true }) : confirm('¿Borrar esta publicación? No se puede deshacer.'))) return;
 
   const { error } = await window.supabaseClient.from('novedades').delete().eq('id', id);
 
   if (error) {
-    alert('No se pudo borrar la publicación.');
+    (window.spAviso || window.alert)('No se pudo borrar la publicación.');
     console.error('[pizarra-editor.js] error borrando novedad', error);
     return;
   }
