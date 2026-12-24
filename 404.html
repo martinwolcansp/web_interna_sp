@@ -17,7 +17,7 @@
     .nf-actions { display: flex; flex-wrap: wrap; gap: 8px; }
     .nf-actions .btn { display: inline-flex; align-items: center; gap: 6px; }
   </style>
-  <link rel="stylesheet" href="/css/sp-ui.css?v=20261224">
+  <link rel="stylesheet" href="/css/sp-ui.css?v=2026122402">
   <link rel="icon" type="image/png" sizes="64x64" href="/assets/images/favicon-64.png">
   <link rel="apple-touch-icon" href="/assets/images/favicon-180.png">
 </head>
@@ -29,26 +29,19 @@
   <script src="/js/supabase-client.js"></script>
   <script src="/js/auth.js"></script>
   <script src="/components/header/header.js"></script>
-  <script src="/js/sp-ui.js?v=20261224"></script>
+  <script src="/js/sp-ui.js?v=2026122402"></script>
 
   <main class="nf-wrap" role="main">
     <p class="nf-code">Error 404</p>
     <h1 class="nf-title">No encontramos esta página</h1>
     <p class="nf-desc">
       Puede que la dirección esté mal escrita o que la página se haya movido.
-      Probá buscarla o volvé al inicio.
+      Usá el menú de arriba o volvé al inicio.
     </p>
     <div class="nf-actions">
       <a class="btn btn--primary" href="/index.html"><i class="ti ti-home" aria-hidden="true"></i> Ir al inicio</a>
-      <button type="button" class="btn btn--secondary" id="nf-buscar"><i class="ti ti-search" aria-hidden="true"></i> Buscar en el portal</button>
     </div>
   </main>
 
-  <script>
-    // Abre el buscador de sp-ui.js con el mismo atajo que el teclado.
-    document.getElementById('nf-buscar').addEventListener('click', function () {
-      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true, bubbles: true }));
-    });
-  </script>
 </body>
 </html>
