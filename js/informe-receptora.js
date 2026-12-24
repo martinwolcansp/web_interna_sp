@@ -1,12 +1,11 @@
 /**
- * informe-receptora.js — Plantilla común de informes (vista previa F1).
+ * informe-receptora.js — Plantilla común de informes de receptoras.
  *
  * Un solo código para los 9 informes de receptoras que comparten formato
  * de datos (const D = {...} dentro de pages/comunicacion-receptoras/<r>/informe.html).
  * Lee ese archivo, extrae D y las notas metodológicas, y arma siempre la
  * misma estructura: encabezado, indicadores, puntos a revisar, gráficos,
- * tablas y notas. Si esta plantilla se aprueba, los informes nuevos solo
- * tendrían que generar los datos, no una página entera.
+ * tablas y notas. Un informe nuevo solo tiene que generar los datos.
  */
 (function informeReceptora() {
   'use strict';
@@ -73,14 +72,14 @@
 
   // ── Render ─────────────────────────────────────────────────────────
   function encabezado(D, r, gen) {
-    document.title = 'Comunicación ' + D.nombre + ' — Plantilla propuesta — SP Seguridad';
+    document.title = 'Comunicación ' + D.nombre + ' — SP Seguridad';
     $('r-title').textContent = 'Comunicación ' + D.nombre;
     $('r-meta').innerHTML = [
       '<span><i class="ti ti-calendar" aria-hidden="true"></i> ' + esc(D.periodo) + '</span>',
       '<span><i class="ti ti-antenna" aria-hidden="true"></i> ' + esc(D.via) + '</span>',
       '<span><i class="ti ti-database" aria-hidden="true"></i> Eventos exportados de ByKom' + (gen ? ' · generado el ' + esc(gen) : '') + '</span>'
     ].join('');
-    $('r-original').href = '/pages/comunicacion-receptoras/' + r + '.html';
+    $('r-original').href = '/pages/comunicacion-receptoras/' + r + '/informe.html';
   }
 
   function kpis(D) {

@@ -1,10 +1,9 @@
 /**
- * preview.js — Vistas previas del rediseño UX/UI (solo desarrollo).
+ * sp-ui.js — Comportamiento común de la interfaz (rediseño UX/UI).
  *
- * Lo carga components/header/header.js únicamente cuando la vista previa
- * está activa (botón "Ver propuesta UX v2" o ?ux=v2) y el ambiente es
- * desarrollo. No cambia el HTML de las páginas en el repo: arma todo en el
- * navegador, encima de lo que ya existe.
+ * Se carga en todas las páginas con header, justo después de
+ * components/header/header.js. Arma en el navegador, encima del HTML de
+ * cada página:
  *
  *   1. Menú global por grupos, filtrado por los permisos del usuario.
  *   2. Buscador (Ctrl+K o "/"): secciones, páginas internas y fichas.
@@ -14,8 +13,8 @@
 (function uxPreview() {
   'use strict';
 
-  if (window.__spUxPreview) return;
-  window.__spUxPreview = true;
+  if (window.__spUi) return;
+  window.__spUi = true;
 
   // ── Mapa del sitio ────────────────────────────────────────────────
   // s = id de la sección (tabla secciones) que da permiso para verla.
@@ -104,7 +103,7 @@
         if (error) return new Set();
         return new Set((data || []).map(s => s.id));
       } catch (e) {
-        console.warn('[ux-preview] no se pudieron leer los permisos', e);
+        console.warn('[sp-ui] no se pudieron leer los permisos', e);
         return null;
       }
     })();
@@ -236,6 +235,14 @@
         });
       } catch (e) { /* sin fichas: el resto del índice sirve igual */ }
     }
+    if (permisos !== null && window.supabaseClient) {
+      try {
+        const { data } = await window.supabaseClient.rpc('fn_mis_novedades');
+        (data || []).slice(0, 50).forEach(n => {
+          lista.push({ tipo: 'Novedad', label: n.titulo, donde: n.categoria || 'Pizarra', href: '/pages/novedad.html?id=' + encodeURIComponent(n.id), icon: 'ti-news' });
+        });
+      } catch (e) { /* sin novedades: el resto del índice sirve igual */ }
+    }
     if (document.querySelector('.auth-admin-link')) {
       lista.push({ tipo: 'Página', label: 'Panel de administración', donde: 'Administración', href: '/pages/panel-admin.html', icon: 'ti-settings' });
     }
@@ -288,6 +295,8 @@
       if (ev.key === 'ArrowDown') { ev.preventDefault(); sel = Math.min(sel + 1, actuales.length - 1); pintar(); }
       if (ev.key === 'ArrowUp') { ev.preventDefault(); sel = Math.max(sel - 1, 0); pintar(); }
       if (ev.key === 'Enter') { ev.preventDefault(); ir(sel); }
+      // En un campo de búsqueda, Escape solo borraría el texto: cierra el buscador
+      if (ev.key === 'Escape') { ev.preventDefault(); dialogo.close(); }
     });
     ul.addEventListener('click', ev => { const li = ev.target.closest('[data-i]'); if (li) ir(Number(li.dataset.i)); });
     dialogo.addEventListener('click', ev => { if (ev.target === dialogo) dialogo.close(); });
@@ -309,6 +318,14 @@
     const enCampo = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement && document.activeElement.tagName) || (document.activeElement && document.activeElement.isContentEditable);
     if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'k') { ev.preventDefault(); abrirBuscador(); }
     else if (ev.key === '/' && !enCampo) { ev.preventDefault(); abrirBuscador(); }
+    else if (ev.key === 'Escape') {
+      // Cierra el panel de historial de versiones (Mapa de Servicios, fichas)
+      document.querySelectorAll('.version-selector__dropdown.is-open').forEach(d => {
+        d.classList.remove('is-open');
+        const b = d.parentElement && d.parentElement.querySelector('[aria-expanded]');
+        if (b) b.setAttribute('aria-expanded', 'false');
+      });
+    }
   });
 
   // Abrir una ficha desde el buscador (#ficha=<id> en el catálogo)
@@ -348,9 +365,13 @@
 
     // home.js oculta los mosaicos sin permiso con style.display: un grupo
     // sin mosaicos visibles se oculta entero.
-    const actualizar = () => bloques.forEach(b => {
-      b.el.hidden = !b.cards.some(c => c.style.display !== 'none');
-    });
+    const actualizar = () => {
+      bloques.forEach(b => {
+        b.cards.forEach(c => { if (c.parentElement) c.parentElement.hidden = c.style.display === 'none'; });
+        b.el.hidden = !b.cards.some(c => c.style.display !== 'none');
+      });
+      pintarParaVos();
+    };
     const obs = new MutationObserver(actualizar);
     bloques.forEach(b => b.cards.forEach(c => obs.observe(c, { attributes: true, attributeFilter: ['style'] })));
     actualizar();
@@ -361,52 +382,253 @@
     el.className = 'uxp-home-group';
     el.innerHTML = `<h2 class="uxp-home-group__title">${esc(label)}</h2><div class="home-grid"></div>`;
     const grid = el.querySelector('.home-grid');
-    cards.forEach(c => grid.appendChild(c));
+    cards.forEach(c => grid.appendChild(envolverConFijar(c)));
     return { el, cards };
   }
 
-  function recientesHome() {
-    const hero = document.querySelector('.home-hero');
-    if (!hero || document.querySelector('.uxp-recientes')) return;
-    const lista = leerLS(CLAVE_RECIENTES, []).slice(0, 6);
-    const sec = document.createElement('section');
-    sec.className = 'uxp-recientes';
-    sec.setAttribute('aria-label', 'Visitados recientemente');
-    sec.innerHTML = `<h2 class="uxp-home-group__title">Visitados recientemente</h2>` + (lista.length
-      ? `<div class="uxp-recientes__list">${lista.map(r => `<a class="uxp-chip" href="${esc(r.u)}"><i class="ti ti-history" aria-hidden="true"></i>${esc(r.t)}</a>`).join('')}</div>`
-      : `<p class="uxp-recientes__empty">Las páginas que visites van a aparecer acá para volver rápido.</p>`);
-    hero.insertAdjacentElement('afterend', sec);
-    cargarPermisos().then(p => { if (p === null) sec.hidden = true; });
+  // Cada mosaico va dentro de un contenedor con un botón "Fijar" al lado
+  // (un botón no puede ir dentro del enlace del mosaico).
+  const CLAVE_FIJADOS = 'sp-fijados';
+  function envolverConFijar(card) {
+    const id = card.dataset.seccionId;
+    const wrap = document.createElement('div');
+    wrap.className = 'sp-card-wrap';
+    card.parentNode && card.parentNode.removeChild(card);
+    wrap.appendChild(card);
+    if (!id || card.classList.contains('home-card--disabled')) return wrap;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'sp-fijar';
+    const pintar = () => {
+      const fijado = leerLS(CLAVE_FIJADOS, []).includes(id);
+      btn.setAttribute('aria-pressed', String(fijado));
+      btn.setAttribute('aria-label', (fijado ? 'Quitar de fijados: ' : 'Fijar: ') + (card.querySelector('.home-card__name') || {}).textContent);
+      btn.title = fijado ? 'Quitar de fijados' : 'Fijar en "Para vos"';
+      btn.innerHTML = `<i class="ti ${fijado ? 'ti-pin-filled' : 'ti-pin'}" aria-hidden="true"></i>`;
+    };
+    btn.addEventListener('click', () => {
+      const lista = leerLS(CLAVE_FIJADOS, []);
+      const i = lista.indexOf(id);
+      if (i >= 0) lista.splice(i, 1); else lista.push(id);
+      guardarLS(CLAVE_FIJADOS, lista);
+      pintar();
+      pintarParaVos();
+    });
+    pintar();
+    wrap.appendChild(btn);
+    return wrap;
   }
 
-  // ── 4. Receptoras: la página muestra el informe con la plantilla ───
-  // En las 9 receptoras con el formato de datos común, el iframe pasa a
-  // cargar la plantilla (modo embebido) en lugar del informe original.
-  // Un enlace permite volver al informe original en esa misma página.
-  function plantillaEnReceptora() {
-    const m = location.pathname.match(/^\/pages\/comunicacion-receptoras\/([a-z0-9]+)\.html$/);
-    const conPlantilla = ['bosch', 'dahua', 'dx', 'electronic1', 'garnet', 'hik', 'inim', 'nanocomm', 'siap'];
-    if (!m || !conPlantilla.includes(m[1])) return;
-    const frame = document.getElementById('receptora-frame');
-    const main = document.querySelector('main');
-    if (!frame || !main || main.querySelector('.uxp-aviso')) return;
+  // "Para vos": novedades sin leer, accesos fijados y visitados recientes.
+  let paraVos = null;
+  let novedadesSinLeer = null;
 
-    const r = m[1];
-    const plantilla = '/ux/propuesta/informe-receptora.html?r=' + r + '&embed=1';
-    const verOriginal = /[?&]informe=original\b/.test(location.search);
-    if (!verOriginal) frame.setAttribute('src', plantilla);
+  function armarParaVos() {
+    const hero = document.querySelector('.home-hero');
+    if (!hero || document.querySelector('.sp-paravos')) return;
+    paraVos = document.createElement('section');
+    paraVos.className = 'sp-paravos';
+    paraVos.setAttribute('aria-labelledby', 'sp-paravos-titulo');
+    hero.insertAdjacentElement('afterend', paraVos);
+    cargarPermisos().then(async p => {
+      if (p === null) { paraVos.hidden = true; return; }
+      try {
+        const { data } = await window.supabaseClient.rpc('fn_mis_novedades');
+        novedadesSinLeer = (data || []).filter(n => !n.leida);
+      } catch (e) { novedadesSinLeer = []; }
+      pintarParaVos();
+    });
+    pintarParaVos();
+  }
 
-    const aviso = document.createElement('div');
-    aviso.className = 'uxp-aviso';
-    aviso.innerHTML = verOriginal
-      ? `<i class="ti ti-info-circle" aria-hidden="true"></i>
-         <span>Estás viendo el informe original.</span>
-         <a class="btn btn--secondary" href="${location.pathname}">Ver con la plantilla propuesta</a>`
-      : `<i class="ti ti-layout-dashboard" aria-hidden="true"></i>
-         <span>Propuesta: este informe usa la plantilla común de informes.</span>
-         <a class="btn btn--secondary" href="${location.pathname}?informe=original">Ver informe original</a>`;
-    const ref = main.querySelector('.comunicacion-receptoras-frame-wrap') || main.firstElementChild;
-    ref.insertAdjacentElement('beforebegin', aviso);
+  function pintarParaVos() {
+    if (!paraVos) return;
+    const fijados = leerLS(CLAVE_FIJADOS, [])
+      .map(id => document.querySelector(`.home-card[data-seccion-id="${id}"]`))
+      .filter(c => c && c.style.display !== 'none');
+    const recientes = leerLS(CLAVE_RECIENTES, []).slice(0, 6);
+    const sinLeer = novedadesSinLeer || [];
+
+    const bloqueNovedades = sinLeer.length ? `
+      <div class="sp-paravos__col">
+        <h3 class="sp-paravos__label">Novedades sin leer <span class="sp-badge">${sinLeer.length}</span></h3>
+        <ul class="sp-paravos__news">${sinLeer.slice(0, 3).map(n => `
+          <li><a href="/pages/novedad.html?id=${encodeURIComponent(n.id)}">${esc(n.titulo)}</a></li>`).join('')}
+        </ul>
+        ${sinLeer.length > 3 ? '<a class="sp-paravos__more" href="#pizarra-section">Ver todas en la pizarra</a>' : ''}
+      </div>` : '';
+    const chips = (lista, icon) => lista.map(x => `<a class="uxp-chip" href="${esc(x.u)}"><i class="ti ${icon}" aria-hidden="true"></i>${esc(x.t)}</a>`).join('');
+    const bloqueFijados = `
+      <div class="sp-paravos__col">
+        <h3 class="sp-paravos__label">Fijados</h3>
+        ${fijados.length
+          ? `<div class="uxp-recientes__list">${chips(fijados.map(c => ({ u: c.getAttribute('href'), t: (c.querySelector('.home-card__name') || {}).textContent })), 'ti-pin-filled')}</div>`
+          : '<p class="uxp-recientes__empty">Usá el ícono de pin de cada sección para tenerla acá.</p>'}
+      </div>`;
+    const bloqueRecientes = `
+      <div class="sp-paravos__col">
+        <h3 class="sp-paravos__label">Visitados recientemente</h3>
+        ${recientes.length
+          ? `<div class="uxp-recientes__list">${chips(recientes, 'ti-history')}</div>`
+          : '<p class="uxp-recientes__empty">Las páginas que visites van a aparecer acá.</p>'}
+      </div>`;
+    paraVos.innerHTML = `<h2 class="uxp-home-group__title" id="sp-paravos-titulo">Para vos</h2>
+      <div class="sp-paravos__grid">${bloqueNovedades}${bloqueFijados}${bloqueRecientes}</div>`;
+  }
+
+  // ── 5. Diálogo propio y avisos (reemplazan alert y confirm) ────────
+  // window.spConfirmar(mensaje, { titulo, aceptar, cancelar, peligro }) → Promise<boolean>
+  // window.spAviso(mensaje, tipo)  tipo: 'error' (por defecto) | 'ok' | 'info'
+  function spConfirmar(mensaje, opciones) {
+    const o = Object.assign({ titulo: 'Confirmar', aceptar: 'Aceptar', cancelar: 'Cancelar', peligro: false }, opciones || {});
+    return new Promise(resolve => {
+      const previo = document.activeElement;
+      const dlg = document.createElement('dialog');
+      dlg.className = 'sp-dialog';
+      dlg.setAttribute('aria-labelledby', 'sp-dialog-titulo');
+      dlg.innerHTML = `
+        <h2 class="sp-dialog__title" id="sp-dialog-titulo">${esc(o.titulo)}</h2>
+        <p class="sp-dialog__body">${esc(mensaje).replace(/\n/g, '<br>')}</p>
+        <div class="sp-dialog__actions">
+          <button type="button" class="btn btn--secondary" data-r="0">${esc(o.cancelar)}</button>
+          <button type="button" class="btn ${o.peligro ? 'sp-btn--danger' : 'btn--primary'}" data-r="1">${esc(o.aceptar)}</button>
+        </div>`;
+      document.body.appendChild(dlg);
+      const cerrar = r => {
+        if (!dlg.open && !dlg.isConnected) return;
+        dlg.close();
+        dlg.remove();
+        if (previo && previo.focus) previo.focus();
+        resolve(r);
+      };
+      dlg.addEventListener('click', ev => {
+        const b = ev.target.closest('[data-r]');
+        if (b) cerrar(b.dataset.r === '1');
+        else if (ev.target === dlg) cerrar(false);
+      });
+      dlg.addEventListener('cancel', ev => { ev.preventDefault(); cerrar(false); });
+      dlg.showModal();
+      // En acciones peligrosas el foco arranca en "Cancelar"
+      dlg.querySelector(o.peligro ? '[data-r="0"]' : '[data-r="1"]').focus();
+    });
+  }
+
+  let zonaAvisos = null;
+  function spAviso(mensaje, tipo) {
+    const t = ['ok', 'info', 'error'].includes(tipo) ? tipo : 'error';
+    if (!zonaAvisos) {
+      zonaAvisos = document.createElement('div');
+      zonaAvisos.className = 'sp-toasts';
+      zonaAvisos.setAttribute('role', 'status');
+      zonaAvisos.setAttribute('aria-live', 'polite');
+      document.body.appendChild(zonaAvisos);
+    }
+    const el = document.createElement('div');
+    el.className = 'sp-toast sp-toast--' + t;
+    const icon = { ok: 'ti-circle-check', info: 'ti-info-circle', error: 'ti-alert-circle' }[t];
+    el.innerHTML = `<i class="ti ${icon}" aria-hidden="true"></i><span>${esc(mensaje)}</span>
+      <button type="button" class="sp-toast__close" aria-label="Cerrar aviso"><i class="ti ti-x" aria-hidden="true"></i></button>`;
+    el.querySelector('button').addEventListener('click', () => el.remove());
+    zonaAvisos.appendChild(el);
+    setTimeout(() => el.remove(), t === 'error' ? 9000 : 5000);
+  }
+  window.spConfirmar = spConfirmar;
+  window.spAviso = spAviso;
+
+  // Contenedor del contenido de la página: <main>, o el de las fichas de
+  // Sector Comunicaciones, que no tienen <main>.
+  function contenedorPrincipal() {
+    return document.querySelector('main') || document.getElementById('app-ficha');
+  }
+
+  // ── 6. Accesibilidad: enlace "Saltar al contenido" ────────────────
+  function saltarAlContenido() {
+    const main = contenedorPrincipal();
+    if (!main || document.querySelector('.sp-skip')) return;
+    if (!main.id) main.id = 'contenido';
+    if (!main.hasAttribute('tabindex')) main.setAttribute('tabindex', '-1');
+    const a = document.createElement('a');
+    a.className = 'sp-skip';
+    a.href = '#' + main.id;
+    a.textContent = 'Saltar al contenido';
+    document.body.insertAdjacentElement('afterbegin', a);
+  }
+
+  // ── 7. Contenido que se carga después: pendientes, números, cargas ─
+  // Se revisa el <main> cada vez que las páginas insertan contenido.
+  const RE_PENDIENTE = /\[\s*A completar[^\]]*\]/i;
+  const RE_NUMERO = /^[\s$+\-−]*\d[\d.,\s]*%?\s*$/;
+  const RE_CARGANDO = /^\s*Cargando[^]{0,40}(…|\.\.\.)\s*$/;
+
+  function marcarPendientes(raiz) {
+    const walker = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT, {
+      acceptNode: n => (RE_PENDIENTE.test(n.nodeValue) && !(n.parentElement && n.parentElement.closest('.sp-pendiente, script, style, textarea, input')))
+        ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP
+    });
+    const nodos = [];
+    while (walker.nextNode()) nodos.push(walker.currentNode);
+    nodos.forEach(n => {
+      const frag = document.createDocumentFragment();
+      n.nodeValue.split(/(\[\s*A completar[^\]]*\])/i).forEach(parte => {
+        if (!parte) return;
+        if (RE_PENDIENTE.test(parte)) {
+          const span = document.createElement('span');
+          span.className = 'sp-pendiente';
+          span.textContent = parte;
+          span.title = 'Dato pendiente de completar';
+          frag.appendChild(span);
+        } else frag.appendChild(document.createTextNode(parte));
+      });
+      n.parentNode.replaceChild(frag, n);
+    });
+  }
+
+  function marcarNumeros(raiz) {
+    raiz.querySelectorAll('table td:not(.sp-num-ok)').forEach(td => {
+      td.classList.add('sp-num-ok');
+      if (td.children.length === 0 && RE_NUMERO.test(td.textContent)) td.classList.add('sp-num');
+    });
+  }
+
+  function marcarCargas(raiz) {
+    raiz.querySelectorAll('p, div, span, td, li').forEach(el => {
+      if (el.children.length === 0 && RE_CARGANDO.test(el.textContent)) el.classList.add('sp-cargando');
+      else if (el.classList.contains('sp-cargando') && !RE_CARGANDO.test(el.textContent)) el.classList.remove('sp-cargando');
+    });
+  }
+
+  function vigilarContenido() {
+    const main = contenedorPrincipal();
+    if (!main) return;
+    let pendiente = null;
+    const revisar = () => {
+      pendiente = null;
+      obs.disconnect();
+      try {
+        marcarPendientes(main);
+        marcarNumeros(main);
+        marcarCargas(main);
+      } finally {
+        obs.observe(main, { childList: true, subtree: true, characterData: true });
+      }
+    };
+    const obs = new MutationObserver(() => { if (!pendiente) pendiente = setTimeout(revisar, 150); });
+    revisar();
+  }
+
+  // Quien puede editar la sección ve los "[A completar]" resaltados;
+  // el resto ve una etiqueta neutra "Por definir".
+  function marcarEditor() {
+    const seccion = window.SP_SECCION_ID;
+    if (!seccion || !window.supabaseClient) return;
+    cargarPermisos().then(async p => {
+      if (p === 'todas') { document.documentElement.classList.add('sp-puede-editar'); return; }
+      if (p === null) return;
+      try {
+        const { data } = await window.supabaseClient.rpc('fn_mis_secciones_editables');
+        if ((data || []).some(s => s.id === seccion)) document.documentElement.classList.add('sp-puede-editar');
+      } catch (e) { /* sin permiso de edición: queda la vista de lectura */ }
+    });
   }
 
   // ── Arranque ──────────────────────────────────────────────────────
@@ -420,15 +642,18 @@
   }
 
   // Dentro de un iframe (por ejemplo la plantilla de informe embebida en
-  // la página de una receptora) no se arma nada: ya lo hace la página.
-  if (window.top !== window.self) return;
+  // la página de una receptora) no se arma la navegación: ya lo hace la
+  // página contenedora. Sí quedan disponibles el diálogo y los avisos.
+  if (window.top !== window.self) { alCargar(vigilarContenido); return; }
 
   registrarVisita();
   cuandoHayHeader(armarMenu);
   alCargar(() => {
+    saltarAlContenido();
+    armarParaVos();
     agruparHome();
-    recientesHome();
-    plantillaEnReceptora();
     abrirFichaDesdeHash();
+    vigilarContenido();
+    marcarEditor();
   });
 })();

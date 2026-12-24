@@ -276,7 +276,7 @@ async function saveRow(tr, userId) {
 }
 
 async function deleteUser(tr, userId, nombreCompleto) {
-  if (!confirm(`¿Eliminar a ${nombreCompleto}? Pierde acceso al sitio de inmediato. No se puede deshacer, y si vuelve a iniciar sesión con Google no se le recrea el perfil solo.`)) {
+  if (!(window.spConfirmar ? await window.spConfirmar(`¿Eliminar a ${nombreCompleto}? Pierde acceso al sitio de inmediato. No se puede deshacer, y si vuelve a iniciar sesión con Google no se le recrea el perfil solo.`, { titulo: 'Eliminar usuario', aceptar: 'Eliminar', peligro: true }) : confirm(`¿Eliminar a ${nombreCompleto}? Pierde acceso al sitio de inmediato. No se puede deshacer, y si vuelve a iniciar sesión con Google no se le recrea el perfil solo.`))) {
     return;
   }
 

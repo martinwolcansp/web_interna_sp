@@ -3,14 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Informe de receptora — Plantilla propuesta — SP Seguridad</title>
+  <title>Informe de receptora — SP Seguridad</title>
 
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
   <link rel="stylesheet" href="/css/tokens.css">
   <link rel="stylesheet" href="/css/base.css">
   <link rel="stylesheet" href="/css/components.css">
-  <link rel="stylesheet" href="/ux/propuesta/propuesta.css">
-  <link rel="stylesheet" href="/ux/propuesta/informe.css">
+  <link rel="stylesheet" href="/css/informe-receptora.css">
+  <link rel="stylesheet" href="/css/sp-ui.css">
+  <link rel="icon" type="image/png" sizes="64x64" href="/assets/images/favicon-64.png">
+  <link rel="apple-touch-icon" href="/assets/images/favicon-180.png">
 </head>
 <body>
   <script>
@@ -20,14 +22,13 @@
   </script>
 
   <!--
-    Vista previa de la PLANTILLA COMÚN DE INFORMES (rediseño UX/UI, F1).
-    Lee los datos del informe actual de la receptora (const D en
-    pages/comunicacion-receptoras/<r>/informe.html) y los presenta con una
-    estructura fija. No modifica el informe original.
-    Uso: /ux/propuesta/informe-receptora.html?r=garnet
+    PLANTILLA COMÚN DE INFORMES DE RECEPTORAS. Lee los datos del informe
+    de cada receptora (const D en pages/comunicacion-receptoras/<r>/informe.html)
+    y los presenta con una estructura fija. La página de cada receptora la
+    muestra embebida: informe-receptora.html?r=<id>&embed=1
   -->
   <div id="site-header"
-    data-breadcrumb='[{"label":"Inicio","href":"/index.html"},{"label":"Comunicación Receptoras","href":"/pages/comunicacion-receptoras.html"},{"label":"Plantilla de informe (propuesta)"}]'>
+    data-breadcrumb='[{"label":"Inicio","href":"/index.html"},{"label":"Comunicación Receptoras","href":"/pages/comunicacion-receptoras.html"},{"label":"Informe de receptora"}]'>
   </div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="/js/config.js"></script>
@@ -36,12 +37,13 @@
   <script>window.SP_SECCION_ID = 'comunicacion-receptoras';</script>
   <script src="/js/page-guard.js"></script>
   <script src="/components/header/header.js"></script>
+  <script src="/js/sp-ui.js"></script>
 
   <main class="uxr" role="main">
 
     <header class="uxr-head">
       <div class="uxr-head__text">
-        <p class="uxr-head__kicker">Informe de receptora · Plantilla propuesta</p>
+        <p class="uxr-head__kicker">Informe de receptora</p>
         <h1 class="uxr-head__title" id="r-title">Cargando informe…</h1>
         <p class="uxr-head__meta" id="r-meta"></p>
       </div>
@@ -50,7 +52,7 @@
           <span class="uxr-field__label">Receptora</span>
           <select id="r-select"></select>
         </label>
-        <a class="btn btn--secondary" id="r-original" href="#"><i class="ti ti-external-link" aria-hidden="true"></i> Informe actual</a>
+        <a class="btn btn--secondary" id="r-original" href="#" target="_blank" rel="noopener"><i class="ti ti-external-link" aria-hidden="true"></i> Informe original</a>
         <button type="button" class="btn btn--secondary" id="r-print"><i class="ti ti-printer" aria-hidden="true"></i> Imprimir</button>
       </div>
     </header>
@@ -155,9 +157,9 @@
 
   <footer class="site-footer" role="contentinfo" style="max-width:1120px; margin:0 auto 2rem;">
     <div>SP Seguridad Privada SA &nbsp;&middot;&nbsp; Av. 13 N 716, La Plata &nbsp;&middot;&nbsp; CUIT 30-64256032-4</div>
-    <div>Plantilla propuesta · rediseño UX/UI</div>
+    <div><a href="mailto:ventas@spseguridad.com.ar">ventas@spseguridad.com.ar</a> &nbsp;&middot;&nbsp; <a href="tel:08102224141">0810-222-4141</a></div>
   </footer>
 
-  <script src="/ux/propuesta/informe-receptora.js"></script>
+  <script src="/js/informe-receptora.js"></script>
 </body>
 </html>

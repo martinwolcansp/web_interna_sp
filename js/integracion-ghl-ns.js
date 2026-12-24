@@ -760,7 +760,7 @@ async function reintentarSyncOportunidad(id) {
   if (wrap) wrap.classList.remove('admin-table-wrap--busy');
 
   if (!resultado.ok) {
-    alert(`No se pudo sincronizar con GHL: ${resultado.detail || 'error desconocido'}`);
+    (window.spAviso || window.alert)(`No se pudo sincronizar con GHL: ${resultado.detail || 'error desconocido'}`);
   }
 }
 
@@ -866,13 +866,13 @@ async function borrarContacto(id) {
     ? ` Este contacto tiene ${count} oportunidad(es) cargada(s): se borran junto con él.`
     : '';
 
-  if (!confirm(`¿Borrar el contacto ${nombreContacto(c)}?${advertencia} No se puede deshacer.`)) return;
+  if (!(window.spConfirmar ? await window.spConfirmar(`¿Borrar el contacto ${nombreContacto(c)}?${advertencia} No se puede deshacer.`, { titulo: 'Borrar contacto', aceptar: 'Borrar', peligro: true }) : confirm(`¿Borrar el contacto ${nombreContacto(c)}?${advertencia} No se puede deshacer.`))) return;
 
   const { error } = await window.supabaseClient.from('contacto').delete()
     .eq('id', id).eq('origen_ultimo_cambio', 'local');
 
   if (error) {
-    alert('No se pudo borrar el contacto.');
+    (window.spAviso || window.alert)('No se pudo borrar el contacto.');
     console.error('[integracion-ghl-ns.js] error borrando contacto', error);
     return;
   }
@@ -982,13 +982,13 @@ async function borrarOportunidad(id) {
     ? ' Ya está sincronizada con GHL — esto no la borra allá, sólo acá.'
     : '';
 
-  if (!confirm(`¿Borrar esta oportunidad?${advertencia} No se puede deshacer.`)) return;
+  if (!(window.spConfirmar ? await window.spConfirmar(`¿Borrar esta oportunidad?${advertencia} No se puede deshacer.`, { titulo: 'Borrar oportunidad', aceptar: 'Borrar', peligro: true }) : confirm(`¿Borrar esta oportunidad?${advertencia} No se puede deshacer.`))) return;
 
   const { error } = await window.supabaseClient.from('oportunidad').delete()
     .eq('id', id).eq('origen_ultimo_cambio', 'local');
 
   if (error) {
-    alert('No se pudo borrar la oportunidad.');
+    (window.spAviso || window.alert)('No se pudo borrar la oportunidad.');
     console.error('[integracion-ghl-ns.js] error borrando oportunidad', error);
     return;
   }
@@ -1017,11 +1017,13 @@ async function onSubmitOportunidad(ev) {
   // algo cargado, se confirma: ese ID la marca como "ya existente en GHL"
   // y la sincronización NO la va a crear.
   if (!editingId && ghlIdIngresado) {
-    const seguir = confirm(
+    const textoGhl =
       '¿Esta oportunidad YA existe en GHL con el ID "' + ghlIdIngresado + '"?\n\n' +
       'Aceptar: se guarda con ese ID y NO se crea de nuevo en GHL.\n' +
-      'Cancelar: dejá el campo vacío y guardá de nuevo para que se cree sola en GHL.'
-    );
+      'Cancelar: dejá el campo vacío y guardá de nuevo para que se cree sola en GHL.';
+    const seguir = window.spConfirmar
+      ? await window.spConfirmar(textoGhl, { titulo: 'Oportunidad existente en GHL', aceptar: 'Sí, ya existe' })
+      : confirm(textoGhl);
     if (!seguir) {
       statusEl.textContent = 'Guardado cancelado — vaciá el campo "ID de oportunidad GHL" y volvé a guardar.';
       statusEl.className = 'admin-row-status admin-row-status--error';

@@ -1,6 +1,6 @@
 /* ============================================================
-   informe.css — Plantilla común de informes (vista previa F1)
-   Usa los tokens v2 de propuesta.css (--ux-*).
+   informe-receptora.css — Plantilla común de informes de receptoras
+   Usa los tokens v2 de sp-ui.css (--ux-*).
    Estructura fija: encabezado · indicadores · puntos a revisar ·
    gráficos · tablas · notas. Pensada para pantalla e impresión.
    ============================================================ */
