@@ -245,3 +245,15 @@ input[type="search"], input[type="text"], select {
 /* Indicadores destacados de los informes MKT: conservan su color de estado */
 .kpi-card-feature--win { background: var(--win-bg); border-color: var(--win-border); }
 .kpi-card-feature--total { background: var(--ib-n-25); border-color: var(--ib-n-200); }
+
+/* Indicador destacado de Indicadores por Área (antes: fondo navy y texto
+   blanco). Con la tarjeta blanca de esta capa el texto blanco no se veía:
+   queda blanca con acento a la izquierda y texto oscuro. */
+.kpi-card.kpi-card--destacada {
+  background: var(--ib-n-0);
+  border: 1px solid var(--ib-n-100);
+  border-left: 3px solid var(--ib-red);
+}
+.kpi-card--destacada .kpi-num { color: var(--ib-navy); }
+.kpi-card--destacada .kpi-label { color: var(--ib-n-600); }
+.kpi-card--destacada .kpi-sub { color: var(--ib-n-600); opacity: 1; }
