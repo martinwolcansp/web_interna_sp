@@ -6,11 +6,12 @@
  * cada página:
  *
  *   1. Menú global por grupos, filtrado por los permisos del usuario.
- *   2. Buscador (Ctrl+K o "/"): secciones, páginas internas y fichas.
- *   3. Home agrupado por tema.
- *   4. Aviso en cada receptora con enlace a la plantilla de informe.
+ *   2. Home agrupado por tema.
+ *   3. Diálogo propio y avisos (window.spConfirmar, window.spAviso).
+ *   4. "Saltar al contenido", pendientes de fichas, números en tablas,
+ *      esqueletos de carga, encabezado común y herramientas de tabla.
  */
-(function uxPreview() {
+(function spUi() {
   'use strict';
 
   if (window.__spUi) return;
@@ -46,33 +47,6 @@
       ]
     }
   ];
-
-  // Páginas internas que también encuentra el buscador.
-  const RECEPTORAS = [
-    ['ajax', 'AJAX Traslator Pro'], ['bosch', 'Bosch D6600'], ['dahua', 'Dahua IP IoT'], ['dx', 'DX'],
-    ['electronic1', 'Electronic Line 1'], ['garnet', 'Garnet'], ['hik', 'HIK-IP Receiver Pro'],
-    ['inim', 'INIM'], ['nanocomm', 'Nanocomm'], ['siap', 'SIAip']
-  ];
-  const PAGINAS = [
-    { s: 'mapa-servicios', label: 'Servicios por segmento', donde: 'Mapa de Servicios', href: '/pages/mapa-servicios-catalogo.html' },
-    { s: 'mapa-servicios', label: 'Servicios transversales', donde: 'Mapa de Servicios', href: '/pages/mapa-servicios-transversales.html' },
-    { s: 'mapa-servicios', label: 'Glosario', donde: 'Mapa de Servicios', href: '/pages/mapa-servicios-glosario.html' },
-    { s: 'sector-comunicaciones', label: 'Eje 1 — Unidad de negocio', donde: 'Sector Comunicaciones', href: '/pages/sector-comunicaciones-eje1.html' },
-    { s: 'sector-comunicaciones', label: 'Eje 2 — Procesos', donde: 'Sector Comunicaciones', href: '/pages/sector-comunicaciones-eje2.html' },
-    { s: 'comunicacion-receptoras', label: 'Informe general de receptoras', donde: 'Comunicación Receptoras', href: '/pages/comunicacion-receptoras/general.html' },
-    { s: 'comunicacion-receptoras', label: 'Incomunicados', donde: 'Comunicación Receptoras', href: '/pages/comunicacion-receptoras/incomunicados.html' },
-    { s: 'clientes-activos', label: 'Clientes activos + contactos', donde: 'Clientes activos', href: '/pages/clientes-activos.html#contactos' },
-    { s: 'clientes-activos', label: 'Segmentación de clientes', donde: 'Clientes activos', href: '/pages/clientes-activos.html#segmentacion' },
-    { s: 'clientes-activos', label: 'Análisis de bajas', donde: 'Clientes activos', href: '/pages/clientes-activos.html#bajas' },
-    { s: 'clientes-activos', label: 'Consultas sin compra', donde: 'Clientes activos', href: '/pages/clientes-activos.html#sin-compra' },
-    { s: 'indicadores-area', label: 'Indicadores de Posventa', donde: 'Indicadores por Área', href: '/pages/indicadores-area/area.html?id=posventa' },
-    { s: 'indicadores-area', label: 'Indicadores de Instalaciones', donde: 'Indicadores por Área', href: '/pages/indicadores-area/area.html?id=instalaciones' },
-    { s: 'indicadores-area', label: 'Indicadores de Servicio Técnico', donde: 'Indicadores por Área', href: '/pages/indicadores-area/area.html?id=servicio-tecnico' },
-    { s: 'indicadores-area', label: 'Indicadores de Ampliaciones', donde: 'Indicadores por Área', href: '/pages/indicadores-area/area.html?id=ampliaciones' }
-  ].concat(RECEPTORAS.map(([id, nombre]) => ({
-    s: 'comunicacion-receptoras', label: 'Receptora ' + nombre, donde: 'Comunicación Receptoras',
-    href: '/pages/comunicacion-receptoras/' + id + '.html'
-  })));
 
   // Mosaicos del home que no están en el menú (próximamente).
   const HOME_PROXIMAMENTE = 'Próximamente';
@@ -111,19 +85,6 @@
   }
   const puedeVer = (permisos, s) => permisos === 'todas' || (permisos instanceof Set && permisos.has(s));
 
-  // ── Recientes ─────────────────────────────────────────────────────
-  const CLAVE_RECIENTES = 'sp-ux-recientes';
-  function registrarVisita() {
-    const ruta = location.pathname;
-    if (ruta === '/' || ruta.endsWith('/index.html') || ruta.startsWith('/ux/')) return;
-    const titulo = (document.title || '').split(' — ')[0].split(' | ')[0].trim();
-    if (!titulo) return;
-    const url = ruta + location.search + location.hash;
-    const lista = leerLS(CLAVE_RECIENTES, []).filter(r => r.u !== url);
-    lista.unshift({ t: titulo, u: url, f: Date.now() });
-    guardarLS(CLAVE_RECIENTES, lista.slice(0, 8));
-  }
-
   // ── 1. Menú global ────────────────────────────────────────────────
   function grupoActivo() {
     const ruta = location.pathname;
@@ -160,9 +121,6 @@
                 </a>`).join('')}
             </div>
           </div>`).join('')}
-        <button type="button" class="uxp-search-btn" aria-label="Buscar en el portal">
-          <i class="ti ti-search" aria-hidden="true"></i><span>Buscar…</span><kbd>Ctrl K</kbd>
-        </button>
       </div>`;
     header.insertAdjacentElement('afterend', nav);
 
@@ -193,7 +151,6 @@
     });
     document.addEventListener('click', () => cerrarTodos(null));
 
-    nav.querySelector('.uxp-search-btn').addEventListener('click', abrirBuscador);
 
     // Filtrar por permisos
     cargarPermisos().then(permisos => {
@@ -210,115 +167,8 @@
     });
   }
 
-  // ── 2. Buscador ───────────────────────────────────────────────────
-  let dialogo = null;
-  let indice = null;
-
-  async function armarIndice() {
-    if (indice) return indice;
-    const permisos = await cargarPermisos();
-    const lista = [];
-    GRUPOS.forEach(g => g.items.forEach(it => {
-      if (puedeVer(permisos, it.s)) lista.push({ tipo: 'Sección', label: it.label, donde: g.label, href: it.href, icon: it.icon });
-    }));
-    PAGINAS.forEach(p => {
-      if (puedeVer(permisos, p.s)) lista.push({ tipo: 'Página', label: p.label, donde: p.donde, href: p.href, icon: 'ti-file' });
-    });
-    if (permisos !== null && window.supabaseClient) {
-      try {
-        const { data } = await window.supabaseClient.from('fichas').select('id, nombre, seccion_id').order('nombre');
-        (data || []).forEach(f => {
-          const href = f.seccion_id === 'mapa-servicios'
-            ? '/pages/mapa-servicios-catalogo.html#ficha=' + encodeURIComponent(f.id)
-            : '/pages/sector-comunicaciones.html';
-          lista.push({ tipo: 'Ficha', label: f.nombre, donde: f.seccion_id === 'mapa-servicios' ? 'Mapa de Servicios' : 'Sector Comunicaciones', href, icon: 'ti-file-text' });
-        });
-      } catch (e) { /* sin fichas: el resto del índice sirve igual */ }
-    }
-    if (permisos !== null && window.supabaseClient) {
-      try {
-        const { data } = await window.supabaseClient.rpc('fn_mis_novedades');
-        (data || []).slice(0, 50).forEach(n => {
-          lista.push({ tipo: 'Novedad', label: n.titulo, donde: n.categoria || 'Pizarra', href: '/pages/novedad.html?id=' + encodeURIComponent(n.id), icon: 'ti-news' });
-        });
-      } catch (e) { /* sin novedades: el resto del índice sirve igual */ }
-    }
-    if (document.querySelector('.auth-admin-link')) {
-      lista.push({ tipo: 'Página', label: 'Panel de administración', donde: 'Administración', href: '/pages/panel-admin.html', icon: 'ti-settings' });
-    }
-    indice = lista.map(x => Object.assign(x, { _n: norm(x.label + ' ' + x.donde) }));
-    return indice;
-  }
-
-  function armarDialogo() {
-    dialogo = document.createElement('dialog');
-    dialogo.className = 'uxp-search';
-    dialogo.setAttribute('aria-label', 'Buscar en el portal');
-    dialogo.innerHTML = `
-      <div class="uxp-search__box">
-        <i class="ti ti-search" aria-hidden="true"></i>
-        <input type="search" class="uxp-search__input" placeholder="Buscar secciones, informes, fichas…" autocomplete="off" aria-label="Buscar">
-        <kbd>Esc</kbd>
-      </div>
-      <ul class="uxp-search__results" role="listbox"></ul>
-      <p class="uxp-search__hint">↑ ↓ para moverse · Enter para abrir</p>`;
-    document.body.appendChild(dialogo);
-
-    const input = dialogo.querySelector('input');
-    const ul = dialogo.querySelector('ul');
-    let sel = 0;
-    let actuales = [];
-
-    function pintar() {
-      const q = norm(input.value.trim());
-      const terminos = q.split(/\s+/).filter(Boolean);
-      actuales = (indice || []).filter(x => terminos.every(t => x._n.includes(t)));
-      if (!q) {
-        const recientes = leerLS(CLAVE_RECIENTES, []).slice(0, 5).map(r => ({ tipo: 'Reciente', label: r.t, donde: '', href: r.u, icon: 'ti-history' }));
-        actuales = recientes.concat(actuales.filter(x => x.tipo === 'Sección'));
-      }
-      actuales = actuales.slice(0, 12);
-      sel = Math.min(sel, Math.max(actuales.length - 1, 0));
-      ul.innerHTML = actuales.length
-        ? actuales.map((x, i) => `
-          <li role="option" aria-selected="${i === sel}" class="uxp-search__item${i === sel ? ' is-sel' : ''}" data-i="${i}">
-            <i class="ti ${x.icon}" aria-hidden="true"></i>
-            <span class="uxp-search__label">${esc(x.label)}</span>
-            <span class="uxp-search__meta">${esc(x.donde ? x.tipo + ' · ' + x.donde : x.tipo)}</span>
-          </li>`).join('')
-        : `<li class="uxp-search__empty">Sin resultados para “${esc(input.value)}”.</li>`;
-    }
-    function ir(i) { const x = actuales[i]; if (x) location.href = x.href; }
-
-    input.addEventListener('input', () => { sel = 0; pintar(); });
-    input.addEventListener('keydown', ev => {
-      if (ev.key === 'ArrowDown') { ev.preventDefault(); sel = Math.min(sel + 1, actuales.length - 1); pintar(); }
-      if (ev.key === 'ArrowUp') { ev.preventDefault(); sel = Math.max(sel - 1, 0); pintar(); }
-      if (ev.key === 'Enter') { ev.preventDefault(); ir(sel); }
-      // En un campo de búsqueda, Escape solo borraría el texto: cierra el buscador
-      if (ev.key === 'Escape') { ev.preventDefault(); dialogo.close(); }
-    });
-    ul.addEventListener('click', ev => { const li = ev.target.closest('[data-i]'); if (li) ir(Number(li.dataset.i)); });
-    dialogo.addEventListener('click', ev => { if (ev.target === dialogo) dialogo.close(); });
-    dialogo._pintar = pintar;
-  }
-
-  async function abrirBuscador() {
-    if (!dialogo) armarDialogo();
-    dialogo.showModal();
-    const input = dialogo.querySelector('input');
-    input.value = '';
-    dialogo.querySelector('ul').innerHTML = '<li class="uxp-search__empty">Cargando…</li>';
-    input.focus();
-    await armarIndice();
-    dialogo._pintar();
-  }
-
   document.addEventListener('keydown', ev => {
-    const enCampo = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement && document.activeElement.tagName) || (document.activeElement && document.activeElement.isContentEditable);
-    if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'k') { ev.preventDefault(); abrirBuscador(); }
-    else if (ev.key === '/' && !enCampo) { ev.preventDefault(); abrirBuscador(); }
-    else if (ev.key === 'Escape') {
+    if (ev.key === 'Escape') {
       // Cierra el panel de historial de versiones (Mapa de Servicios, fichas)
       document.querySelectorAll('.version-selector__dropdown.is-open').forEach(d => {
         d.classList.remove('is-open');
@@ -328,15 +178,7 @@
     }
   });
 
-  // Abrir una ficha desde el buscador (#ficha=<id> en el catálogo)
-  function abrirFichaDesdeHash() {
-    const m = location.hash.match(/^#ficha=(.+)$/);
-    if (!m || typeof window.openFicha !== 'function') return;
-    const id = decodeURIComponent(m[1]);
-    Promise.resolve(window.SP_FICHAS_READY).then(() => window.openFicha(id)).catch(() => {});
-  }
-
-  // ── 3. Home agrupado + recientes ──────────────────────────────────
+  // ── 2. Home agrupado ──────────────────────────────────
   function agruparHome() {
     const wrap = document.getElementById('mosaicos-wrap');
     const gridOriginal = wrap && wrap.querySelector('.home-grid');
@@ -702,13 +544,11 @@
   // página contenedora. Sí quedan disponibles el diálogo y los avisos.
   if (window.top !== window.self) { alCargar(vigilarContenido); return; }
 
-  registrarVisita();
   cuandoHayHeader(armarMenu);
   alCargar(() => {
     saltarAlContenido();
     encabezadoComun();
     agruparHome();
-    abrirFichaDesdeHash();
     vigilarContenido();
     marcarEditor();
   });
