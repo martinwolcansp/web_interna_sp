@@ -77,7 +77,7 @@ def correr(modo, desde=None, hasta=None):
     sinc = transacciones.crear_sincronizacion(token, modo, desde, hasta, config.DATOS_BOT_EMAIL)
     if not sinc:
         sys.exit("Ya hay una carga de presupuestos y OV en curso.")
-    r = transacciones.ejecutar(token, modo, desde, hasta, sinc_id=sinc["id"], marca=marca)
+    r = transacciones.ejecutar(token, modo, desde, hasta, sinc_id=sinc["id"], marca=marca, renovar_token=token_bot)
     print("Detalle:", r["detalle"])
 
 
