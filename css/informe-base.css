@@ -1,0 +1,247 @@
+/* ============================================================
+   informe-base.css — Capa común para los informes embebidos
+   (iframes de Comunicación Receptoras, Indicadores por Área,
+   Clientes activos e Informes MKT).
+
+   Estos informes tienen estructura y CSS propios. Esta hoja se
+   carga AL FINAL de cada uno y les da el mismo aspecto que el
+   resto del sitio: IBM Plex, paleta navy/azul, tarjetas,
+   indicadores, tablas, pestañas e impresión. No cambia datos ni
+   lógica de ningún informe.
+
+   Hay dos familias de informes y se remapean sus variables:
+   - "SP": --navy, --ink, --second, --rule, --light-fill, --page…
+     (indicadores, informes MKT, clientes activos)
+   - "Receptoras": --bg, --surface, --border, --ink-2, --muted…
+     (informe general, incomunicados, AJAX, versiones de agosto)
+
+   Un informe nuevo tiene que enlazar esta hoja al final del <head>:
+   <link rel="stylesheet" href="/css/informe-base.css">
+   ============================================================ */
+
+@font-face { font-family: 'IBM Plex Sans'; font-style: normal; font-weight: 400; font-display: swap; src: url('/assets/fonts/ibm-plex/IBMPlexSans-Regular.woff2') format('woff2'); }
+@font-face { font-family: 'IBM Plex Sans'; font-style: italic; font-weight: 400; font-display: swap; src: url('/assets/fonts/ibm-plex/IBMPlexSans-Italic.woff2') format('woff2'); }
+@font-face { font-family: 'IBM Plex Sans'; font-style: normal; font-weight: 500; font-display: swap; src: url('/assets/fonts/ibm-plex/IBMPlexSans-Medium.woff2') format('woff2'); }
+@font-face { font-family: 'IBM Plex Sans'; font-style: normal; font-weight: 600; font-display: swap; src: url('/assets/fonts/ibm-plex/IBMPlexSans-SemiBold.woff2') format('woff2'); }
+@font-face { font-family: 'IBM Plex Sans'; font-style: normal; font-weight: 700; font-display: swap; src: url('/assets/fonts/ibm-plex/IBMPlexSans-Bold.woff2') format('woff2'); }
+@font-face { font-family: 'IBM Plex Mono'; font-style: normal; font-weight: 400; font-display: swap; src: url('/assets/fonts/ibm-plex/IBMPlexMono-Regular.woff2') format('woff2'); }
+@font-face { font-family: 'IBM Plex Mono'; font-style: normal; font-weight: 500; font-display: swap; src: url('/assets/fonts/ibm-plex/IBMPlexMono-Medium.woff2') format('woff2'); }
+@font-face { font-family: 'IBM Plex Mono'; font-style: normal; font-weight: 600; font-display: swap; src: url('/assets/fonts/ibm-plex/IBMPlexMono-SemiBold.woff2') format('woff2'); }
+
+:root {
+  /* Tokens v2 (mismos valores que css/sp-ui.css) */
+  --ib-navy: #0c2340;
+  --ib-blue: #185fa5;
+  --ib-blue-tint: #eaf2fb;
+  --ib-red: #d7191f;
+  --ib-n-0: #ffffff;
+  --ib-n-25: #f6f7f9;
+  --ib-n-50: #eef1f5;
+  --ib-n-100: #e1e6ed;
+  --ib-n-200: #c9d1dc;
+  --ib-n-400: #8b95a7;
+  --ib-n-600: #536076;
+  --ib-n-800: #26324a;
+  --ib-ok: #1d6b45;
+  --ib-ok-tint: #e6f3ec;
+  --ib-warn: #845400;
+  --ib-warn-tint: #fbf0d9;
+  --ib-error: #b3161c;
+  --ib-error-tint: #fcebea;
+  --ib-font: 'IBM Plex Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --ib-mono: 'IBM Plex Mono', ui-monospace, Consolas, monospace;
+
+  /* Familia "SP" */
+  --navy: var(--ib-navy);
+  --navy-solid: var(--ib-navy);
+  --ink: var(--ib-n-800);
+  --second: var(--ib-n-600);
+  --rule: var(--ib-n-100);
+  --light-fill: var(--ib-n-25);
+  --blue: var(--ib-blue);
+  --page: var(--ib-n-25);
+  --win-bg: var(--ib-ok-tint);
+  --win-border: #bfe0cc;
+  --win-text: var(--ib-ok);
+  --warn-bg: var(--ib-warn-tint);
+  --bad: var(--ib-error);
+  --total-border: var(--ib-n-200);
+
+  /* Familia "Receptoras" */
+  --bg: var(--ib-n-25);
+  --surface: var(--ib-n-0);
+  --surface-2: var(--ib-n-25);
+  --border: var(--ib-n-100);
+  --border-soft: var(--ib-n-50);
+  --ink-2: var(--ib-n-600);
+  --muted: var(--ib-n-600);
+  --text: var(--ib-n-800);
+  --text-muted: var(--ib-n-600);
+  --text-faint: var(--ib-n-400);
+  --navy-2: #163459;
+  --accent: var(--ib-blue);
+  --accent-soft: var(--ib-blue-tint);
+  --good: var(--ib-ok);
+  --warning: var(--ib-warn);
+  --critical: var(--ib-error);
+  --good-bg: var(--ib-ok-tint);
+  --warning-bg: var(--ib-warn-tint);
+  --critical-bg: var(--ib-error-tint);
+  --shadow: none;
+}
+
+html body {
+  font-family: var(--ib-font);
+  color: var(--ib-n-800);
+  background: var(--ib-n-25);
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+}
+.mono, code, kbd, .ns-code { font-family: var(--ib-mono); }
+h1, h2, h3, h4 { font-family: var(--ib-font); color: var(--ib-navy); letter-spacing: -0.01em; }
+h1 { font-weight: 600; }
+a { color: var(--ib-blue); }
+
+/* ── Encabezados oscuros → claros, como el resto del sitio ── */
+.console,
+header.top {
+  --on-navy: var(--ib-navy);
+  --on-navy-muted: var(--ib-n-600);
+  background: var(--ib-n-0) !important;
+  color: var(--ib-navy) !important;
+  border: 1px solid var(--ib-n-100);
+  border-left: 3px solid var(--ib-red);
+  border-radius: 10px;
+  box-shadow: none;
+}
+.console .kpi,
+header.top .kpi {
+  background: var(--ib-n-25) !important;
+  border: 1px solid var(--ib-n-100) !important;
+  color: var(--ib-navy);
+}
+
+/* ── Sin mayúsculas sostenidas en etiquetas y encabezados ── */
+.eyebrow,
+.kpi-label,
+.kpi .label,
+.kpi-label *,
+thead th,
+.data-table th,
+.detail-stat .k,
+header.report-header .eyebrow,
+.upd-hero-label,
+.section-head,
+.filtros-titulo {
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+}
+.eyebrow { font-size: 13px; font-weight: 500; }
+
+/* ── Indicadores ── */
+.kpi,
+.kpi-card {
+  background: var(--ib-n-0);
+  border: 1px solid var(--ib-n-100);
+  border-top-width: 1px;
+  border-radius: 10px;
+  box-shadow: none;
+}
+.kpi-card { border-top: 1px solid var(--ib-n-100); }
+.kpi-value,
+.kpi-num,
+.kpi .value {
+  font-family: var(--ib-font);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--ib-navy);
+}
+.kpi-label { font-size: 13px; font-weight: 500; color: var(--ib-n-600); }
+
+/* ── Tarjetas y bloques ── */
+.card,
+.bloque,
+.chart-wrap,
+.donut-block,
+.links-card,
+main.report-main {
+  border-color: var(--ib-n-100);
+  border-radius: 10px;
+  box-shadow: none;
+}
+.note-box,
+.bloque-nota,
+.aviso-acceso {
+  border: 1px solid var(--ib-n-100);
+  border-left: 3px solid var(--ib-blue);
+  border-radius: 6px;
+  background: var(--ib-n-0);
+}
+.note-box--warn { border-left-color: #c98a00; background: var(--ib-warn-tint); }
+
+/* ── Tablas ── */
+table { font-variant-numeric: tabular-nums; }
+thead th,
+.data-table th {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ib-n-600);
+  background: var(--ib-n-25);
+  border-bottom: 1px solid var(--ib-n-100);
+}
+.data-table td,
+tbody td { border-bottom-color: var(--ib-n-50); }
+tbody tr:hover td { background: var(--ib-n-25); }
+
+/* ── Pestañas internas: subrayadas, como en el sitio ── */
+.tab-btn {
+  border: 0 !important;
+  border-bottom: 2px solid transparent !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: var(--ib-n-600);
+  font-family: var(--ib-font);
+  font-weight: 500;
+}
+.tab-btn:hover { color: var(--ib-navy); border-bottom-color: var(--ib-n-200) !important; }
+.tab-btn.active,
+.tab-btn.is-active,
+.tab-btn[aria-selected="true"] {
+  color: var(--ib-navy);
+  font-weight: 600;
+  border-bottom-color: var(--ib-red) !important;
+}
+
+/* ── Botones y controles ── */
+button, input, select, textarea { font-family: var(--ib-font); }
+.btn, .upd-btn, .explorer-btn, .com-btn, .toggle-btn {
+  border-radius: 6px;
+  text-transform: none;
+  letter-spacing: 0;
+}
+input[type="search"], input[type="text"], select {
+  border-color: var(--ib-n-200);
+  border-radius: 6px;
+}
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--ib-blue);
+}
+
+/* ── Pie ── */
+.site-footer { border: 0; border-top: 1px solid var(--ib-n-100); border-radius: 0; background: transparent; box-shadow: none; }
+
+/* ── Impresión común ── */
+@media print {
+  html body { background: #fff; }
+  .upd-bar, .upd-btn, .explorer-bar, .filtros, .controls, .pagination, button, .tab-btn:not(.active) { display: none !important; }
+  .card, .kpi, .kpi-card, .bloque, .chart-wrap, .donut-block { break-inside: avoid; }
+  .table-scroll, .pivot-scroll, .com-scroll { max-height: none !important; overflow: visible !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
+
+/* Indicadores destacados de los informes MKT: conservan su color de estado */
+.kpi-card-feature--win { background: var(--win-bg); border-color: var(--win-border); }
+.kpi-card-feature--total { background: var(--ib-n-25); border-color: var(--ib-n-200); }
