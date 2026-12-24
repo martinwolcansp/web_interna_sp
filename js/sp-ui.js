@@ -7,7 +7,7 @@
  *
  *   1. Menú global por grupos, filtrado por los permisos del usuario.
  *   2. Buscador (Ctrl+K o "/"): secciones, páginas internas y fichas.
- *   3. Home agrupado por tema + "Visitados recientemente".
+ *   3. Home agrupado por tema.
  *   4. Aviso en cada receptora con enlace a la plantilla de informe.
  */
 (function uxPreview() {
@@ -365,13 +365,9 @@
 
     // home.js oculta los mosaicos sin permiso con style.display: un grupo
     // sin mosaicos visibles se oculta entero.
-    const actualizar = () => {
-      bloques.forEach(b => {
-        b.cards.forEach(c => { if (c.parentElement) c.parentElement.hidden = c.style.display === 'none'; });
-        b.el.hidden = !b.cards.some(c => c.style.display !== 'none');
-      });
-      pintarParaVos();
-    };
+    const actualizar = () => bloques.forEach(b => {
+      b.el.hidden = !b.cards.some(c => c.style.display !== 'none');
+    });
     const obs = new MutationObserver(actualizar);
     bloques.forEach(b => b.cards.forEach(c => obs.observe(c, { attributes: true, attributeFilter: ['style'] })));
     actualizar();
@@ -382,98 +378,8 @@
     el.className = 'uxp-home-group';
     el.innerHTML = `<h2 class="uxp-home-group__title">${esc(label)}</h2><div class="home-grid"></div>`;
     const grid = el.querySelector('.home-grid');
-    cards.forEach(c => grid.appendChild(envolverConFijar(c)));
+    cards.forEach(c => grid.appendChild(c));
     return { el, cards };
-  }
-
-  // Cada mosaico va dentro de un contenedor con un botón "Fijar" al lado
-  // (un botón no puede ir dentro del enlace del mosaico).
-  const CLAVE_FIJADOS = 'sp-fijados';
-  function envolverConFijar(card) {
-    const id = card.dataset.seccionId;
-    const wrap = document.createElement('div');
-    wrap.className = 'sp-card-wrap';
-    card.parentNode && card.parentNode.removeChild(card);
-    wrap.appendChild(card);
-    if (!id || card.classList.contains('home-card--disabled')) return wrap;
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'sp-fijar';
-    const pintar = () => {
-      const fijado = leerLS(CLAVE_FIJADOS, []).includes(id);
-      btn.setAttribute('aria-pressed', String(fijado));
-      btn.setAttribute('aria-label', (fijado ? 'Quitar de fijados: ' : 'Fijar: ') + (card.querySelector('.home-card__name') || {}).textContent);
-      btn.title = fijado ? 'Quitar de fijados' : 'Fijar en "Para vos"';
-      btn.innerHTML = `<i class="ti ${fijado ? 'ti-pin-filled' : 'ti-pin'}" aria-hidden="true"></i>`;
-    };
-    btn.addEventListener('click', () => {
-      const lista = leerLS(CLAVE_FIJADOS, []);
-      const i = lista.indexOf(id);
-      if (i >= 0) lista.splice(i, 1); else lista.push(id);
-      guardarLS(CLAVE_FIJADOS, lista);
-      pintar();
-      pintarParaVos();
-    });
-    pintar();
-    wrap.appendChild(btn);
-    return wrap;
-  }
-
-  // "Para vos": novedades sin leer, accesos fijados y visitados recientes.
-  let paraVos = null;
-  let novedadesSinLeer = null;
-
-  function armarParaVos() {
-    const hero = document.querySelector('.home-hero');
-    if (!hero || document.querySelector('.sp-paravos')) return;
-    paraVos = document.createElement('section');
-    paraVos.className = 'sp-paravos';
-    paraVos.setAttribute('aria-labelledby', 'sp-paravos-titulo');
-    hero.insertAdjacentElement('afterend', paraVos);
-    cargarPermisos().then(async p => {
-      if (p === null) { paraVos.hidden = true; return; }
-      try {
-        const { data } = await window.supabaseClient.rpc('fn_mis_novedades');
-        novedadesSinLeer = (data || []).filter(n => !n.leida);
-      } catch (e) { novedadesSinLeer = []; }
-      pintarParaVos();
-    });
-    pintarParaVos();
-  }
-
-  function pintarParaVos() {
-    if (!paraVos) return;
-    const fijados = leerLS(CLAVE_FIJADOS, [])
-      .map(id => document.querySelector(`.home-card[data-seccion-id="${id}"]`))
-      .filter(c => c && c.style.display !== 'none');
-    const recientes = leerLS(CLAVE_RECIENTES, []).slice(0, 6);
-    const sinLeer = novedadesSinLeer || [];
-
-    const bloqueNovedades = sinLeer.length ? `
-      <div class="sp-paravos__col">
-        <h3 class="sp-paravos__label">Novedades sin leer <span class="sp-badge">${sinLeer.length}</span></h3>
-        <ul class="sp-paravos__news">${sinLeer.slice(0, 3).map(n => `
-          <li><a href="/pages/novedad.html?id=${encodeURIComponent(n.id)}">${esc(n.titulo)}</a></li>`).join('')}
-        </ul>
-        ${sinLeer.length > 3 ? '<a class="sp-paravos__more" href="#pizarra-section">Ver todas en la pizarra</a>' : ''}
-      </div>` : '';
-    const chips = (lista, icon) => lista.map(x => `<a class="uxp-chip" href="${esc(x.u)}"><i class="ti ${icon}" aria-hidden="true"></i>${esc(x.t)}</a>`).join('');
-    const bloqueFijados = `
-      <div class="sp-paravos__col">
-        <h3 class="sp-paravos__label">Fijados</h3>
-        ${fijados.length
-          ? `<div class="uxp-recientes__list">${chips(fijados.map(c => ({ u: c.getAttribute('href'), t: (c.querySelector('.home-card__name') || {}).textContent })), 'ti-pin-filled')}</div>`
-          : '<p class="uxp-recientes__empty">Usá el ícono de pin de cada sección para tenerla acá.</p>'}
-      </div>`;
-    const bloqueRecientes = `
-      <div class="sp-paravos__col">
-        <h3 class="sp-paravos__label">Visitados recientemente</h3>
-        ${recientes.length
-          ? `<div class="uxp-recientes__list">${chips(recientes, 'ti-history')}</div>`
-          : '<p class="uxp-recientes__empty">Las páginas que visites van a aparecer acá.</p>'}
-      </div>`;
-    paraVos.innerHTML = `<h2 class="uxp-home-group__title" id="sp-paravos-titulo">Para vos</h2>
-      <div class="sp-paravos__grid">${bloqueNovedades}${bloqueFijados}${bloqueRecientes}</div>`;
   }
 
   // ── 5. Diálogo propio y avisos (reemplazan alert y confirm) ────────
@@ -608,12 +514,162 @@
         marcarPendientes(main);
         marcarNumeros(main);
         marcarCargas(main);
+        mejorarTablas(main);
       } finally {
         obs.observe(main, { childList: true, subtree: true, characterData: true });
       }
     };
     const obs = new MutationObserver(() => { if (!pendiente) pendiente = setTimeout(revisar, 150); });
     revisar();
+  }
+
+  // ── 8. Encabezado común: fecha de actualización y acciones ────────
+  // Debajo del título de cada página: "Actualizado el …", "Copiar enlace"
+  // e "Imprimir". La fecha sale de <meta name="sp-actualizado"
+  // content="AAAA-MM-DD"> en el <head> de la página; si no está, no se
+  // muestra (la fecha del archivo en el servidor es la del despliegue, no
+  // la del contenido).
+  function encabezadoComun() {
+    const main = contenedorPrincipal();
+    if (!main || main.classList.contains('home-wrap') || main.querySelector('.sp-page-meta')) return;
+    if (document.getElementById('app-ficha')) return; // las fichas ya muestran versión y fecha
+    const intro = main.querySelector('.proc-intro, .ind-intro, .cr-intro, .admin-page-header, .org-section__header, .informes-mkt-intro');
+    const h1 = intro ? null : main.querySelector('h1');
+    const destino = intro || (h1 && h1.parentElement);
+    if (!destino) return;
+
+    const meta = document.createElement('div');
+    meta.className = 'sp-page-meta';
+    const metaFecha = document.querySelector('meta[name="sp-actualizado"]');
+    const m = metaFecha && /^(\d{4})-(\d{2})-(\d{2})$/.exec(metaFecha.content || '');
+    const mod = m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : null;
+    const fechaValida = !!mod && !isNaN(mod);
+    meta.innerHTML = `
+      ${fechaValida ? `<span class="sp-page-meta__fecha"><i class="ti ti-clock" aria-hidden="true"></i> Actualizado el ${mod.toLocaleDateString('es-AR')}</span>` : ''}
+      <span class="sp-page-meta__acciones">
+        <button type="button" class="sp-link-btn" data-accion="copiar"><i class="ti ti-link" aria-hidden="true"></i> Copiar enlace</button>
+        <button type="button" class="sp-link-btn" data-accion="imprimir"><i class="ti ti-printer" aria-hidden="true"></i> Imprimir</button>
+      </span>`;
+    meta.addEventListener('click', async ev => {
+      const b = ev.target.closest('[data-accion]');
+      if (!b) return;
+      if (b.dataset.accion === 'imprimir') { window.print(); return; }
+      try {
+        await navigator.clipboard.writeText(location.href);
+        spAviso('Enlace copiado.', 'ok');
+      } catch (e) {
+        spAviso('No se pudo copiar el enlace. Copialo desde la barra de direcciones.', 'error');
+      }
+    });
+    if (h1 && !intro) h1.insertAdjacentElement('afterend', meta);
+    else destino.appendChild(meta);
+  }
+
+  // ── 9. Tablas: buscar, ordenar y exportar ─────────────────────────
+  // Se suma a las tablas de solo lectura con 8 filas o más. No toca
+  // tablas con campos editables ni con celdas combinadas, ni las que ya
+  // tienen herramientas propias (plantilla de informes).
+  const MIN_FILAS = 8;
+  const numeroDe = t => {
+    const limpio = String(t).replace(/[^\d,.\-−]/g, '').replace('−', '-');
+    if (!/\d/.test(limpio)) return null;
+    const n = Number(limpio.replace(/\./g, '').replace(',', '.'));
+    return isNaN(n) ? null : n;
+  };
+
+  function mejorarTablas(raiz) {
+    raiz.querySelectorAll('table').forEach(tabla => {
+      if (tabla.dataset.spTabla || tabla.closest('.uxr, .sp-sin-herramientas')) return;
+      const thead = tabla.tHead, tbody = tabla.tBodies[0];
+      if (!thead || !tbody) return;
+      const filas = [...tbody.rows];
+      if (filas.length < MIN_FILAS) return;
+      if (tbody.querySelector('input, select, textarea, button, [rowspan], [colspan]')) return;
+      const cab = thead.rows[thead.rows.length - 1];
+      if (!cab || cab.querySelector('[colspan]')) return;
+      tabla.dataset.spTabla = '1';
+
+      const barra = document.createElement('div');
+      barra.className = 'sp-table-tools';
+      barra.innerHTML = `
+        <label class="sp-table-tools__buscar">
+          <i class="ti ti-search" aria-hidden="true"></i>
+          <input type="search" placeholder="Buscar en la tabla" aria-label="Buscar en la tabla">
+        </label>
+        <span class="sp-table-tools__count" aria-live="polite"></span>
+        <button type="button" class="sp-link-btn"><i class="ti ti-download" aria-hidden="true"></i> Exportar CSV</button>`;
+      const ancla = tabla.parentElement && /scroll|wrap/i.test(tabla.parentElement.className) ? tabla.parentElement : tabla;
+      ancla.insertAdjacentElement('beforebegin', barra);
+      const input = barra.querySelector('input');
+      const contador = barra.querySelector('.sp-table-tools__count');
+
+      const filtrar = () => {
+        const q = norm(input.value.trim());
+        let visibles = 0;
+        const actuales = [...tbody.rows];
+        actuales.forEach(tr => {
+          const ok = !q || norm(tr.textContent).includes(q);
+          tr.hidden = !ok;
+          if (ok) visibles++;
+        });
+        contador.textContent = q ? `${visibles} de ${actuales.length} filas` : `${actuales.length} filas`;
+        let vacio = tbody.querySelector('.sp-tabla-vacia');
+        if (q && !visibles) {
+          if (!vacio) {
+            vacio = tbody.insertRow();
+            vacio.className = 'sp-tabla-vacia';
+            const td = vacio.insertCell();
+            td.colSpan = cab.cells.length;
+            td.textContent = 'Ninguna fila coincide con la búsqueda.';
+          }
+          vacio.hidden = false;
+        } else if (vacio) vacio.remove();
+      };
+      input.addEventListener('input', filtrar);
+
+      [...cab.cells].forEach((th, col) => {
+        if (!th.textContent.trim()) return;
+        th.classList.add('sp-th-orden');
+        th.tabIndex = 0;
+        th.setAttribute('aria-sort', 'none');
+        const ordenar = () => {
+          const asc = th.getAttribute('aria-sort') !== 'ascending';
+          [...cab.cells].forEach(c => c.hasAttribute('aria-sort') && c.setAttribute('aria-sort', 'none'));
+          th.setAttribute('aria-sort', asc ? 'ascending' : 'descending');
+          const rows = [...tbody.rows].filter(r => !r.classList.contains('sp-tabla-vacia'));
+          const val = r => (r.cells[col] ? r.cells[col].textContent.trim() : '');
+          const numericas = rows.every(r => !val(r) || numeroDe(val(r)) !== null);
+          rows.sort((a, b) => {
+            const va = val(a), vb = val(b);
+            const d = numericas ? (numeroDe(va) || 0) - (numeroDe(vb) || 0) : va.localeCompare(vb, 'es', { numeric: true });
+            return asc ? d : -d;
+          });
+          rows.forEach(r => tbody.appendChild(r));
+        };
+        th.addEventListener('click', ordenar);
+        th.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); ordenar(); } });
+      });
+
+      barra.querySelector('button').addEventListener('click', () => {
+        const q = v => '"' + String(v).replace(/\s+/g, ' ').trim().replace(/"/g, '""') + '"';
+        const lineas = [[...cab.cells].map(c => q(c.textContent))]
+          .concat([...tbody.rows].filter(r => !r.hidden && !r.classList.contains('sp-tabla-vacia'))
+            .map(r => [...r.cells].map(c => q(c.textContent))));
+        const csv = lineas.map(l => l.join(';')).join('\r\n');
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' }));
+        const titulo = (document.title || 'tabla').split(' — ')[0].toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-');
+        a.download = titulo + '.csv';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      });
+
+      // Si la página vuelve a dibujar las filas, se reaplica la búsqueda
+      new MutationObserver(() => { if (input.value) filtrar(); else contador.textContent = tbody.rows.length + ' filas'; })
+        .observe(tbody, { childList: true });
+      filtrar();
+    });
   }
 
   // Quien puede editar la sección ve los "[A completar]" resaltados;
@@ -650,7 +706,7 @@
   cuandoHayHeader(armarMenu);
   alCargar(() => {
     saltarAlContenido();
-    armarParaVos();
+    encabezadoComun();
     agruparHome();
     abrirFichaDesdeHash();
     vigilarContenido();

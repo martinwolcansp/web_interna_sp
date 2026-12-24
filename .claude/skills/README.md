@@ -34,3 +34,10 @@ Prevalece `sp-intranet-ui` (se crea en la Fase 2) sobre estas reglas de `redesig
 
 No se versiona en el repo (122 MB, scripts Node y un hook de cierre). Quien la quiera:
 `npx skills add Leonxlnx/taste-skill --skill design-taste-frontend -g` (requiere Node 22+).
+
+## Capas del rediseño (para páginas e informes nuevos)
+
+- Páginas del sitio: enlazar `/css/sp-ui.css` al final del `<head>` y `/js/sp-ui.js` después de `components/header/header.js`. Ahí viven el menú, el buscador, el diálogo propio (`window.spConfirmar`), los avisos (`window.spAviso`) y las herramientas de tabla.
+- Informes embebidos (iframes): enlazar `/css/informe-base.css` al final del `<head>`. Un informe de receptora con el formato de datos común (`const D = {...}`) se muestra con `pages/comunicacion-receptoras/informe-receptora.html?r=<id>&embed=1`.
+- No usar `alert()` ni `confirm()`: usar `window.spAviso` y `window.spConfirmar`.
+- Fecha de actualización en el encabezado: agregar `<meta name="sp-actualizado" content="AAAA-MM-DD">` en el `<head>` de la página.
