@@ -9,8 +9,10 @@ Los datos que usan varias áreas se traen con `app/fuentes/` y se guardan en tab
 | Tabla | Fuente | Búsqueda que replica | Áreas |
 |---|---|---|---|
 | `ind_caso_instalacion` | `fuentes/casos.py` | 2560, asignado 133 | posventa, instalaciones |
-| `ind_caso_ov` | `fuentes/ov.py` | 2439 (facturación) | instalaciones |
-| `ind_caso_ov_linea` | `fuentes/ov.py` | 2833 (artículos por caso) | instalaciones |
+| `ind_caso_ov` | `fuentes/ov.py` | 2439 (facturación): desde el 28/12/2026, solo la relación caso–OV y su alcance | instalaciones, ampliaciones, comunicaciones |
+| `ind_caso_ov_linea` | (sin uso desde el 28/12/2026; se borra en la Fase 4) | 2833 (artículos por caso) | — |
+
+**Capa común (Fase 2, entrega 2d):** los datos de cada OV (número, fecha, estado, monto, comodato, unidad comercial, presupuesto y oportunidad) y sus líneas con la clasificación de artículos salen de `ns_transaccion`, `ns_transaccion_linea` y `ns_articulo`, que carga `datos-comunes-api`. Las páginas los leen con las vistas **`v_ind_caso_ov`** y **`v_ind_caso_ov_linea`** (migración `20261228_1100_indicadores_capa_comun.sql`), que tienen las mismas columnas que las tablas anteriores y el mismo permiso. Una OV nueva aparece en las vistas cuando la carga la capa común (corrida de las 16 hs o "Traer cambios").
 
 Cada área actualiza con su propio botón y solo reescribe lo de su alcance. Posventa e Instalaciones traen los mismos casos, así que actualizar cualquiera de las dos refresca `ind_caso_instalacion` para ambas.
 
@@ -132,6 +134,8 @@ Igual que informe-mkt-api: **otra aplicación** del mismo repo.
 - Frequency: `0 16 * * 1-5` si el servidor está en hora de Argentina, `0 19 * * 1-5` si está en UTC.
 
 Necesita un usuario técnico de Supabase (`INDICADORES_BOT_EMAIL` / `INDICADORES_BOT_PASSWORD`) con permiso **editar** en *Indicadores - Posventa*. Puede ser el mismo usuario técnico del Informe MKT.
+
+Antes de las áreas, la corrida le pide a `datos-comunes-api` que traiga los presupuestos y OV modificados (`app/capa_comun.py`, igual que `informe-mkt-api`), con `DATOS_COMUNES_API_URL` = dirección interna de `datos-comunes-api` (`http://<contenedor>:8000`). Para eso el usuario técnico necesita también permiso **editar** en *Datos comunes*. Si falla, las áreas se actualizan igual y la tarea termina con error.
 
 ## Sumar un área
 
