@@ -29,6 +29,8 @@
 #                            propio es "presupuesto")
 #   categoria                custbody_3k_categoria, con la misma regla
 #   titulo                   titulo de la transaccion
+#   oportunidad              nombre de la oportunidad (migracion 20261228_1100,
+#                            entrega 2d: lo muestran las paginas de Indicadores)
 # vigente la calcula la base a partir del estado.
 
 from collections import Counter
@@ -77,6 +79,7 @@ def _sql(condicion, clase_completa):
             t.custbody_3k_comodato                          AS comodato,
             t.custbody_3k_trans_orig_ov                     AS presupuesto_origen_id,
             t.opportunity                                   AS oportunidad_id,
+            BUILTIN.DF(t.opportunity)                       AS oportunidad,
             c.id                                            AS cliente_id,
             NVL(c.companyname, c.altname)                   AS cliente,
             c.custentity_ghl_contact_id                     AS id_cliente_crm,
@@ -140,6 +143,7 @@ def traer_encabezados(condicion, log):
             "tipo_ov": f.get("tipo_ov") if es_ov else None,
             "comodato": _si(f.get("comodato")),
             "oportunidad_id": _int(f.get("oportunidad_id")),
+            "oportunidad": _texto(f.get("oportunidad")),
             "presupuesto_origen_id": _int(f.get("presupuesto_origen_id")) if es_ov else None,
             "cliente_id": _int(f.get("cliente_id")),
             "cliente": f.get("cliente"),
