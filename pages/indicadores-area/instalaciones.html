@@ -2003,8 +2003,8 @@ main.main--cargando { opacity: .35; pointer-events: none; }
     // Tablas comunes: solo el alcance de este informe (casos del asignado 133).
     var res = await Promise.all([
       leerTodo("ind_caso_instalacion", "caso_id,numero,id_inst,fecha_creacion,fecha_inicio_inst,fecha_fin_inst,cliente,nro_cuenta,tecnico,tipo_proyecto,estado_caso,estado_instalacion,tipo_posventa,dias_reales_trabajo,tipo_trabajo,unidad_comercial,categoria,clasificacion_origen", ["caso_id"], [["alcance", ALCANCE]]),
-      leerTodo("ind_caso_ov", "caso_id,ov_id,ov_numero,fecha_ov,estado_ov,oportunidad,monto,es_comodato,unidad_comercial,presupuesto", ["caso_id", "ov_id"], [["alcance", ALCANCE]]),
-      leerTodo("ind_caso_ov_linea", "caso_id,cantidad", ["caso_id", "ov_id", "linea_id"], [["alcance", ALCANCE], ["es_mo", true]]),
+      leerTodo("v_ind_caso_ov", "caso_id,ov_id,ov_numero,fecha_ov,estado_ov,oportunidad,monto,es_comodato,unidad_comercial,presupuesto", ["caso_id", "ov_id"], [["alcance", ALCANCE]]),
+      leerTodo("v_ind_caso_ov_linea", "caso_id,cantidad", ["caso_id", "ov_id", "linea_id"], [["alcance", ALCANCE], ["es_mo", true]]),
     ]);
     // Filtro general del informe (como el Power BI): sin tipo de proyecto o tipos ajenos.
     DATOS.casos = res[0].filter(function (c) { return c.tipo_proyecto && TIPOS_EXCLUIDOS.indexOf(c.tipo_proyecto) < 0; });
@@ -2039,7 +2039,7 @@ main.main--cargando { opacity: .35; pointer-events: none; }
   // Elementos instalados: lineas de OV con es_elemento. Son la mayor parte de los
   // datos del informe, por eso se leen solo al abrir Casos y elementos o Elementos.
   async function cargarElementos() {
-    DATOS.lineasElem = await leerTodo("ind_caso_ov_linea", "caso_id,ov_id,linea_id,articulo,cantidad,subcategoria",
+    DATOS.lineasElem = await leerTodo("v_ind_caso_ov_linea", "caso_id,ov_id,linea_id,articulo,cantidad,subcategoria",
       ["caso_id", "ov_id", "linea_id"], [["alcance", ALCANCE], ["es_elemento", true]]);
     prepararElementos();
     var fechas = DATOS.casos.map(function (c) { return c.fecha_fin_inst; });

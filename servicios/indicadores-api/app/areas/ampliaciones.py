@@ -4,8 +4,8 @@
 # Instalaciones (restlet_Instalaciones_oauth_power_bi + restlet_facturacion_areas_tecnicas)
 # con case_assigned = 232 (Jefe de Instalaciones - Alarmas Ampliaciones):
 #   - Casos            = busqueda 2560 -> tabla comun ind_caso_instalacion
-#   - Facturacion      = busqueda 2439 -> tabla comun ind_caso_ov
-#   - Articulos        = busqueda 2833 -> tabla comun ind_caso_ov_linea
+#   - Facturacion      = busqueda 2439 -> relacion en ind_caso_ov; datos de la capa comun (v_ind_caso_ov)
+#   - Articulos        = busqueda 2833 -> capa comun (v_ind_caso_ov_linea)
 # Las columnas propias del informe (Unidad de Negocio y Tipo Comunicacion de
 # la 2560) salen del presupuesto de origen (app/fuentes/clasificacion.py).
 #
@@ -32,16 +32,17 @@ def actualizar_alcance(token, corrida_id, log, paso, alcance):
 
     paso(f"Consultando casos de {alcance} en NetSuite")
     casos = fuente_casos.traer(log, corrida_id, token, alcance=alcance, cache=cache)
-    paso("Consultando OV y articulos de los casos en NetSuite")
-    ovs, lineas = fuente_ov.traer([c["caso_id"] for c in casos], log, corrida_id, alcance=alcance, cache=cache)
-    if not ovs or not lineas:
-        raise RuntimeError(f"NetSuite devolvio {len(ovs)} OV y {len(lineas)} lineas; "
+    paso("Consultando las OV de los casos en NetSuite")
+    ovs = fuente_ov.traer([c["caso_id"] for c in casos], log, corrida_id, alcance=alcance, cache=cache)
+    if not ovs:
+        raise RuntimeError("NetSuite no devolvio OV de productos para los casos; "
                            "no se actualiza para no dejar el informe vacio.")
 
     paso("Guardando casos")
     fuente_casos.guardar(token, casos, corrida_id, alcance=alcance)
-    paso("Guardando OV y articulos")
-    fuente_ov.guardar(token, ovs, lineas, corrida_id, alcance=alcance)
+    paso("Guardando la relacion caso - OV")
+    fuente_ov.guardar(token, ovs, corrida_id, alcance=alcance)
+    lineas, elementos = fuente_ov.resumen_lineas(token, alcance, log)
 
     sin_ov = len({c["caso_id"] for c in casos} - {o["caso_id"] for o in ovs})
     if sin_ov:
@@ -54,8 +55,8 @@ def actualizar_alcance(token, corrida_id, log, paso, alcance):
         "casos": len(casos),
         "trabajos": len({c["id_inst"] for c in casos if c["id_inst"]}),
         "ov": len(ovs),
-        "lineas": len(lineas),
-        "elementos": round(sum(l["cantidad"] or 0 for l in lineas if l["es_elemento"])),
+        "lineas": lineas,
+        "elementos": elementos,
     }
     return stats, advertencias
 

@@ -15,7 +15,7 @@ import logging
 import sys
 import time
 
-from app import config, job
+from app import capa_comun, config, job
 from app import supabase_rest as sb
 from app.areas import AREAS
 
@@ -75,6 +75,15 @@ def main(argv=None):
         return 1
 
     fallidas = 0
+    # Primero la capa comun: las OV y lineas de Instalaciones, Ampliaciones y
+    # Comunicaciones se leen de ahi (Fase 2, entrega 2d).
+    try:
+        if not capa_comun.actualizar(sb.iniciar_sesion(config.INDICADORES_BOT_EMAIL, config.INDICADORES_BOT_PASSWORD)):
+            fallidas += 1
+    except Exception:
+        logger.exception("Fallo el pedido a la capa comun")
+        fallidas += 1
+
     for area in areas:
         try:
             if not correr_area(area):
@@ -82,7 +91,7 @@ def main(argv=None):
         except Exception:
             logger.exception("Fallo la actualizacion de %s", area)
             fallidas += 1
-    logger.info("Fin: %s de %s areas OK.", len(areas) - fallidas, len(areas))
+    logger.info("Fin: %s errores (areas: %s).", fallidas, len(areas))
     return 1 if fallidas else 0
 
 
