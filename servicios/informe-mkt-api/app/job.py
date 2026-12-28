@@ -19,7 +19,7 @@ from zoneinfo import ZoneInfo
 
 import requests
 
-from app import acumulado, config, ghl, netsuite, resumen_ejecutivo, visitas
+from app import acumulado, capa_comun, config, ghl, netsuite, resumen_ejecutivo, visitas
 from app import supabase_rest as sb
 
 logger = logging.getLogger("informe_mkt_job")
@@ -193,9 +193,20 @@ def ejecutar(corrida_id, token, desde, hasta, completa=True):
                 raise _Omitido()
             paso("Descargando visitas de GHL")
             citas = ghl.traer_citas(inicio, fin_excl, log)
-            paso("Consultando presupuestos en NetSuite")
+            # Presupuestos: desde la Fase 2 (entrega 2e, 28/12/2026) salen de la
+            # capa comun. Primero se le pide a datos-comunes-api que traiga lo
+            # modificado en NetSuite; si no puede, se usa lo que ya tiene.
+            paso("Actualizando presupuestos de la capa comun")
+            try:
+                if not capa_comun.actualizar(token):
+                    advertencias.append("No se pudo actualizar la capa comun antes de leer los presupuestos: "
+                                        "pueden faltar los cambios de las ultimas horas.")
+            except Exception as e:
+                advertencias.append(f"No se pudo actualizar la capa comun antes de leer los presupuestos: {e}")
+            paso("Leyendo presupuestos de la capa comun")
             ids_visitados = {c.get("contactId") for c in citas if visitas.es_concretada(c)}
-            presupuestos = netsuite.traer_presupuestos(desde, hasta, ids_visitados, log)
+            presupuestos = acumulado.leer_presupuestos(token, desde, hasta, ids_visitados)
+            log(f"Capa comun: {len(presupuestos)} presupuestos (rango y posteriores de clientes visitados).")
         except _Omitido:
             pass
         except Exception as e:
@@ -300,7 +311,7 @@ def ejecutar(corrida_id, token, desde, hasta, completa=True):
             log(f"AVISO: {advertencias[-1]}")
         if completa and not error_visitas:
             try:
-                acumulado.guardar_visitas(token, corrida_id, desde, hasta, inicio, fin_excl, citas, presupuestos, log)
+                acumulado.guardar_visitas(token, corrida_id, desde, hasta, inicio, fin_excl, citas, log)
             except Exception as e:
                 # Suele ser que falta la migracion 22.
                 advertencias.append(f"No se pudieron guardar visitas / presupuestos para consultas por rango: {e}")
