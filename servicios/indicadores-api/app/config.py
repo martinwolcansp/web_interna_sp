@@ -78,4 +78,11 @@ MINUTOS_ESPERA_EN_CURSO = int(os.getenv("MINUTOS_ESPERA_EN_CURSO", "20"))
 INDICADORES_BOT_EMAIL = os.getenv("INDICADORES_BOT_EMAIL")
 INDICADORES_BOT_PASSWORD = os.getenv("INDICADORES_BOT_PASSWORD")
 
+# Capa comun (datos-comunes-api, Fase 2): la corrida programada le pide primero
+# que traiga los presupuestos y OV modificados en NetSuite (app/capa_comun.py).
+# URL interna de la red de Docker (http://<contenedor>:8000), no la publica.
+# Vacia = no se pide. El usuario tecnico necesita editar en Datos comunes.
+DATOS_COMUNES_API_URL = os.getenv("DATOS_COMUNES_API_URL", "").rstrip("/")
+MINUTOS_ESPERA_CAPA_COMUN = int(os.getenv("MINUTOS_ESPERA_CAPA_COMUN", "5"))
+
 ALLOWED_ORIGINS = [o.strip() for o in os.getenv("ALLOWED_ORIGINS", "").split(",") if o.strip()]
