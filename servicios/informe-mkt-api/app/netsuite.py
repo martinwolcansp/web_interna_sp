@@ -394,6 +394,9 @@ def consulta_presupuestos(desde, hasta, ids_crm=None, campos_extra=True):
     """
 
 
+# Desde la Fase 2 (entrega 2e, 28/12/2026) la corrida ya no usa esta funcion:
+# los presupuestos salen de la capa comun (acumulado.leer_presupuestos). Queda
+# para diagnostico_visitas.py y para comparar contra NetSuite en vivo.
 def traer_presupuestos(desde, hasta, ids_crm, log):
     """Lista de dicts con las etiquetas de ETIQUETAS_PRESUPUESTO (fechas ISO)."""
     ids = _ids_crm_seguros(ids_crm)
