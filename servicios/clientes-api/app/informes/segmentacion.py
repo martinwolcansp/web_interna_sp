@@ -14,7 +14,7 @@
 #
 # Lo que no viene en una corrida no se borra: queda vigente = false.
 
-from app import compras, config, consulta
+from app import config, consulta
 from app import supabase_rest as sb
 from app.comun import ahora, booleano, entero, es_activo, fecha_hora, texto
 
@@ -179,19 +179,13 @@ def actualizar(token, corrida_id, log, paso, periodo=None):
     sb.upsert(token, T_CLIENTE, clientes, "ns_id")
     paso("Guardando establecimientos")
     sb.upsert(token, T_ESTABLECIMIENTO, establecimientos, "ns_id")
-    # Si las compras fallan, la actualizacion de clientes sigue igual y las
-    # compras quedan como estaban (no se marcan como no vigentes).
-    paso("Consultando compras (OV de productos) en NetSuite")
-    try:
-        filas_compra, avisos_compra = compras.traer(por_id, raices(por_id), corrida_id, ts, log)
-        avisos += avisos_compra
-        paso("Guardando compras")
-        sb.upsert(token, T_COMPRA, filas_compra, "ov_id")
-        sb.marcar_no_vistos(token, T_COMPRA, corrida_id, {"alcance": f"eq.{config.COMPRAS_ALCANCE}"})
-    except RuntimeError as e:
-        log(f"ERROR en compras (se conservan las anteriores): {e}")
-        avisos.append(f"No se pudieron actualizar las compras: {str(e)[:200]}")
-        filas_compra = None
+    # Compras: desde la Fase 2 de la reestructuracion de la base (28/12/2026)
+    # no se traen de NetSuite. Las OV estan en la capa comun (ns_transaccion,
+    # la carga datos-comunes-api) y la web las lee con la vista v_cli_compra
+    # (migraciones 20261224_1200 y 20261228_1000). cli_compra queda sin uso
+    # hasta la Fase 4; app/compras.py queda como referencia del criterio.
+    filas_compra = None
+    log("Compras: se leen de la capa comun (v_cli_compra); no se consultan en NetSuite.")
 
     paso("Marcando registros que ya no vienen")
     sb.marcar_no_vistos(token, T_ESTABLECIMIENTO, corrida_id)

@@ -39,14 +39,16 @@ import requests
 
 from app import config, netsuite
 from app import supabase_rest as sb
-from app.articulos import (MINUTOS_COLGADA, _avance, _int, _lotes, _num, _post, _si, es_ov_productos,
-                           traer_lineas)
+from app.articulos import _avance, _int, _lotes, _num, _post, _si, es_ov_productos, traer_lineas
 
 TIPO = "transacciones"
 DESDE_MINIMO = date(2022, 1, 1)       # migracion a ByKom; igual que Clientes
 MARGEN_INCREMENTAL = timedelta(days=1)
 DIAS_AVISO = 60                       # incremental desde hace mas de esto: aviso
 TRAMO_MESES = 3
+# Una recarga de un anio tarda 3 a 5 minutos: si sigue "en curso" despues de
+# esto, el servicio se corto a mitad (reinicio, sesion vencida) y se cierra.
+MINUTOS_COLGADA = 20
 
 ORIGEN_PROPIO = {"SalesOrd": "ov", "Estimate": "presupuesto"}
 
@@ -299,10 +301,14 @@ def tramos(desde, hasta):
     return salida
 
 
-def ejecutar(token, modo, desde=None, hasta=None, log=print, sinc_id=None, simular=False, marca=None):
+def ejecutar(token, modo, desde=None, hasta=None, log=print, sinc_id=None, simular=False, marca=None,
+             renovar_token=None):
     """Trae de NetSuite y, salvo simular=True, guarda. modo: "incremental" o
     "periodo" (con desde y hasta). marca: solo incremental; si no viene, sale
-    de la ultima corrida correcta. Devuelve el detalle."""
+    de la ultima corrida correcta. renovar_token: funcion que devuelve un token
+    nuevo; si viene, se pide uno al empezar cada tramo (el access token de
+    Supabase vence a la hora y una recarga larga lo puede pasar). Devuelve el
+    detalle."""
     detalle = {"modo": modo}
     avisos = []
     try:
@@ -332,6 +338,8 @@ def ejecutar(token, modo, desde=None, hasta=None, log=print, sinc_id=None, simul
         totales = Counter()
         todas_trans, todas_lineas = [], []
         for nombre, condicion, rango in partes:
+            if renovar_token and not simular:
+                token = renovar_token()
             _avance(token, sinc_id, paso=f"{nombre}: presupuestos y OV")
             log(f"--- {nombre}")
             encabezados = traer_encabezados(condicion, log)
@@ -365,6 +373,8 @@ def ejecutar(token, modo, desde=None, hasta=None, log=print, sinc_id=None, simul
     except Exception as e:
         log(f"ERROR: {e}")
         try:
+            if renovar_token and not simular:
+                token = renovar_token()
             _avance(token, sinc_id, estado="error", mensaje=str(e)[:1000], detalle=detalle,
                     finalizada_en=datetime.now(ZoneInfo("UTC")).isoformat())
         except Exception:

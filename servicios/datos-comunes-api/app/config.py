@@ -23,7 +23,10 @@ NETSUITE_PRIVATE_KEY_PATH = os.getenv("NETSUITE_PRIVATE_KEY_PATH")
 SUPABASE_URL = os.getenv("SUPABASE_URL", "").rstrip("/")
 SUPABASE_ANON_KEY = os.getenv("SUPABASE_ANON_KEY")
 
-# ---------- Usuario tecnico (cargas programadas y scripts desde la PC) ----------
+# ---------- Usuario tecnico (cargas largas y scripts desde la PC) ----------
+# Si esta configurado, las cargas de presupuestos y OV que dispara un usuario
+# siguen con este usuario (sesion nueva por tramo), asi no se cortan cuando
+# vence la sesion de quien apreto el boton. Sin el, usan el token del usuario.
 # Necesita permiso editar en Datos comunes (datos-comunes) o, mientras conviven,
 # en Informes de MKT (politicas de las tablas ns_*, migracion 20261223_1600).
 DATOS_BOT_EMAIL = os.getenv("DATOS_BOT_EMAIL")

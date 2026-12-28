@@ -121,9 +121,18 @@ def _iniciar_transacciones(authorization, background, modo, desde=None, hasta=No
     if not sinc:
         raise HTTPException(409, "Ya hay una carga de presupuestos y OV en curso.")
 
+    # La carga sigue en segundo plano y puede durar mas que la sesion del
+    # usuario (el token vence a la hora de emitido). Si el servicio tiene usuario
+    # tecnico, la hace con el, con una sesion nueva por tramo.
+    renovar = None
+    if config.DATOS_BOT_EMAIL and config.DATOS_BOT_PASSWORD:
+        def renovar():
+            return sb.iniciar_sesion(config.DATOS_BOT_EMAIL, config.DATOS_BOT_PASSWORD)
+
     def tarea():
         try:
-            transacciones.ejecutar(token, modo, desde, hasta, log=logger.info, sinc_id=sinc["id"], marca=marca)
+            transacciones.ejecutar(token, modo, desde, hasta, log=logger.info, sinc_id=sinc["id"], marca=marca,
+                                   renovar_token=renovar)
         except Exception:
             logger.exception("Error en la carga de transacciones %s", sinc["id"])
 

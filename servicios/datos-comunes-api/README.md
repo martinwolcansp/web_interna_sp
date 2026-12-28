@@ -18,6 +18,7 @@ Es el único servicio que debería traer de NetSuite estos datos. Los módulos (
 - `POST /transacciones/actualizar`: presupuestos y OV modificados en NetSuite desde la última carga correcta, menos 1 día de margen. La pide la corrida de las 16 hs de `informe-mkt-api` y el botón "Traer cambios". No borra nada.
 - `POST /transacciones/recargar {desde, hasta}`: todo lo que tiene fecha en el rango (hasta 400 días, desde el 01/01/2022), en tramos de 3 meses, y borra lo guardado en el rango que ya no está en NetSuite. Botón "Recargar período" y carga inicial.
 - Las dos piden permiso editar en Datos comunes (`datos-comunes`) y responden enseguida con el id de `ns_sincronizacion`. Una sola carga de transacciones a la vez.
+- La carga sigue en segundo plano con el usuario técnico (`DATOS_BOT_EMAIL` / `DATOS_BOT_PASSWORD`), con una sesión nueva por tramo, porque el token de quien aprieta el botón vence a la hora de emitido. Sin usuario técnico configurado usa el token del usuario. Una carga que sigue "en curso" después de 20 minutos se cierra sola al iniciar la siguiente.
 
 ### Regla de unidad comercial y categoría
 
