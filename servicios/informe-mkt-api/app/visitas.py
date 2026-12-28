@@ -82,7 +82,8 @@ def _origen_contacto(crudo):
 
 def generar(citas, presupuestos, contactos_por_id, desde, hasta):
     """citas: crudas de GHL (todas las del rango, cualquier estado).
-    presupuestos: filas de netsuite.traer_presupuestos (etiquetas).
+    presupuestos: filas con las etiquetas de netsuite.ETIQUETAS_PRESUPUESTO
+        (desde la Fase 2 salen de la capa comun: acumulado.leer_presupuestos).
     contactos_por_id: {contact_id: contacto crudo de GHL} para el nombre.
     desde / hasta: datetime.date del periodo."""
     d_ini, d_fin = desde.isoformat(), hasta.isoformat()

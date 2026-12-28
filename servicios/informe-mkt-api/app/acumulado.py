@@ -23,7 +23,10 @@ T_OPP = "informe_mkt_ghl_oportunidad"
 T_CONV = "informe_mkt_conversacion"
 T_DIA = "informe_mkt_dia_cargado"
 T_CITA = "informe_mkt_ghl_cita"            # migracion 22
-T_PRESUPUESTO = "informe_mkt_ns_presupuesto"  # migracion 22
+# Presupuestos: desde la Fase 2 (entrega 2e, 28/12/2026) se leen de la capa
+# comun con la vista v_mkt_presupuesto (mismas columnas que la tabla
+# informe_mkt_ns_presupuesto de la migracion 22, que deja de cargarse).
+T_PRESUPUESTO = "v_mkt_presupuesto"
 T_CLIENTE = "informe_mkt_ns_cliente"          # migracion 23
 
 
@@ -101,10 +104,11 @@ def guardar(token, corrida_id, desde, hasta, datos_hasta, contactos, oportunidad
         f"{len(oportunidades)} oportunidades GHL, {len(conv)} conversaciones, {len(dias)} dias.")
 
 
-def guardar_visitas(token, corrida_id, desde, hasta, inicio, fin_excl, citas, presupuestos, log):
-    """Citas de GHL y presupuestos de NetSuite (migracion 22). Dentro del rango
-    se borran las citas / presupuestos que ya no existen, y los dias quedan
-    marcados con visitas_cargadas (los cargados antes no las tienen)."""
+def guardar_visitas(token, corrida_id, desde, hasta, inicio, fin_excl, citas, log):
+    """Citas de GHL (migracion 22). Dentro del rango se borran las citas que ya
+    no existen, y los dias quedan marcados con visitas_cargadas (los cargados
+    antes no las tienen). Los presupuestos ya no se guardan aca: estan en la
+    capa comun (v_mkt_presupuesto)."""
     ahora = datetime.now(timezone.utc).isoformat()
     filas_cita = []
     for c in citas:
@@ -120,20 +124,9 @@ def guardar_visitas(token, corrida_id, desde, hasta, inicio, fin_excl, citas, pr
         params["id"] = "not.in.(" + ",".join(f'"{f["id"]}"' for f in filas_cita) + ")"
     sb.borrar(token, T_CITA, params, "limpiar citas del rango")
 
-    filas_pres = [{"id_interno": int(f["ID interno"]), "fecha": str(f.get("Fecha"))[:10],
-                   "id_cliente_crm": (str(f["ID CLIENTE CRM"]).strip() or None) if f.get("ID CLIENTE CRM") else None,
-                   "fila": f, "corrida_id": corrida_id, "actualizado_en": ahora}
-                  for f in presupuestos if f.get("ID interno") and f.get("Fecha")]
-    sb.upsert(token, T_PRESUPUESTO, filas_pres, "id_interno")
-    en_rango = [f for f in filas_pres if desde.isoformat() <= f["fecha"] <= hasta.isoformat()]
-    params = {"fecha": f"gte.{desde.isoformat()}", "and": f"(fecha.lte.{hasta.isoformat()})"}
-    if en_rango:
-        params["id_interno"] = f"not.in.({','.join(str(f['id_interno']) for f in en_rango)})"
-    sb.borrar(token, T_PRESUPUESTO, params, "limpiar presupuestos del rango")
-
     sb.actualizar(token, T_DIA, {"dia": f"gte.{desde.isoformat()}", "and": f"(dia.lte.{hasta.isoformat()})"},
                   {"visitas_cargadas": True}, "marcar dias con visitas")
-    log(f"Datos acumulados: {len(filas_cita)} citas GHL y {len(filas_pres)} presupuestos NetSuite.")
+    log(f"Datos acumulados: {len(filas_cita)} citas GHL.")
 
 
 def guardar_clientes_ns(token, corrida_id, clientes, log):
@@ -150,6 +143,25 @@ def guardar_clientes_ns(token, corrida_id, clientes, log):
     log(f"Datos acumulados: {len(filas)} clientes NetSuite.")
 
 
+def leer_presupuestos(token, desde, hasta, visitados):
+    """Filas de presupuestos (mismos campos que traia app/netsuite.py) de la
+    capa comun: los de fecha en el rango y, de los clientes visitados (ID
+    CLIENTE CRM), tambien los posteriores, para asociar a cada visita los
+    presupuestos que se hicieron despues."""
+    pres = [f["fila"] for f in sb.leer_todo(token, T_PRESUPUESTO, {
+        "select": "fila",
+        "fecha": f"gte.{desde.isoformat()}", "and": f"(fecha.lte.{hasta.isoformat()})",
+    }, "leer presupuestos")]
+    visitados = {v for v in visitados or () if v}
+    if visitados:
+        vistos = {f.get("ID interno") for f in pres}
+        for f in sb.leer_por_ids(token, T_PRESUPUESTO, "id_cliente_crm", visitados, "fila,fecha",
+                                 "leer presupuestos de clientes visitados"):
+            if f["fecha"] > hasta.isoformat() and f["fila"].get("ID interno") not in vistos:
+                pres.append(f["fila"])
+    return pres
+
+
 def bloque_visitas(token, desde, hasta, inicio, fin_excl):
     """Arma el bloque de visitas del periodo con lo guardado (migracion 22)."""
     try:
@@ -161,17 +173,8 @@ def bloque_visitas(token, desde, hasta, inicio, fin_excl):
             "select": "crudo",
             "inicio": f"gte.{inicio.isoformat()}", "and": f"(inicio.lt.{fin_excl.isoformat()})",
         }, "leer citas")]
-        pres = [f["fila"] for f in sb.leer_todo(token, T_PRESUPUESTO, {
-            "select": "fila",
-            "fecha": f"gte.{desde.isoformat()}", "and": f"(fecha.lte.{hasta.isoformat()})",
-        }, "leer presupuestos")]
         visitados = {c.get("contactId") for c in citas if visitas.es_concretada(c) and c.get("contactId")}
-        if visitados:
-            vistos = {f.get("ID interno") for f in pres}
-            for f in sb.leer_por_ids(token, T_PRESUPUESTO, "id_cliente_crm", visitados, "fila,fecha",
-                                     "leer presupuestos de clientes visitados"):
-                if f["fecha"] > hasta.isoformat() and f["fila"].get("ID interno") not in vistos:
-                    pres.append(f["fila"])
+        pres = leer_presupuestos(token, desde, hasta, visitados)
         nombres = {f["id"]: f["crudo"] for f in sb.leer_por_ids(
             token, T_CONTACTO, "id", {c.get("contactId") for c in citas}, "id,crudo", "leer contactos visitados")}
     except Exception as e:
