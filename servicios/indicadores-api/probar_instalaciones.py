@@ -36,13 +36,7 @@ if __name__ == "__main__":
             fin.setdefault(c["fecha_fin_inst"][:7], set()).add(c["id_inst"])
     print("  Instalaciones finalizadas por mes:", {m: len(v) for m, v in sorted(fin.items())})
 
-    ovs, lineas = fuente_ov.traer([c["caso_id"] for c in casos], log)
+    ovs = fuente_ov.traer([c["caso_id"] for c in casos], log)
     guardar("ov.json", ovs)
-    guardar("ov_lineas.json", lineas)
-    print("  OV por estado:", dict(Counter(o["estado_ov"] for o in ovs)))
-    print("  Monto total:", round(sum(o["monto"] or 0 for o in ovs)))
-    elem = Counter()
-    for l in lineas:
-        if l["es_elemento"]:
-            elem[l["subcategoria"]] += l["cantidad"] or 0
-    print("  Elementos por subcategoria:", dict(elem.most_common()))
+    print("  Pares caso-OV:", len(ovs), "| OV distintas:", len({o["ov_id"] for o in ovs}))
+    # Datos de la OV y elementos: se leen de la capa comun (v_ind_caso_ov, v_ind_caso_ov_linea).

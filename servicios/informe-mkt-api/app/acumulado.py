@@ -25,7 +25,7 @@ T_DIA = "informe_mkt_dia_cargado"
 T_CITA = "informe_mkt_ghl_cita"            # migracion 22
 # Presupuestos: desde la Fase 2 (entrega 2e, 28/12/2026) se leen de la capa
 # comun con la vista v_mkt_presupuesto (mismas columnas que la tabla
-# informe_mkt_ns_presupuesto de la migracion 22, que deja de cargarse).
+# informe_mkt_ns_presupuesto de la migracion 22, borrada en la Fase 4).
 T_PRESUPUESTO = "v_mkt_presupuesto"
 T_CLIENTE = "informe_mkt_ns_cliente"          # migracion 23
 

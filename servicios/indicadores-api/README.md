@@ -10,7 +10,6 @@ Los datos que usan varias áreas se traen con `app/fuentes/` y se guardan en tab
 |---|---|---|---|
 | `ind_caso_instalacion` | `fuentes/casos.py` | 2560, asignado 133 | posventa, instalaciones |
 | `ind_caso_ov` | `fuentes/ov.py` | 2439 (facturación): desde el 28/12/2026, solo la relación caso–OV y su alcance | instalaciones, ampliaciones, comunicaciones |
-| `ind_caso_ov_linea` | (sin uso desde el 28/12/2026; se borra en la Fase 4) | 2833 (artículos por caso) | — |
 
 **Capa común (Fase 2, entrega 2d):** los datos de cada OV (número, fecha, estado, monto, comodato, unidad comercial, presupuesto y oportunidad) y sus líneas con la clasificación de artículos salen de `ns_transaccion`, `ns_transaccion_linea` y `ns_articulo`, que carga `datos-comunes-api`. Las páginas los leen con las vistas **`v_ind_caso_ov`** y **`v_ind_caso_ov_linea`** (migración `20261228_1100_indicadores_capa_comun.sql`), que tienen las mismas columnas que las tablas anteriores y el mismo permiso. Una OV nueva aparece en las vistas cuando la carga la capa común (corrida de las 16 hs o "Traer cambios").
 
