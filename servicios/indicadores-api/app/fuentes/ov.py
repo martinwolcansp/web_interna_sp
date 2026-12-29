@@ -8,7 +8,7 @@
 # (ns_transaccion, ns_transaccion_linea, ns_articulo; las carga
 # datos-comunes-api) por las vistas v_ind_caso_ov y v_ind_caso_ov_linea
 # (migracion 20261228_1100). ind_caso_ov_linea y las columnas de datos de
-# ind_caso_ov quedan sin uso hasta la Fase 4.
+# ind_caso_ov se borraron en la Fase 4 (migracion 20261228_1700).
 #
 # Cada fila guarda el alcance de su caso (instalaciones, ampliaciones,
 # comunicaciones); el borrado de cada corrida se limita a su alcance.

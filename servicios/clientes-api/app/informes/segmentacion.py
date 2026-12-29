@@ -22,7 +22,6 @@ SECCION = "clientes-segmentacion"
 USA_PERIODO = False
 
 T_CLIENTE = "cli_cliente"
-T_COMPRA = "cli_compra"
 T_ESTABLECIMIENTO = "cli_establecimiento"
 NIVELES_PADRE = 3
 
@@ -182,8 +181,8 @@ def actualizar(token, corrida_id, log, paso, periodo=None):
     # Compras: desde la Fase 2 de la reestructuracion de la base (28/12/2026)
     # no se traen de NetSuite. Las OV estan en la capa comun (ns_transaccion,
     # la carga datos-comunes-api) y la web las lee con la vista v_cli_compra
-    # (migraciones 20261224_1200 y 20261228_1000). cli_compra queda sin uso
-    # hasta la Fase 4; app/compras.py queda como referencia del criterio.
+    # (migraciones 20261224_1200 y 20261228_1000). La tabla cli_compra y
+    # app/compras.py se borraron en la Fase 4.
     filas_compra = None
     log("Compras: se leen de la capa comun (v_cli_compra); no se consultan en NetSuite.")
 

@@ -213,11 +213,11 @@ Los permisos se otorgan **por área y por sección**: un usuario ve o edita una 
     },
     {
         "titulo": "4. Clientes activos (`cli_*`) y contactos ByKom (`cnt_*`)",
-        "tablas": ["cli_corrida", "cli_cliente", "cli_establecimiento", "cli_compra", "cli_baja",
+        "tablas": ["cli_corrida", "cli_cliente", "cli_establecimiento", "cli_baja",
                    "cnt_carga", "cnt_bykom_cuenta", "cnt_bykom_contacto", "cnt_evento", "cnt_propuesta"],
         "intro": """Foto de la cartera de clientes de NetSuite, para el mosaico **Clientes activos** (secciones `clientes-segmentacion`, `clientes-bajas`, `clientes-contactos`).
 
-- `cli_cliente` es la tabla maestra (cliente principal de NetSuite, `ns_id` = ID interno). Sus establecimientos (subclientes, uno por cuenta ByKom) van en `cli_establecimiento`; sus compras (OV de productos desde 2022) en `cli_compra`; las bajas mensuales en `cli_baja`.
+- `cli_cliente` es la tabla maestra (cliente principal de NetSuite, `ns_id` = ID interno). Sus establecimientos (subclientes, uno por cuenta ByKom) van en `cli_establecimiento`; sus compras (OV de productos desde 2022) se leen de la capa común con la vista `v_cli_compra`; las bajas mensuales en `cli_baja`.
 - `cnt_*` guarda los exports de ByKom (cuentas y contactos) que se suben desde la página de Contactos; el archivo original queda en el bucket de Storage `bykom-exports`. `cnt_propuesta` es el resultado del cruce ByKom ↔ NetSuite: qué teléfono habría que cargar en cada cliente/establecimiento.
 - **Nada se borra:** lo que deja de venir queda con `vigente = false`.
 - **Escribe:** servicio `servicios/clientes-api` (Python), disparado desde los botones de cada informe. Cada ejecución queda en `cli_corrida`.
@@ -225,7 +225,6 @@ Los permisos se otorgan **por área y por sección**: un usuario ve o edita una 
         "mermaid": """erDiagram
     cli_corrida ||--o{ cli_cliente : "corrida_id"
     cli_cliente ||--o{ cli_establecimiento : "cliente_ns_id"
-    cli_cliente ||--o{ cli_compra : "cliente_ns_id"
     cli_corrida ||--o{ cli_baja : "corrida_id"
     cli_corrida ||--o{ cnt_propuesta : "corrida_id"
     cnt_carga ||--o{ cnt_bykom_cuenta : "carga_id"
@@ -238,19 +237,19 @@ Los permisos se otorgan **por área y por sección**: un usuario ve o edita una 
     },
     {
         "titulo": "5. Indicadores por Área (`ind_*`)",
-        "tablas": ["ind_corrida", "ind_tabla_area", "ind_caso_instalacion", "ind_caso_ov", "ind_caso_ov_linea",
+        "tablas": ["ind_corrida", "ind_tabla_area", "ind_caso_instalacion", "ind_caso_ov",
                    "ind_equivalencia_tipo_proyecto", "ind_servicio_tecnico_caso",
                    "ind_posventa_relevamiento", "ind_posventa_encuesta", "ind_posventa_prioridad"],
         "intro": """Datos de NetSuite (y encuestas de GHL) para los tableros de Posventa, Instalaciones, Ampliaciones, Comunicaciones y Servicio Técnico. Reemplazan los Power BI anteriores.
 
-- Las tablas **comunes** (`ind_caso_instalacion`, `ind_caso_ov`, `ind_caso_ov_linea`, `ind_equivalencia_tipo_proyecto`) las usan varias áreas; la lista está en `ind_tabla_area` y de ahí sale el permiso (`fn_puede_tabla_indicadores`). La columna `alcance` indica qué área trajo cada fila, y cada área solo reescribe su alcance.
+- Las tablas **comunes** (`ind_caso_instalacion`, `ind_caso_ov`, `ind_equivalencia_tipo_proyecto`) las usan varias áreas; la lista está en `ind_tabla_area` y de ahí sale el permiso (`fn_puede_tabla_indicadores`). La columna `alcance` indica qué área trajo cada fila, y cada área solo reescribe su alcance.
 - `corrida_id` apunta a `ind_corrida`, pero **sin FK declarada**.
 - **Escribe:** servicio `servicios/indicadores-api` (un módulo por área en `app/areas/`), manual o programado (`origen`).
 - **Leen:** `pages/indicadores-area/*.html`.""",
         "mermaid": """erDiagram
     ind_corrida ||..o{ ind_caso_instalacion : "corrida_id (lógica)"
     ind_caso_instalacion ||..o{ ind_caso_ov : "caso_id (lógica)"
-    ind_caso_ov ||..o{ ind_caso_ov_linea : "caso_id + ov_id (lógica)"
+    ind_caso_ov }o..|| ns_transaccion : "ov_id = id (lógica; vistas v_ind_caso_ov y v_ind_caso_ov_linea)"
     ind_equivalencia_tipo_proyecto ||..o{ ind_caso_instalacion : "tipo_proyecto (lógica)"
     ind_posventa_prioridad ||..o{ ind_posventa_relevamiento : "prioridad_id (lógica)"
     ind_posventa_relevamiento }o..o| ind_posventa_encuesta : "id_cliente_ghl = contact_id (lógica)"
@@ -261,7 +260,7 @@ Los permisos se otorgan **por área y por sección**: un usuario ve o edita una 
         "titulo": "6. Informe MKT (`informe_mkt_*`) y artículos/transacciones de NetSuite (`ns_*`)",
         "tablas": ["informe_mkt_corrida", "informe_mkt_dia_cargado", "informe_mkt_ghl_contacto", "informe_mkt_ghl_oportunidad",
                    "informe_mkt_ghl_cita", "informe_mkt_conversacion", "informe_mkt_ns_cliente", "informe_mkt_ns_oportunidad",
-                   "informe_mkt_ns_presupuesto", "ns_sincronizacion", "ns_articulo", "ns_articulo_precio",
+                   "ns_sincronizacion", "ns_articulo", "ns_articulo_precio",
                    "ns_familia_articulo", "ns_articulo_familia", "ns_transaccion", "ns_transaccion_linea"],
         "intro": """Datos acumulados día por día para el **Informe MKT** (sección `informes-mkt`).
 
@@ -275,7 +274,6 @@ Los permisos se otorgan **por área y por sección**: un usuario ve o edita una 
     informe_mkt_corrida ||--o{ informe_mkt_ghl_cita : "corrida_id"
     informe_mkt_corrida ||--o{ informe_mkt_ns_cliente : "corrida_id"
     informe_mkt_corrida ||--o{ informe_mkt_ns_oportunidad : "corrida_id"
-    informe_mkt_corrida ||--o{ informe_mkt_ns_presupuesto : "corrida_id"
     informe_mkt_ghl_contacto ||..o{ informe_mkt_ghl_oportunidad : "id = contact_id (lógica)"
     informe_mkt_ghl_contacto ||..o{ informe_mkt_ghl_cita : "id = contact_id (lógica)"
     ns_sincronizacion ||--o{ ns_articulo : "sincronizacion_id"

@@ -51,21 +51,15 @@ def probar(alcance):
     t0 = time.time()
     casos = fuente_casos.traer(log, alcance=alcance, cache=cache)
     t1 = time.time()
-    ovs, lineas = fuente_ov.traer([c["caso_id"] for c in casos], log, alcance=alcance, cache=cache)
+    ovs = fuente_ov.traer([c["caso_id"] for c in casos], log, alcance=alcance, cache=cache)
     t2 = time.time()
     guardar(f"{alcance}_casos.json", casos)
     guardar(f"{alcance}_ov.json", ovs)
-    guardar(f"{alcance}_ov_lineas.json", lineas)
     print(f"  Tiempos: casos y clasificacion {t1 - t0:.0f} s; OV y articulos {t2 - t1:.0f} s.")
     print("  Estados:", dict(Counter(c["estado_caso"] for c in casos)))
     print("  Tipo de proyecto:", dict(Counter(c["tipo_proyecto"] or "(vacio)" for c in casos).most_common()))
-    print("  OV por estado:", dict(Counter(o["estado_ov"] for o in ovs)))
-    print("  Monto total:", round(sum(o["monto"] or 0 for o in ovs)))
-    elem = Counter()
-    for l in lineas:
-        if l["es_elemento"]:
-            elem[l["subcategoria"]] += l["cantidad"] or 0
-    print("  Elementos por subcategoria:", dict(elem.most_common()))
+    print("  Pares caso-OV:", len(ovs), "| OV distintas:", len({o["ov_id"] for o in ovs}))
+    # Datos de la OV y elementos: se leen de la capa comun (v_ind_caso_ov, v_ind_caso_ov_linea).
     return casos
 
 

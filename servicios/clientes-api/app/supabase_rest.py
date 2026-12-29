@@ -185,7 +185,7 @@ def upsert(token, tabla, filas, on_conflict):
 def marcar_no_vistos(token, tabla, corrida_id, filtros=None):
     """vigente = false en las filas que no vinieron en esta corrida. No se
     borran: de cli_cliente pueden colgar otras tablas (FK). filtros: limita a
-    una parte de la tabla (ej. {"alcance": "eq.nuevas"} en cli_compra)."""
+    una parte de la tabla (ej. un alcance o un informe)."""
     _check(requests.patch(
         _rest(tabla),
         headers=_h(token, "return=minimal"),
