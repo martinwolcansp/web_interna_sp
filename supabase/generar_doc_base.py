@@ -168,7 +168,7 @@ def tabla_md(nombre, d, extra=None):
 MODULOS = [
     {
         "titulo": "1. Base de la intranet: usuarios, áreas, secciones y permisos",
-        "tablas": ["perfiles", "areas", "secciones", "permisos_area_seccion"],
+        "tablas": ["perfiles", "areas", "secciones", "permisos_area_seccion", "schema_migraciones"],
         "intro": """Núcleo de autenticación y permisos. El login es con Google Workspace (Supabase Auth). Al crearse un usuario en `auth.users`, la función `fn_alta_perfil_nuevo` (trigger sobre `auth.users`, fuera del esquema relevado) crea su fila en `perfiles` con `activo = false`; un superadmin le asigna área y lo activa.
 
 Los permisos se otorgan **por área y por sección**: un usuario ve o edita una sección si su área tiene la fila correspondiente en `permisos_area_seccion` (`editar` implica `ver`). Todo pasa por `fn_tiene_permiso(seccion, nivel)`, que usan casi todas las políticas RLS.
@@ -261,12 +261,14 @@ Los permisos se otorgan **por área y por sección**: un usuario ve o edita una 
         "tablas": ["informe_mkt_corrida", "informe_mkt_dia_cargado", "informe_mkt_ghl_contacto", "informe_mkt_ghl_oportunidad",
                    "informe_mkt_ghl_cita", "informe_mkt_conversacion", "informe_mkt_ns_cliente", "informe_mkt_ns_oportunidad",
                    "ns_sincronizacion", "ns_articulo", "ns_articulo_precio",
-                   "ns_familia_articulo", "ns_articulo_familia", "ns_transaccion", "ns_transaccion_linea"],
+                   "ns_familia_articulo", "ns_articulo_familia", "ns_patron_categoria", "ns_transaccion", "ns_transaccion_linea"],
         "intro": """Datos acumulados día por día para el **Informe MKT** (sección `informes-mkt`).
 
 - `informe_mkt_ghl_*` guardan el objeto crudo de GHL (`crudo` jsonb); `informe_mkt_ns_*` guardan una fila de la búsqueda de NetSuite (`fila` jsonb, con las mismas columnas que el Excel). Las columnas sueltas son solo las que se usan para filtrar o cruzar.
 - `informe_mkt_dia_cargado` registra hasta qué hora está cargado cada día, para no volver a traerlo.
-- `ns_*` es un espejo de artículos (con familia y precios) y de presupuestos/OV con sus líneas, usado por la composición de ventas (`fn_mkt_composicion_ventas`) y las comisiones.
+- `ns_*` es un espejo de artículos (con familia y precios) y la **capa común de transacciones**: presupuestos y OV de NetSuite con sus líneas (`ns_transaccion`, `ns_transaccion_linea`), cargados una sola vez y leídos por todos los módulos. Las vistas `v_cli_compra` (Segmentación), `v_ind_caso_ov` / `v_ind_caso_ov_linea` (Indicadores) y `v_mkt_presupuesto` (Informe MKT y `fn_cli_sin_compra`) se apoyan en ella. También la usan la composición de ventas (`fn_mkt_composicion_ventas`) y las comisiones.
+- `ns_patron_categoria` tiene los patrones de nombre que clasifican cada artículo (`categoria_producto`, `subcategoria_producto`, `es_mano_obra`, `es_elemento` en `ns_articulo`); un trigger reclasifica el catálogo cuando cambian.
+- **Escribe la capa común:** servicio `servicios/datos-comunes-api` (sección `datos-comunes`), desde los botones Traer cambios / Recargar período de Actualizables y antes de cada corrida de `informe-mkt-api` e `indicadores-api`. Cada carga queda en `ns_sincronizacion` (`tipo` = `transacciones`).
 - **Escribe:** servicio `servicios/informe-mkt-api`, desde el botón Actualizar, la tarea programada de Coolify o el botón Auditar de la consola de integración (`origen`). También hace upsert en `contacto` y `oportunidad` (módulo 8).
 - **Leen:** `pages/informes-mkt/actualizable.html`, la auditoría de `integracion-ghl-ns` y `fn_cli_sin_compra`.""",
         "mermaid": """erDiagram
@@ -282,6 +284,7 @@ Los permisos se otorgan **por área y por sección**: un usuario ve o edita una 
     ns_articulo ||--o| ns_articulo_familia : "articulo_id"
     ns_familia_articulo ||--o{ ns_articulo_familia : "familia_id"
     ns_transaccion ||--o{ ns_transaccion_linea : "transaccion_id"
+    ns_patron_categoria ||..o{ ns_articulo : "patron en nombre (lógica, trigger)"
     informe_mkt_ns_oportunidad ||..o{ ns_transaccion : "id_interno = oportunidad_id (lógica)"
 """,
     },
@@ -329,7 +332,9 @@ FUNC_GRUPOS = [
                                                      "fn_novedades_publicas", "fn_novedad_detalle", "fn_marcar_leida", "fn_admin_novedades"]),
     ("Administración", ["fn_matriz_permisos", "fn_aplicar_matriz_permisos", "fn_admin_ultimos_ingresos", "fn_nombre_usuario", "fn_nombre_usuario_email"]),
     ("Informes (RPC con lógica de negocio)", ["fn_cli_sin_compra", "fn_cli_sin_compra_cobertura", "fn_mkt_composicion_ventas", "fn_comision_guardar_liquidacion"]),
-    ("Funciones de trigger", ["fn_alta_perfil_nuevo", "fn_corrida_usuario", "fn_ind_corrida_usuario", "fn_touch_contacto", "fn_touch_ficha_version", "fn_touch_oportunidad"]),
+    ("Capa común y clasificación de artículos", ["fn_ns_clasificar_nombre"]),
+    ("Registro de migraciones", ["fn_registrar_migracion"]),
+    ("Funciones de trigger", ["fn_ns_articulo_clasificar", "fn_ns_reclasificar_articulos", "fn_alta_perfil_nuevo", "fn_corrida_usuario", "fn_ind_corrida_usuario", "fn_touch_contacto", "fn_touch_ficha_version", "fn_touch_oportunidad"]),
 ]
 DESC_F = {
     "fn_tiene_permiso": "true si el usuario logueado es superadmin activo o su área tiene `nivel` sobre la sección (`editar` cubre `ver`). Base de casi todo el RLS.",
@@ -355,6 +360,10 @@ DESC_F = {
     "fn_alta_perfil_nuevo": "Trigger en `auth.users`: crea el perfil con nombre, apellido y foto de Google.",
     "fn_corrida_usuario": "Trigger de `cli_corrida` e `informe_mkt_corrida`: completa `iniciado_por` / `iniciado_por_nombre` al insertar y los protege en updates.",
     "fn_ind_corrida_usuario": "Igual que el anterior, para `ind_corrida`.",
+    "fn_ns_clasificar_nombre": "Categoría y subcategoría de un artículo según su nombre: primer patrón de `ns_patron_categoria` contenido en el nombre (mayúsculas, sin tildes), por prioridad. Mismo criterio que usaba Indicadores.",
+    "fn_registrar_migracion": "Registra en `schema_migraciones` el archivo de migración aplicado (lo llama la última línea de cada migración).",
+    "fn_ns_articulo_clasificar": "Trigger de `ns_articulo`: completa la clasificación del artículo al insertarlo o cambiarle el nombre o tipo.",
+    "fn_ns_reclasificar_articulos": "Trigger de `ns_patron_categoria`: reclasifica todo el catálogo cuando cambian los patrones.",
     "fn_touch_contacto": "Actualiza `actualizado_en`.",
     "fn_touch_ficha_version": "Actualiza `actualizado_en`.",
     "fn_touch_oportunidad": "Actualiza `actualizado_en`.",
@@ -366,6 +375,10 @@ assert set(func_por_nombre) == {f for _, fs in FUNC_GRUPOS for f in fs}, set(fun
 DESC_V = {
     "v_cli_cliente": "Lectura principal de Segmentación de clientes.",
     "ns_articulo_clasificado": "Artículos con su familia (asignada a mano en `ns_articulo_familia` o por prefijo de código en `ns_familia_articulo`) y precio de referencia (propio o del equivalente). La usa `fn_mkt_composicion_ventas`.",
+    "v_cli_compra": "Compras de clientes para Segmentación: OV de productos vigentes de Alarmas Nuevas o Comodato, desde la capa común. Exige `clientes-segmentacion` ver.",
+    "v_ind_caso_ov": "Relación caso–OV de Indicadores con los datos de la OV tomados de la capa común. Filtra con `fn_puede_tabla_indicadores`.",
+    "v_ind_caso_ov_linea": "Líneas de las OV de los casos de Indicadores, con la clasificación del artículo (elementos, mano de obra). Filtra con `fn_puede_tabla_indicadores('ind_caso_ov', 'ver')`.",
+    "v_mkt_presupuesto": "Presupuestos de la capa común con las columnas del Informe MKT (`fila` jsonb). La leen `informe-mkt-api` y `fn_cli_sin_compra`. Exige `informes-mkt` ver.",
     "comision_liquidacion_por_vendedor": "Para consultas históricas de comisiones por vendedor.",
 }
 
@@ -387,7 +400,7 @@ Documentación de la estructura de la base de datos de la Web Interna de SP Segu
 - Las tablas se agrupan por **módulo** según su prefijo. Cada módulo explica qué datos guarda, quién los escribe, quién los lee y sus relaciones (diagrama Mermaid). Después viene el detalle de columnas de cada tabla.
 - En los diagramas, línea continua = FK declarada en la base; línea punteada = relación **lógica** (se cruza por ese campo, pero no hay FK).
 - Las descripciones de columnas salen de los comentarios de la base (`COMMENT ON`). Si una columna no tiene descripción, es porque la base no la tiene.
-- La estructura se cambia **solo con archivos de migración** en `supabase/` (`migracion_NN_*.sql`). `schema.sql` es el esquema inicial y **no** refleja el estado actual: para eso está este documento.
+- La estructura se cambia **solo con archivos de migración** en `supabase/` (`AAAAMMDD_HHMM_descripcion.sql`; las más viejas, `migracion_NN_*.sql`), registrados en `schema_migraciones`. `schema.sql` es el esquema inicial y **no** refleja el estado actual: para eso está este documento.
 
 ## Convenciones que se repiten
 
