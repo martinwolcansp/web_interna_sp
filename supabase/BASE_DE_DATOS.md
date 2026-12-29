@@ -1,16 +1,16 @@
 # Base de datos — Web Interna SP
 
-Documentación de la estructura de la base de datos de la Web Interna de SP Seguridad Privada, generada desde la base en vivo el **2026-12-10**.
+Documentación de la estructura de la base de datos de la Web Interna de SP Seguridad Privada, generada desde la base en vivo el **2026-12-29**.
 
 ## Para quien lea este documento (persona o Claude)
 
 - La base es **Supabase self-hosted en Coolify** (PostgreSQL 15.8). Todo está en el esquema `public`; los usuarios viven en `auth.users` (Supabase Auth, login con Google Workspace).
-- Hay **57 tablas**, **3 vistas** y **26 funciones** propias. Extensiones: pg_graphql 1.5.11, pg_net 0.14.0, pg_stat_statements 1.10, pgcrypto 1.3, pgjwt 0.2.0, supabase_vault 0.3.1, uuid-ossp 1.1.
+- Hay **56 tablas**, **7 vistas** y **30 funciones** propias. Extensiones: pg_graphql 1.5.11, pg_net 0.14.0, pg_stat_statements 1.10, pgcrypto 1.3, pgjwt 0.2.0, supabase_vault 0.3.1, uuid-ossp 1.1.
 - **Todas las tablas tienen RLS activa.** El sitio (HTML + JS) consulta Supabase directo con la sesión del usuario. Los servicios Python también usan la anon key con el token del usuario que apretó el botón (o de un usuario técnico en las corridas programadas), así que el RLS aplica igual para ellos.
 - Las tablas se agrupan por **módulo** según su prefijo. Cada módulo explica qué datos guarda, quién los escribe, quién los lee y sus relaciones (diagrama Mermaid). Después viene el detalle de columnas de cada tabla.
 - En los diagramas, línea continua = FK declarada en la base; línea punteada = relación **lógica** (se cruza por ese campo, pero no hay FK).
 - Las descripciones de columnas salen de los comentarios de la base (`COMMENT ON`). Si una columna no tiene descripción, es porque la base no la tiene.
-- La estructura se cambia **solo con archivos de migración** en `supabase/` (`migracion_NN_*.sql`). `schema.sql` es el esquema inicial y **no** refleja el estado actual: para eso está este documento.
+- La estructura se cambia **solo con archivos de migración** en `supabase/` (`AAAAMMDD_HHMM_descripcion.sql`; las más viejas, `migracion_NN_*.sql`), registrados en `schema_migraciones`. `schema.sql` es el esquema inicial y **no** refleja el estado actual: para eso está este documento.
 
 ## Convenciones que se repiten
 
@@ -37,15 +37,15 @@ Secciones definidas (según seeds y migraciones; no todas tienen tablas propias)
 
 ## Índice de tablas
 
-- **1. Base de la intranet: usuarios, áreas, secciones y permisos:** `perfiles`, `areas`, `secciones`, `permisos_area_seccion`
+- **1. Base de la intranet: usuarios, áreas, secciones y permisos:** `perfiles`, `areas`, `secciones`, `permisos_area_seccion`, `schema_migraciones`
 - **2. Pizarra institucional (novedades):** `novedades`, `categorias_novedades`, `novedades_areas`, `novedades_leidas`
 - **3. Fichas de producto (CMS):** `fichas`, `ficha_versiones`
-- **4. Clientes activos (`cli_*`) y contactos ByKom (`cnt_*`):** `cli_corrida`, `cli_cliente`, `cli_establecimiento`, `cli_compra`, `cli_baja`, `cnt_carga`, `cnt_bykom_cuenta`, `cnt_bykom_contacto`, `cnt_evento`, `cnt_propuesta`
-- **5. Indicadores por Área (`ind_*`):** `ind_corrida`, `ind_tabla_area`, `ind_caso_instalacion`, `ind_caso_ov`, `ind_caso_ov_linea`, `ind_equivalencia_tipo_proyecto`, `ind_servicio_tecnico_caso`, `ind_posventa_relevamiento`, `ind_posventa_encuesta`, `ind_posventa_prioridad`
-- **6. Informe MKT (`informe_mkt_*`) y artículos/transacciones de NetSuite (`ns_*`):** `informe_mkt_corrida`, `informe_mkt_dia_cargado`, `informe_mkt_ghl_contacto`, `informe_mkt_ghl_oportunidad`, `informe_mkt_ghl_cita`, `informe_mkt_conversacion`, `informe_mkt_ns_cliente`, `informe_mkt_ns_oportunidad`, `informe_mkt_ns_presupuesto`, `ns_sincronizacion`, `ns_articulo`, `ns_articulo_precio`, `ns_familia_articulo`, `ns_articulo_familia`, `ns_transaccion`, `ns_transaccion_linea`
+- **4. Clientes activos (`cli_*`) y contactos ByKom (`cnt_*`):** `cli_corrida`, `cli_cliente`, `cli_establecimiento`, `cli_baja`, `cnt_carga`, `cnt_bykom_cuenta`, `cnt_bykom_contacto`, `cnt_evento`, `cnt_propuesta`
+- **5. Indicadores por Área (`ind_*`):** `ind_corrida`, `ind_tabla_area`, `ind_caso_instalacion`, `ind_caso_ov`, `ind_equivalencia_tipo_proyecto`, `ind_servicio_tecnico_caso`, `ind_posventa_relevamiento`, `ind_posventa_encuesta`, `ind_posventa_prioridad`
+- **6. Informe MKT (`informe_mkt_*`) y artículos/transacciones de NetSuite (`ns_*`):** `informe_mkt_corrida`, `informe_mkt_dia_cargado`, `informe_mkt_ghl_contacto`, `informe_mkt_ghl_oportunidad`, `informe_mkt_ghl_cita`, `informe_mkt_conversacion`, `informe_mkt_ns_cliente`, `informe_mkt_ns_oportunidad`, `ns_sincronizacion`, `ns_articulo`, `ns_articulo_precio`, `ns_familia_articulo`, `ns_articulo_familia`, `ns_patron_categoria`, `ns_transaccion`, `ns_transaccion_linea`
 - **7. Comisiones por vendedor (`comision_*`):** `comision_vendedor`, `comision_unidad`, `comision_abono`, `comision_porcentaje`, `comision_liquidacion`, `comision_liquidacion_vendedor`, `comision_liquidacion_linea`
 - **8. Integración NetSuite ↔ GHL:** `contacto`, `oportunidad`, `integracion_estado`, `integration_events`
-- **Vistas:** `comision_liquidacion_por_vendedor`, `ns_articulo_clasificado`, `v_cli_cliente`
+- **Vistas:** `comision_liquidacion_por_vendedor`, `ns_articulo_clasificado`, `v_cli_cliente`, `v_cli_compra`, `v_ind_caso_ov`, `v_ind_caso_ov_linea`, `v_mkt_presupuesto`
 
 ## 1. Base de la intranet: usuarios, áreas, secciones y permisos
 
@@ -141,6 +141,23 @@ PK: `area_id`, `seccion_id`, `nivel_acceso` · ~57 filas
 - CHECK: `((nivel_acceso = ANY (ARRAY['ver'::text, 'editar'::text])))`
 
 **Acceso (RLS):** Lee: `permisos-area` (ver). Escribe: superadmin (ALL).
+
+#### `schema_migraciones`
+
+Migraciones de supabase/ aplicadas en esta base. Cada migración se registra al final con fn_registrar_migracion. Antes de un pase, comparar con producción para saber qué falta correr.
+
+PK: `archivo`
+
+| Columna | Tipo | Nulo | Default | Clave | Descripción |
+|---|---|---|---|---|---|
+| `archivo` | text | no |  | PK | Nombre del archivo en supabase/ (ej. 20261222_2000_vendedor_ghl.sql). |
+| `descripcion` | text | sí |  |  |  |
+| `aplicada_en` | timestamptz | no | `now()` |  | Primera vez que se corrió en esta base. |
+| `ultima_ejecucion` | timestamptz | no | `now()` |  | Última vez que se corrió (las migraciones se pueden correr más de una vez). |
+| `ejecuciones` | int | no | `1` |  | Cuántas veces se corrió en esta base. |
+| `registrada_por` | text | no | `CURRENT_USER` |  | Rol de base de datos que la corrió (desde Studio suele ser postgres). |
+
+**Acceso (RLS):** Lee: superadmin.
 
 ## 2. Pizarra institucional (novedades)
 
@@ -289,7 +306,7 @@ PK: `id`
 
 Foto de la cartera de clientes de NetSuite, para el mosaico **Clientes activos** (secciones `clientes-segmentacion`, `clientes-bajas`, `clientes-contactos`).
 
-- `cli_cliente` es la tabla maestra (cliente principal de NetSuite, `ns_id` = ID interno). Sus establecimientos (subclientes, uno por cuenta ByKom) van en `cli_establecimiento`; sus compras (OV de productos desde 2022) en `cli_compra`; las bajas mensuales en `cli_baja`.
+- `cli_cliente` es la tabla maestra (cliente principal de NetSuite, `ns_id` = ID interno). Sus establecimientos (subclientes, uno por cuenta ByKom) van en `cli_establecimiento`; sus compras (OV de productos desde 2022) se leen de la capa común con la vista `v_cli_compra`; las bajas mensuales en `cli_baja`.
 - `cnt_*` guarda los exports de ByKom (cuentas y contactos) que se suben desde la página de Contactos; el archivo original queda en el bucket de Storage `bykom-exports`. `cnt_propuesta` es el resultado del cruce ByKom ↔ NetSuite: qué teléfono habría que cargar en cada cliente/establecimiento.
 - **Nada se borra:** lo que deja de venir queda con `vigente = false`.
 - **Escribe:** servicio `servicios/clientes-api` (Python), disparado desde los botones de cada informe. Cada ejecución queda en `cli_corrida`.
@@ -299,7 +316,6 @@ Foto de la cartera de clientes de NetSuite, para el mosaico **Clientes activos**
 erDiagram
     cli_corrida ||--o{ cli_cliente : "corrida_id"
     cli_cliente ||--o{ cli_establecimiento : "cliente_ns_id"
-    cli_cliente ||--o{ cli_compra : "cliente_ns_id"
     cli_corrida ||--o{ cli_baja : "corrida_id"
     cli_corrida ||--o{ cnt_propuesta : "corrida_id"
     cnt_carga ||--o{ cnt_bykom_cuenta : "carga_id"
@@ -347,7 +363,7 @@ PK: `id` · ~34 filas
 
 Clientes de NetSuite (cliente principal, sin parent). Tabla maestra del mosaico Clientes activos: los datos que se agreguen van en tablas hijas cli_<tema> con FK a ns_id.
 
-PK: `ns_id` · ~12.160 filas
+PK: `ns_id` · ~12.189 filas
 
 | Columna | Tipo | Nulo | Default | Clave | Descripción |
 |---|---|---|---|---|---|
@@ -386,7 +402,7 @@ PK: `ns_id` · ~12.160 filas
 
 Establecimientos (subclientes de NetSuite, uno por cuenta ByKom) de cada cliente de cli_cliente.
 
-PK: `ns_id` · ~14.099 filas
+PK: `ns_id` · ~14.140 filas
 
 | Columna | Tipo | Nulo | Default | Clave | Descripción |
 |---|---|---|---|---|---|
@@ -428,46 +444,11 @@ PK: `ns_id` · ~14.099 filas
 
 **Acceso (RLS):** Lee: `clientes-segmentacion` (ver) o `clientes-bajas` (ver) o `clientes-contactos` (ver). Escribe: `clientes-segmentacion` (editar) (ALL).
 
-#### `cli_compra`
-
-Compras de cada cliente: OV de productos (tipo 1) desde 2022. Comodato cuenta como compra (es_comodato). Unidad comercial de la OV, si no del presupuesto, si no de la oportunidad.
-
-PK: `ov_id` · ~29.168 filas
-
-| Columna | Tipo | Nulo | Default | Clave | Descripción |
-|---|---|---|---|---|---|
-| `ov_id` | bigint | no |  | PK |  |
-| `numero` | text | sí |  |  |  |
-| `fecha` | date | sí |  |  |  |
-| `cliente_ns_id` | bigint | no |  | FK → `cli_cliente.ns_id`, cascade |  |
-| `entidad_ns_id` | bigint | sí |  |  |  |
-| `establecimiento_ns_id` | bigint | sí |  |  |  |
-| `unidad_negocio` | text | sí |  |  |  |
-| `unidad_comercial` | text | sí |  |  |  |
-| `unidad_comercial_origen` | text | sí |  |  |  |
-| `es_comodato` | bool | no | `false` |  |  |
-| `total` | numeric | sí |  |  |  |
-| `estado` | text | sí |  |  |  |
-| `oportunidad_id` | bigint | sí |  |  |  |
-| `presupuesto_id` | bigint | sí |  |  |  |
-| `datos` | jsonb | no | `'{}'::jsonb` |  |  |
-| `vigente` | bool | no | `true` |  |  |
-| `corrida_id` | uuid | sí |  | FK → `cli_corrida.id`, set null |  |
-| `actualizado_en` | timestamptz | no | `now()` |  |  |
-| `alcance` | text | no | `'nuevas'::text` |  |  |
-
-- CHECK: `((unidad_comercial_origen = ANY (ARRAY['ov'::text, 'presupuesto'::text, 'oportunidad'::text])))`
-- Índice `cli_compra_cliente_idx` (btree): cliente_ns_id, fecha DESC
-- Índice `cli_compra_fecha_idx` (btree): fecha
-- Índice `cli_compra_alcance_idx` (btree): alcance, cliente_ns_id
-
-**Acceso (RLS):** Lee: `clientes-segmentacion` (ver). Escribe: `clientes-segmentacion` (editar) (ALL).
-
 #### `cli_baja`
 
 Foto de las bajas por mes. Una fila por establecimiento y fecha de suspension. Si en una actualizacion posterior el registro ya no cumple el criterio, queda vigente = false con su estado_actual (no se borra).
 
-PK: `establecimiento_ns_id`, `fecha_suspension` · ~419 filas
+PK: `establecimiento_ns_id`, `fecha_suspension` · ~480 filas
 
 | Columna | Tipo | Nulo | Default | Clave | Descripción |
 |---|---|---|---|---|---|
@@ -654,7 +635,7 @@ PK: `ns_id`, `campo` · ~46.999 filas
 
 Datos de NetSuite (y encuestas de GHL) para los tableros de Posventa, Instalaciones, Ampliaciones, Comunicaciones y Servicio Técnico. Reemplazan los Power BI anteriores.
 
-- Las tablas **comunes** (`ind_caso_instalacion`, `ind_caso_ov`, `ind_caso_ov_linea`, `ind_equivalencia_tipo_proyecto`) las usan varias áreas; la lista está en `ind_tabla_area` y de ahí sale el permiso (`fn_puede_tabla_indicadores`). La columna `alcance` indica qué área trajo cada fila, y cada área solo reescribe su alcance.
+- Las tablas **comunes** (`ind_caso_instalacion`, `ind_caso_ov`, `ind_equivalencia_tipo_proyecto`) las usan varias áreas; la lista está en `ind_tabla_area` y de ahí sale el permiso (`fn_puede_tabla_indicadores`). La columna `alcance` indica qué área trajo cada fila, y cada área solo reescribe su alcance.
 - `corrida_id` apunta a `ind_corrida`, pero **sin FK declarada**.
 - **Escribe:** servicio `servicios/indicadores-api` (un módulo por área en `app/areas/`), manual o programado (`origen`).
 - **Leen:** `pages/indicadores-area/*.html`.
@@ -663,7 +644,7 @@ Datos de NetSuite (y encuestas de GHL) para los tableros de Posventa, Instalacio
 erDiagram
     ind_corrida ||..o{ ind_caso_instalacion : "corrida_id (lógica)"
     ind_caso_instalacion ||..o{ ind_caso_ov : "caso_id (lógica)"
-    ind_caso_ov ||..o{ ind_caso_ov_linea : "caso_id + ov_id (lógica)"
+    ind_caso_ov }o..|| ns_transaccion : "ov_id = id (lógica; vistas v_ind_caso_ov y v_ind_caso_ov_linea)"
     ind_equivalencia_tipo_proyecto ||..o{ ind_caso_instalacion : "tipo_proyecto (lógica)"
     ind_posventa_prioridad ||..o{ ind_posventa_relevamiento : "prioridad_id (lógica)"
     ind_posventa_relevamiento }o..o| ind_posventa_encuesta : "id_cliente_ghl = contact_id (lógica)"
@@ -676,7 +657,7 @@ erDiagram
 
 Corridas de actualización de Indicadores por Área (servicio indicadores-api). area = sufijo de la sección indicadores-<area>.
 
-PK: `id` · ~83 filas
+PK: `id` · ~92 filas
 
 | Columna | Tipo | Nulo | Default | Clave | Descripción |
 |---|---|---|---|---|---|
@@ -718,7 +699,7 @@ PK: `tabla`, `area`
 
 Casos de instalación de NetSuite (búsqueda 2560). Tabla común: ver ind_tabla_area.
 
-PK: `caso_id` · ~3.144 filas
+PK: `caso_id` · ~3.323 filas
 
 | Columna | Tipo | Nulo | Default | Clave | Descripción |
 |---|---|---|---|---|---|
@@ -758,55 +739,20 @@ PK: `caso_id` · ~3.144 filas
 
 #### `ind_caso_ov`
 
-Órdenes de venta de productos (tipo 1) vinculadas a cada caso de instalación. Tabla común: ver ind_tabla_area.
+Relación caso de instalación → OV de productos, con el alcance del área que la cargó. Los datos de la OV y sus líneas se leen de la capa común con v_ind_caso_ov y v_ind_caso_ov_linea.
 
-PK: `caso_id`, `ov_id` · ~2.952 filas
+PK: `caso_id`, `ov_id` · ~3.124 filas
 
 | Columna | Tipo | Nulo | Default | Clave | Descripción |
 |---|---|---|---|---|---|
 | `caso_id` | bigint | no |  | PK |  |
 | `ov_id` | bigint | no |  | PK |  |
-| `ov_numero` | text | sí |  |  |  |
-| `fecha_ov` | date | sí |  |  |  |
-| `estado_ov` | text | sí |  |  |  |
-| `oportunidad` | text | sí |  |  |  |
-| `monto` | numeric | sí |  |  |  |
 | `corrida_id` | uuid | sí |  |  |  |
 | `actualizado_en` | timestamptz | no | `now()` |  |  |
-| `es_comodato` | bool | no | `false` |  | custbody_3k_comodato de la OV. |
-| `unidad_comercial` | text | sí |  |  | custbody_mw_sp_unidad_comercial de la OV, o del presupuesto de origen, o de la oportunidad. |
-| `presupuesto` | text | sí |  |  | Presupuesto de origen de la OV (custbody_3k_trans_orig_ov). |
 | `alcance` | text | no | `'instalaciones'::text` |  | Alcance del caso (ver ind_caso_instalacion.alcance). |
 
+- Índice `ind_caso_ov_alcance_idx` (btree): alcance, caso_id, ov_id
 - Índice `ind_caso_ov_alcance` (btree): alcance
-
-**Acceso (RLS):** Lee: áreas de `ind_tabla_area` (ver). Escribe: áreas de `ind_tabla_area` (editar) (ALL).
-
-#### `ind_caso_ov_linea`
-
-Líneas de artículos de las OV de productos de cada caso de instalación. Tabla común: ver ind_tabla_area.
-
-PK: `caso_id`, `ov_id`, `linea_id` · ~16.338 filas
-
-| Columna | Tipo | Nulo | Default | Clave | Descripción |
-|---|---|---|---|---|---|
-| `caso_id` | bigint | no |  | PK |  |
-| `ov_id` | bigint | no |  | PK |  |
-| `linea_id` | int | no |  | PK |  |
-| `item_id` | bigint | sí |  |  |  |
-| `articulo` | text | sí |  |  |  |
-| `item_tipo` | text | sí |  |  |  |
-| `cantidad` | numeric | sí |  |  |  |
-| `categoria` | text | sí |  |  |  |
-| `subcategoria` | text | sí |  |  |  |
-| `es_mo` | bool | no | `false` |  |  |
-| `es_elemento` | bool | no | `false` |  | false para IVA, descuentos, subtotales, mano de obra, cable (se vende por metro) y las categorías Servicios, Administrativo e Interno. |
-| `corrida_id` | uuid | sí |  |  |  |
-| `actualizado_en` | timestamptz | no | `now()` |  |  |
-| `alcance` | text | no | `'instalaciones'::text` |  | Alcance del caso (ver ind_caso_instalacion.alcance). |
-
-- Índice `ind_caso_ov_linea_caso` (btree): caso_id
-- Índice `ind_caso_ov_linea_alcance` (btree): alcance
 
 **Acceso (RLS):** Lee: áreas de `ind_tabla_area` (ver). Escribe: áreas de `ind_tabla_area` (editar) (ALL).
 
@@ -860,7 +806,7 @@ PK: `caso_id` · ~17.179 filas
 
 #### `ind_posventa_relevamiento`
 
-PK: `relevamiento_id` · ~441 filas
+PK: `relevamiento_id` · ~461 filas
 
 | Columna | Tipo | Nulo | Default | Clave | Descripción |
 |---|---|---|---|---|---|
@@ -896,7 +842,7 @@ PK: `relevamiento_id` · ~441 filas
 
 #### `ind_posventa_encuesta`
 
-PK: `contact_id` · ~180 filas
+PK: `contact_id` · ~191 filas
 
 | Columna | Tipo | Nulo | Default | Clave | Descripción |
 |---|---|---|---|---|---|
@@ -943,8 +889,10 @@ Datos acumulados día por día para el **Informe MKT** (sección `informes-mkt`)
 
 - `informe_mkt_ghl_*` guardan el objeto crudo de GHL (`crudo` jsonb); `informe_mkt_ns_*` guardan una fila de la búsqueda de NetSuite (`fila` jsonb, con las mismas columnas que el Excel). Las columnas sueltas son solo las que se usan para filtrar o cruzar.
 - `informe_mkt_dia_cargado` registra hasta qué hora está cargado cada día, para no volver a traerlo.
-- `ns_*` es un espejo de artículos (con familia y precios) y de presupuestos/OV con sus líneas, usado por la composición de ventas (`fn_mkt_composicion_ventas`) y las comisiones.
-- **Escriben:** las tablas `informe_mkt_*`, el servicio `servicios/informe-mkt-api`, desde el botón Actualizar, la tarea programada de Coolify o el botón Auditar de la consola de integración (`origen`); también hace upsert en `contacto` y `oportunidad` (módulo 8). Las tablas `ns_*`, desde el 23/12/2026, el servicio `servicios/datos-comunes-api` (antes `informe-mkt-api`).
+- `ns_*` es un espejo de artículos (con familia y precios) y la **capa común de transacciones**: presupuestos y OV de NetSuite con sus líneas (`ns_transaccion`, `ns_transaccion_linea`), cargados una sola vez y leídos por todos los módulos. Las vistas `v_cli_compra` (Segmentación), `v_ind_caso_ov` / `v_ind_caso_ov_linea` (Indicadores) y `v_mkt_presupuesto` (Informe MKT y `fn_cli_sin_compra`) se apoyan en ella. También la usan la composición de ventas (`fn_mkt_composicion_ventas`) y las comisiones.
+- `ns_patron_categoria` tiene los patrones de nombre que clasifican cada artículo (`categoria_producto`, `subcategoria_producto`, `es_mano_obra`, `es_elemento` en `ns_articulo`); un trigger reclasifica el catálogo cuando cambian.
+- **Escribe la capa común:** servicio `servicios/datos-comunes-api` (sección `datos-comunes`), desde los botones Traer cambios / Recargar período de Actualizables y antes de cada corrida de `informe-mkt-api` e `indicadores-api`. Cada carga queda en `ns_sincronizacion` (`tipo` = `transacciones`).
+- **Escribe:** servicio `servicios/informe-mkt-api`, desde el botón Actualizar, la tarea programada de Coolify o el botón Auditar de la consola de integración (`origen`). También hace upsert en `contacto` y `oportunidad` (módulo 8).
 - **Leen:** `pages/informes-mkt/actualizable.html`, la auditoría de `integracion-ghl-ns` y `fn_cli_sin_compra`.
 
 ```mermaid
@@ -953,7 +901,6 @@ erDiagram
     informe_mkt_corrida ||--o{ informe_mkt_ghl_cita : "corrida_id"
     informe_mkt_corrida ||--o{ informe_mkt_ns_cliente : "corrida_id"
     informe_mkt_corrida ||--o{ informe_mkt_ns_oportunidad : "corrida_id"
-    informe_mkt_corrida ||--o{ informe_mkt_ns_presupuesto : "corrida_id"
     informe_mkt_ghl_contacto ||..o{ informe_mkt_ghl_oportunidad : "id = contact_id (lógica)"
     informe_mkt_ghl_contacto ||..o{ informe_mkt_ghl_cita : "id = contact_id (lógica)"
     ns_sincronizacion ||--o{ ns_articulo : "sincronizacion_id"
@@ -962,6 +909,7 @@ erDiagram
     ns_articulo ||--o| ns_articulo_familia : "articulo_id"
     ns_familia_articulo ||--o{ ns_articulo_familia : "familia_id"
     ns_transaccion ||--o{ ns_transaccion_linea : "transaccion_id"
+    ns_patron_categoria ||..o{ ns_articulo : "patron en nombre (lógica, trigger)"
     informe_mkt_ns_oportunidad ||..o{ ns_transaccion : "id_interno = oportunidad_id (lógica)"
 ```
 
@@ -1004,7 +952,7 @@ PK: `id` · ~40 filas
 
 #### `informe_mkt_dia_cargado`
 
-PK: `dia` · ~223 filas
+PK: `dia` · ~243 filas
 
 | Columna | Tipo | Nulo | Default | Clave | Descripción |
 |---|---|---|---|---|---|
@@ -1018,7 +966,7 @@ PK: `dia` · ~223 filas
 
 #### `informe_mkt_ghl_contacto`
 
-PK: `id` · ~3.214 filas
+PK: `id` · ~3.534 filas
 
 | Columna | Tipo | Nulo | Default | Clave | Descripción |
 |---|---|---|---|---|---|
@@ -1034,7 +982,7 @@ PK: `id` · ~3.214 filas
 
 #### `informe_mkt_ghl_oportunidad`
 
-PK: `id` · ~1.973 filas
+PK: `id` · ~2.354 filas
 
 | Columna | Tipo | Nulo | Default | Clave | Descripción |
 |---|---|---|---|---|---|
@@ -1049,7 +997,7 @@ PK: `id` · ~1.973 filas
 
 #### `informe_mkt_ghl_cita`
 
-PK: `id` · ~397 filas
+PK: `id` · ~450 filas
 
 | Columna | Tipo | Nulo | Default | Clave | Descripción |
 |---|---|---|---|---|---|
@@ -1080,7 +1028,7 @@ PK: `contact_id` · ~117 filas
 
 #### `informe_mkt_ns_cliente`
 
-PK: `id_interno` · ~681 filas
+PK: `id_interno` · ~768 filas
 
 | Columna | Tipo | Nulo | Default | Clave | Descripción |
 |---|---|---|---|---|---|
@@ -1098,7 +1046,7 @@ PK: `id_interno` · ~681 filas
 
 #### `informe_mkt_ns_oportunidad`
 
-PK: `id_interno` · ~647 filas
+PK: `id_interno` · ~691 filas
 
 | Columna | Tipo | Nulo | Default | Clave | Descripción |
 |---|---|---|---|---|---|
@@ -1114,27 +1062,9 @@ PK: `id_interno` · ~647 filas
 
 **Acceso (RLS):** Lee: `integracion-ghl-ns` (ver) o `informes-mkt` (ver). Escribe: `informes-mkt` (editar) (UPDATE/DELETE/INSERT).
 
-#### `informe_mkt_ns_presupuesto`
-
-PK: `id_interno` · ~2.713 filas
-
-| Columna | Tipo | Nulo | Default | Clave | Descripción |
-|---|---|---|---|---|---|
-| `id_interno` | bigint | no |  | PK |  |
-| `fecha` | date | no |  |  |  |
-| `id_cliente_crm` | text | sí |  |  |  |
-| `fila` | jsonb | no |  |  |  |
-| `corrida_id` | uuid | sí |  | FK → `informe_mkt_corrida.id`, set null |  |
-| `actualizado_en` | timestamptz | no | `now()` |  |  |
-
-- Índice `informe_mkt_ns_presupuesto_fecha_idx` (btree): fecha
-- Índice `informe_mkt_ns_presupuesto_crm_idx` (btree): id_cliente_crm
-
-**Acceso (RLS):** Lee: `informes-mkt` (ver). Escribe: `informes-mkt` (editar) (UPDATE/DELETE/INSERT).
-
 #### `ns_sincronizacion`
 
-PK: `id` · ~8 filas
+PK: `id` · ~31 filas
 
 | Columna | Tipo | Nulo | Default | Clave | Descripción |
 |---|---|---|---|---|---|
@@ -1154,11 +1084,11 @@ PK: `id` · ~8 filas
 - Índice `ns_sincronizacion_en_curso_idx` (btree): tipo) WHERE (estado = 'en_curso'::text
 - Índice `ns_sincronizacion_iniciada_idx` (btree): iniciada_en DESC
 
-**Acceso (RLS):** Lee: `informes-mkt` (ver). Escribe: `informes-mkt` (editar) (UPDATE/DELETE/INSERT).
+**Acceso (RLS):** Lee: `datos-comunes` (ver) o `informes-mkt` (ver). Escribe: `datos-comunes` (editar) o `informes-mkt` (editar) (UPDATE/DELETE/INSERT).
 
 #### `ns_articulo`
 
-PK: `id` · ~948 filas
+PK: `id` · ~976 filas
 
 | Columna | Tipo | Nulo | Default | Clave | Descripción |
 |---|---|---|---|---|---|
@@ -1174,14 +1104,19 @@ PK: `id` · ~948 filas
 | `precio_lista` | numeric | sí |  |  |  |
 | `sincronizacion_id` | uuid | sí |  | FK → `ns_sincronizacion.id`, set null |  |
 | `actualizado_en` | timestamptz | no | `now()` |  |  |
+| `categoria_producto` | text | sí |  |  | Categoría por nombre (ns_patron_categoria): Equipamiento, Servicios, Infraestructura... La calcula un trigger. |
+| `subcategoria_producto` | text | sí |  |  | Subcategoría por nombre (ns_patron_categoria). La calcula un trigger. |
+| `es_mano_obra` | bool | sí |  |  | true si el nombre empieza con MO. La calcula un trigger. |
+| `es_elemento` | bool | sí |  |  | true si cuenta como elemento instalado: artículo real, no mano de obra, ni Servicios/Administrativo/Interno, ni cableado. La calcula un trigger. |
 
 - Índice `ns_articulo_codigo_idx` (btree): codigo
+- Trigger `ns_articulo_clasificar` BEFORE INSERT OR UPDATE OF nombre, tipo → `fn_ns_articulo_clasificar()`
 
-**Acceso (RLS):** Lee: `informes-mkt` (ver). Escribe: `informes-mkt` (editar) (UPDATE/DELETE/INSERT).
+**Acceso (RLS):** Lee: `datos-comunes` (ver) o `informes-mkt` (ver). Escribe: `datos-comunes` (editar) o `informes-mkt` (editar) (UPDATE/DELETE/INSERT).
 
 #### `ns_articulo_precio`
 
-PK: `articulo_id`, `vigente_desde` · ~1.471 filas
+PK: `articulo_id`, `vigente_desde` · ~1.920 filas
 
 | Columna | Tipo | Nulo | Default | Clave | Descripción |
 |---|---|---|---|---|---|
@@ -1190,7 +1125,7 @@ PK: `articulo_id`, `vigente_desde` · ~1.471 filas
 | `precio` | numeric | sí |  |  |  |
 | `sincronizacion_id` | uuid | sí |  | FK → `ns_sincronizacion.id`, set null |  |
 
-**Acceso (RLS):** Lee: `informes-mkt` (ver). Escribe: `informes-mkt` (editar) (UPDATE/DELETE/INSERT).
+**Acceso (RLS):** Lee: `datos-comunes` (ver) o `informes-mkt` (ver). Escribe: `datos-comunes` (editar) o `informes-mkt` (editar) (UPDATE/DELETE/INSERT).
 
 #### `ns_familia_articulo`
 
@@ -1222,9 +1157,26 @@ PK: `articulo_id`
 
 **Acceso (RLS):** Lee: `informes-mkt` (ver). Escribe: `informes-mkt` (editar) (UPDATE/DELETE/INSERT).
 
+#### `ns_patron_categoria`
+
+Reglas para clasificar artículos por nombre (PatronesCategorias del Power BI). Gana la menor prioridad; a igual prioridad, el patrón primero en orden alfabético. Si se cambia, se reclasifica ns_articulo.
+
+PK: `patron` · ~152 filas
+
+| Columna | Tipo | Nulo | Default | Clave | Descripción |
+|---|---|---|---|---|---|
+| `patron` | text | no |  | PK |  |
+| `categoria` | text | no |  |  |  |
+| `subcategoria` | text | no |  |  |  |
+| `prioridad` | int | no |  |  |  |
+
+- Trigger `ns_patron_categoria_reclasificar` AFTER INSERT OR DELETE OR UPDATE → `fn_ns_reclasificar_articulos()`
+
+**Acceso (RLS):** Lee: `datos-comunes` (ver) o `informes-mkt` (ver). Escribe: `datos-comunes` (editar) o `informes-mkt` (editar) (UPDATE/DELETE/INSERT).
+
 #### `ns_transaccion`
 
-PK: `id` · ~7.270 filas
+PK: `id` · ~56.929 filas
 
 | Columna | Tipo | Nulo | Default | Clave | Descripción |
 |---|---|---|---|---|---|
@@ -1237,7 +1189,7 @@ PK: `id` · ~7.270 filas
 | `comodato` | bool | sí |  |  |  |
 | `oportunidad_id` | bigint | sí |  |  |  |
 | `presupuesto_origen_id` | bigint | sí |  |  |  |
-| `cliente_id` | bigint | sí |  |  |  |
+| `cliente_id` | bigint | sí |  |  | Entidad de la transacción en NetSuite (t.entity): el cliente o el establecimiento a cuyo nombre está. |
 | `cliente` | text | sí |  |  |  |
 | `id_cliente_crm` | text | sí |  |  |  |
 | `representante` | text | sí |  |  |  |
@@ -1245,18 +1197,31 @@ PK: `id` · ~7.270 filas
 | `modificado_en` | timestamptz | sí |  |  |  |
 | `sincronizacion_id` | uuid | sí |  | FK → `ns_sincronizacion.id`, set null |  |
 | `actualizado_en` | timestamptz | no | `now()` |  |  |
+| `unidad_negocio` | text | sí |  |  | Unidad de negocio (clase de la línea principal), nombre completo. La carga datos-comunes-api. |
+| `unidad_comercial` | text | sí |  |  | Unidad comercial: la de la transacción; si no tiene, la del presupuesto de origen; si no, la de la oportunidad. |
+| `unidad_comercial_origen` | text | sí |  |  | De dónde salió unidad_comercial: ov, presupuesto u oportunidad. |
+| `categoria` | text | sí |  |  | Categoría comercial (custbody_3k_categoria), con la misma regla que unidad_comercial. |
+| `titulo` | text | sí |  |  | Título de la transacción en NetSuite. |
+| `vigente` | bool | sí | `(NOT ((upper(COALESCE(estado, ''::text)) ~~ '%ANULAD%'::text) OR (upper(COALESCE(estado, ''::text)) ~~ '%CANCEL%'::text)))` |  | Calculada: false si el estado es anulada o cancelada. |
+| `oportunidad` | text | sí |  |  | Nombre de la oportunidad de NetSuite (BUILTIN.DF de opportunity). La carga datos-comunes-api. |
+| `cliente_codigo` | text | sí |  |  | Código de la entidad en NetSuite (entityid, ej. C01277). La carga datos-comunes-api. |
 
-- CHECK: `((tipo = ANY (ARRAY['Estimate'::text, 'SalesOrd'::text])))`
+- CHECK: `((tipo = ANY (ARRAY['Estimate'::text, 'SalesOrd'::text, 'CustInvc'::text])))`
+- CHECK: `((unidad_comercial_origen = ANY (ARRAY['ov'::text, 'presupuesto'::text, 'oportunidad'::text])))`
+- Índice `ns_transaccion_modificado_idx` (btree): modificado_en
+- Índice `ns_transaccion_cliente_idx` (btree): cliente_id
+- Índice `ns_transaccion_cliente_compra_idx` (btree): cliente_id) WHERE (tipo = 'SalesOrd'::text
+- Índice `ns_transaccion_estimate_crm_idx` (btree): id_cliente_crm, fecha) WHERE (tipo = 'Estimate'::text
 - Índice `ns_transaccion_fecha_idx` (btree): tipo, fecha
 - Índice `ns_transaccion_oportunidad_idx` (btree): oportunidad_id
 - Índice `ns_transaccion_presupuesto_idx` (btree): presupuesto_origen_id
 - Índice `ns_transaccion_crm_idx` (btree): id_cliente_crm
 
-**Acceso (RLS):** Lee: `informes-mkt` (ver). Escribe: `informes-mkt` (editar) (UPDATE/DELETE/INSERT).
+**Acceso (RLS):** Lee: `datos-comunes` (ver) o `informes-mkt` (ver). Escribe: `datos-comunes` (editar) o `informes-mkt` (editar) (UPDATE/DELETE/INSERT).
 
 #### `ns_transaccion_linea`
 
-PK: `transaccion_id`, `linea_id` · ~27.011 filas
+PK: `transaccion_id`, `linea_id` · ~271.742 filas
 
 | Columna | Tipo | Nulo | Default | Clave | Descripción |
 |---|---|---|---|---|---|
@@ -1274,7 +1239,7 @@ PK: `transaccion_id`, `linea_id` · ~27.011 filas
 - Índice `ns_transaccion_linea_articulo_idx` (btree): articulo_id
 - Índice `ns_transaccion_linea_abo_idx` (btree): transaccion_id) WHERE (categoria = 'ABO'::text
 
-**Acceso (RLS):** Lee: `informes-mkt` (ver). Escribe: `informes-mkt` (editar) (UPDATE/DELETE/INSERT).
+**Acceso (RLS):** Lee: `datos-comunes` (ver) o `informes-mkt` (ver). Escribe: `datos-comunes` (editar) o `informes-mkt` (editar) (UPDATE/DELETE/INSERT).
 
 ## 7. Comisiones por vendedor (`comision_*`)
 
@@ -1300,7 +1265,7 @@ erDiagram
 
 Representantes de ventas para comisiones. id = ID interno del empleado en NetSuite.
 
-PK: `id`
+PK: `id` · ~15 filas
 
 | Columna | Tipo | Nulo | Default | Clave | Descripción |
 |---|---|---|---|---|---|
@@ -1310,9 +1275,10 @@ PK: `id`
 | `activo` | bool | no | `true` |  |  |
 | `actualizado_en` | timestamptz | no | `now()` |  |  |
 | `actualizado_por` | text | sí |  |  |  |
-| `ghl_user_id` | text | sí |  |  | ID del usuario de GHL del vendedor (assignedTo / assignedUserId). Lo usan fn_cli_sin_compra e informe-mkt-api. Se carga desde Comisiones → Vendedores. Único (índice parcial `comision_vendedor_ghl_user_id_key`). Agregada en `20261222_2000_vendedor_ghl.sql`. |
+| `ghl_user_id` | text | sí |  |  | ID del usuario de GHL del vendedor (assignedTo / assignedUserId). Lo usan fn_cli_sin_compra e informe-mkt-api. Se carga desde Comisiones → Vendedores. |
 
 - CHECK: `((btrim(nombre) <> ''::text))`
+- Índice `comision_vendedor_ghl_user_id_key` (btree): ghl_user_id) WHERE (ghl_user_id IS NOT NULL
 
 **Acceso (RLS):** Lee: `comisiones` (ver) o `informes-mkt` (ver). Escribe: `comisiones` (editar) (UPDATE/DELETE/INSERT).
 
@@ -1482,7 +1448,7 @@ erDiagram
 
 Mirror del Cliente Potencial de NetSuite / Contacto de GHL para la sección Integración NetSuite ↔ GHL. Clave de enlace: ghl_contact_id (mismo valor que custentity_ghl_contact_id en NetSuite).
 
-PK: `id` · ~3.804 filas
+PK: `id` · ~4.115 filas
 
 | Columna | Tipo | Nulo | Default | Clave | Descripción |
 |---|---|---|---|---|---|
@@ -1530,7 +1496,7 @@ PK: `id` · ~3.804 filas
 
 Mirror de la Oportunidad de NetSuite / GHL para la sección Integración NetSuite ↔ GHL. Un contacto (contacto_id) puede tener varias.
 
-PK: `id` · ~1.973 filas
+PK: `id` · ~2.354 filas
 
 | Columna | Tipo | Nulo | Default | Clave | Descripción |
 |---|---|---|---|---|---|
@@ -1685,14 +1651,30 @@ SELECT a.id,
 
 #### `v_cli_cliente`
 
-Clientes con establecimientos activos/inactivos, compras de instalaciones nuevas (OV de productos "Alarmas : Nuevas" y "Alarmas : Comodato" desde 2022) y contacto de la integracion GHL (contacto.id).
+Clientes con establecimientos activos/inactivos, compras de instalaciones nuevas (v_cli_compra: OV de productos de Alarmas : Nuevas y Comodato desde 2022, de la capa común) y contacto de la integración GHL (contacto.id).
 
 Lectura principal de Segmentación de clientes.
 
-Columnas: `ns_id` (bigint), `entity_id` (text), `nombre` (text), `es_persona` (bool), `ghl_contact_id` (text), `telefono` (text), `telefono_movil` (text), `email` (text), `direccion` (text), `localidad` (text), `provincia` (text), `cp` (text), `fecha_creacion` (date), `estado_ns` (text), `inactivo` (bool), `datos` (jsonb), `vigente` (bool), `corrida_id` (uuid), `actualizado_en` (timestamptz), `establecimientos` (bigint), `establecimientos_activos` (bigint), `establecimientos_inactivos` (bigint), `cuentas` (text), `estados` (text), `compras` (bigint), `compras_comodato` (bigint), `ultima_compra` (date), `ultima_unidad_negocio` (text), `ultima_unidad_comercial` (text), `ultima_es_comodato` (bool), `monto_total` (numeric), `contacto_id` (uuid)
+Columnas: `ns_id` (bigint), `entity_id` (text), `nombre` (text), `es_persona` (bool), `ghl_contact_id` (text), `telefono` (text), `telefono_movil` (text), `email` (text), `direccion` (text), `localidad` (text), `provincia` (text), `cp` (text), `fecha_creacion` (date), `estado_ns` (text), `inactivo` (bool), `datos` (jsonb), `vigente` (bool), `corrida_id` (uuid), `actualizado_en` (timestamptz), `telefono_car` (text), `celular` (text), `celular_car` (text), `telefono2` (text), `telefono2_car` (text), `establecimientos` (bigint), `establecimientos_activos` (bigint), `establecimientos_inactivos` (bigint), `cuentas` (text), `estados` (text), `compras` (bigint), `compras_comodato` (bigint), `ultima_compra` (date), `ultima_unidad_negocio` (text), `ultima_unidad_comercial` (text), `ultima_es_comodato` (bool), `monto_total` (numeric), `contacto_id` (uuid)
 
 ```sql
-SELECT c.ns_id,
+WITH compras AS (
+         SELECT cp.cliente_ns_id,
+            count(*) AS compras,
+            count(*) FILTER (WHERE cp.es_comodato) AS compras_comodato,
+            max(cp.fecha) AS ultima_compra,
+            sum(cp.total) AS monto_total
+           FROM v_cli_compra cp
+          GROUP BY cp.cliente_ns_id
+        ), ultima AS (
+         SELECT DISTINCT ON (cp.cliente_ns_id) cp.cliente_ns_id,
+            cp.unidad_negocio,
+            cp.unidad_comercial,
+            cp.es_comodato
+           FROM v_cli_compra cp
+          ORDER BY cp.cliente_ns_id, cp.fecha DESC, cp.ov_id DESC
+        )
+ SELECT c.ns_id,
     c.entity_id,
     c.nombre,
     c.es_persona,
@@ -1711,6 +1693,11 @@ SELECT c.ns_id,
     c.vigente,
     c.corrida_id,
     c.actualizado_en,
+    c.telefono_car,
+    c.celular,
+    c.celular_car,
+    c.telefono2,
+    c.telefono2_car,
     COALESCE(e.establecimientos, 0::bigint) AS establecimientos,
     COALESCE(e.establecimientos_activos, 0::bigint) AS establecimientos_activos,
     COALESCE(e.establecimientos, 0::bigint) - COALESCE(e.establecimientos_activos, 0::bigint) AS establecimientos_inactivos,
@@ -1731,20 +1718,148 @@ SELECT c.ns_id,
             string_agg(DISTINCT es.estado_servicio, ', '::text) AS estados
            FROM cli_establecimiento es
           WHERE es.cliente_ns_id = c.ns_id AND es.vigente) e ON true
-     LEFT JOIN LATERAL ( SELECT count(*) AS compras,
-            count(*) FILTER (WHERE cp.es_comodato) AS compras_comodato,
-            max(cp.fecha) AS ultima_compra,
-            sum(cp.total) AS monto_total
-           FROM cli_compra cp
-          WHERE cp.cliente_ns_id = c.ns_id AND cp.vigente AND cp.alcance = 'nuevas'::text) k ON true
-     LEFT JOIN LATERAL ( SELECT cp.unidad_negocio,
-            cp.unidad_comercial,
-            cp.es_comodato
-           FROM cli_compra cp
-          WHERE cp.cliente_ns_id = c.ns_id AND cp.vigente AND cp.alcance = 'nuevas'::text
-          ORDER BY cp.fecha DESC, cp.ov_id DESC
-         LIMIT 1) u ON true
+     LEFT JOIN compras k ON k.cliente_ns_id = c.ns_id
+     LEFT JOIN ultima u ON u.cliente_ns_id = c.ns_id
      LEFT JOIN contacto ct ON ct.ghl_contact_id = c.ghl_contact_id;
+```
+
+#### `v_cli_compra`
+
+Compras de la Segmentación de Clientes (OV de productos de Alarmas : Nuevas y Comodato, vigentes, desde 2022), leídas de ns_transaccion. Reemplaza a cli_compra (alcance nuevas). Filtra por ver en clientes-segmentacion.
+
+Compras de clientes para Segmentación: OV de productos vigentes de Alarmas Nuevas o Comodato, desde la capa común. Exige `clientes-segmentacion` ver.
+
+Columnas: `ov_id` (bigint), `alcance` (text), `numero` (text), `fecha` (date), `cliente_ns_id` (bigint), `entidad_ns_id` (bigint), `establecimiento_ns_id` (bigint), `unidad_negocio` (text), `unidad_comercial` (text), `unidad_comercial_origen` (text), `es_comodato` (bool), `total` (numeric), `estado` (text), `oportunidad_id` (bigint), `presupuesto_id` (bigint), `vigente` (bool), `actualizado_en` (timestamptz)
+
+```sql
+SELECT t.id AS ov_id,
+    'nuevas'::text AS alcance,
+    t.numero,
+    t.fecha,
+    COALESCE(e.cliente_ns_id, c.ns_id) AS cliente_ns_id,
+    t.cliente_id AS entidad_ns_id,
+    e.ns_id AS establecimiento_ns_id,
+    t.unidad_negocio,
+        CASE
+            WHEN t.unidad_comercial_origen = 'ov'::text THEN t.unidad_comercial
+            ELSE NULL::text
+        END AS unidad_comercial,
+        CASE
+            WHEN t.unidad_comercial_origen = 'ov'::text THEN 'ov'::text
+            ELSE NULL::text
+        END AS unidad_comercial_origen,
+    COALESCE(t.comodato, false) AS es_comodato,
+    t.total,
+    t.estado,
+    t.oportunidad_id,
+    t.presupuesto_origen_id AS presupuesto_id,
+    true AS vigente,
+    t.actualizado_en
+   FROM ns_transaccion t
+     LEFT JOIN cli_establecimiento e ON e.ns_id = t.cliente_id AND e.vigente
+     LEFT JOIN cli_cliente c ON c.ns_id = t.cliente_id AND c.vigente
+  WHERE t.tipo = 'SalesOrd'::text AND t.tipo_ov = 'Orden de Venta PRODUCTOS'::text AND (t.unidad_negocio = ANY (ARRAY['Alarmas : Nuevas'::text, 'Alarmas : Comodato'::text])) AND t.vigente AND (e.ns_id IS NOT NULL OR c.ns_id IS NOT NULL) AND ( SELECT fn_tiene_permiso('clientes-segmentacion'::text, 'ver'::text) AS fn_tiene_permiso);
+```
+
+#### `v_ind_caso_ov`
+
+OV de productos de cada caso de Indicadores: relación de ind_caso_ov con los datos de la OV de la capa común (ns_transaccion). Reemplaza las columnas de datos de ind_caso_ov.
+
+Relación caso–OV de Indicadores con los datos de la OV tomados de la capa común. Filtra con `fn_puede_tabla_indicadores`.
+
+Columnas: `caso_id` (bigint), `ov_id` (bigint), `ov_numero` (text), `fecha_ov` (date), `estado_ov` (text), `oportunidad` (text), `monto` (numeric), `es_comodato` (bool), `unidad_comercial` (text), `presupuesto` (text), `alcance` (text), `corrida_id` (uuid), `actualizado_en` (timestamptz)
+
+```sql
+SELECT r.caso_id,
+    r.ov_id,
+    t.numero AS ov_numero,
+    t.fecha AS fecha_ov,
+    t.estado AS estado_ov,
+    t.oportunidad,
+    t.total AS monto,
+    COALESCE(t.comodato, false) AS es_comodato,
+    t.unidad_comercial,
+    p.numero AS presupuesto,
+    r.alcance,
+    r.corrida_id,
+    r.actualizado_en
+   FROM ind_caso_ov r
+     JOIN ns_transaccion t ON t.id = r.ov_id AND t.tipo = 'SalesOrd'::text
+     LEFT JOIN ns_transaccion p ON p.id = t.presupuesto_origen_id
+  WHERE ( SELECT fn_puede_tabla_indicadores('ind_caso_ov'::text, 'ver'::text) AS fn_puede_tabla_indicadores);
+```
+
+#### `v_ind_caso_ov_linea`
+
+Líneas de las OV de cada caso de Indicadores: relación de ind_caso_ov con ns_transaccion_linea y la clasificación de ns_articulo. Reemplaza a ind_caso_ov_linea.
+
+Líneas de las OV de los casos de Indicadores, con la clasificación del artículo (elementos, mano de obra). Filtra con `fn_puede_tabla_indicadores('ind_caso_ov', 'ver')`.
+
+Columnas: `caso_id` (bigint), `ov_id` (bigint), `linea_id` (bigint), `item_id` (bigint), `articulo` (text), `item_tipo` (text), `cantidad` (numeric), `categoria` (text), `subcategoria` (text), `es_mo` (bool), `es_elemento` (bool), `alcance` (text), `corrida_id` (uuid), `actualizado_en` (timestamptz)
+
+```sql
+SELECT x.caso_id,
+    x.ov_id,
+    x.linea_id,
+    x.item_id,
+    x.articulo,
+    x.item_tipo,
+        CASE
+            WHEN x.es_mo AND x.articulo ~~ '%1/2%'::text THEN x.cantidad / 2::numeric
+            ELSE x.cantidad
+        END AS cantidad,
+    x.categoria,
+    x.subcategoria,
+    x.es_mo,
+    COALESCE(x.articulo, ''::text) <> ''::text AND (COALESCE(x.item_tipo, ''::text) <> ALL (ARRAY['TaxItem'::text, 'Discount'::text, 'Subtotal'::text, 'Description'::text, 'Markup'::text, 'Payment'::text, 'Group'::text, 'EndGroup'::text])) AND NOT x.es_mo AND (x.categoria <> ALL (ARRAY['Servicios'::text, 'Administrativo'::text, 'Interno'::text])) AND x.subcategoria <> 'Cableado'::text AS es_elemento,
+    x.alcance,
+    x.corrida_id,
+    x.actualizado_en
+   FROM ( SELECT r.caso_id,
+            r.ov_id,
+            l.linea_id,
+            l.articulo_id AS item_id,
+            l.articulo,
+            l.tipo_articulo AS item_tipo,
+            l.cantidad,
+            COALESCE(a.categoria_producto, ( SELECT f.categoria
+                   FROM fn_ns_clasificar_nombre(l.articulo) f(categoria, subcategoria))) AS categoria,
+            COALESCE(a.subcategoria_producto, ( SELECT f.subcategoria
+                   FROM fn_ns_clasificar_nombre(l.articulo) f(categoria, subcategoria))) AS subcategoria,
+            COALESCE(l.articulo ~~ 'MO%'::text, false) AS es_mo,
+            r.alcance,
+            r.corrida_id,
+            r.actualizado_en
+           FROM ind_caso_ov r
+             JOIN ns_transaccion_linea l ON l.transaccion_id = r.ov_id
+             LEFT JOIN ns_articulo a ON a.id = l.articulo_id) x
+  WHERE ( SELECT fn_puede_tabla_indicadores('ind_caso_ov'::text, 'ver'::text) AS fn_puede_tabla_indicadores);
+```
+
+#### `v_mkt_presupuesto`
+
+Presupuestos de la capa común (ns_transaccion) con las columnas de informe_mkt_ns_presupuesto, para el bloque de Visitas del Informe MKT. Filtra por ver en informes-mkt.
+
+Presupuestos de la capa común con las columnas del Informe MKT (`fila` jsonb). La leen `informe-mkt-api` y `fn_cli_sin_compra`. Exige `informes-mkt` ver.
+
+Columnas: `id_interno` (bigint), `fecha` (date), `id_cliente_crm` (text), `fila` (jsonb), `actualizado_en` (timestamptz)
+
+```sql
+SELECT t.id AS id_interno,
+    t.fecha,
+    t.id_cliente_crm,
+    jsonb_build_object('ID interno', t.id, 'Fecha', to_char(t.fecha::timestamp with time zone, 'YYYY-MM-DD'::text), 'Presupuesto', t.numero, 'Representante de Ventas', t.representante, 'Estado', t.estado, 'Total', t.total, 'ID', t.cliente_codigo, 'Cliente', t.cliente, 'ID CLIENTE CRM', t.id_cliente_crm, 'Oportunidad', t.oportunidad, 'Comodato',
+        CASE
+            WHEN t.comodato THEN 'T'::text
+            ELSE 'F'::text
+        END, 'Tipo de establecimiento',
+        CASE
+            WHEN t.unidad_comercial_origen = 'presupuesto'::text THEN t.unidad_comercial
+            ELSE NULL::text
+        END) AS fila,
+    t.actualizado_en
+   FROM ns_transaccion t
+  WHERE t.tipo = 'Estimate'::text AND ( SELECT fn_tiene_permiso('informes-mkt'::text, 'ver'::text) AS fn_tiene_permiso);
 ```
 
 ## 10. Funciones
@@ -1791,10 +1906,24 @@ Todas en `public`. Las marcadas *security definer* corren con permisos del dueñ
 | `fn_mkt_composicion_ventas(p_desde date, p_hasta date, p_dias_nuevo integer)` | TABLE(oportunidad_id bigint, oportunidad text, fecha date, mes text, cliente text, nro_cliente text, vendedor text, unidad_negocio text, tipo_establecimiento text, tipo_origen text, modalidad text, alta_cliente date, cliente_nuevo bool, fuente text, transacciones text, abonos int[], equipos_cantidad numeric, equipos_lista numeric, equipos_real numeric, servicios_lista numeric, servicios_real numeric, descuentos numeric, lineas_sin_precio int, familias jsonb, lineas jsonb) | Composición de las oportunidades ganadas del período (equipos, servicios, abonos, descuentos, familias de artículos), con `ns_transaccion*` y `ns_articulo_clasificado`. Exige `informes-mkt` ver. *(security definer)* |
 | `fn_comision_guardar_liquidacion(p jsonb)` | uuid | Guarda una liquidación completa (cabecera, vendedores, líneas) desde un jsonb; falla si ya existe la del mes. Exige `comisiones` editar. |
 
+### Capa común y clasificación de artículos
+
+| Función | Devuelve | Descripción |
+|---|---|---|
+| `fn_ns_clasificar_nombre(p_nombre text, OUT categoria text, OUT subcategoria text)` | record | Categoría y subcategoría de un artículo según su nombre: primer patrón de `ns_patron_categoria` contenido en el nombre (mayúsculas, sin tildes), por prioridad. Mismo criterio que usaba Indicadores. |
+
+### Registro de migraciones
+
+| Función | Devuelve | Descripción |
+|---|---|---|
+| `fn_registrar_migracion(p_archivo text, p_descripcion text)` | void | Registra (o vuelve a registrar) una migración en schema_migraciones. Se llama al final de cada migración, desde el SQL Editor. *(security definer)* |
+
 ### Funciones de trigger
 
 | Función | Devuelve | Descripción |
 |---|---|---|
+| `fn_ns_articulo_clasificar()` | trigger | Trigger de `ns_articulo`: completa la clasificación del artículo al insertarlo o cambiarle el nombre o tipo. *(security definer)* |
+| `fn_ns_reclasificar_articulos()` | trigger | Trigger de `ns_patron_categoria`: reclasifica todo el catálogo cuando cambian los patrones. *(security definer)* |
 | `fn_alta_perfil_nuevo()` | trigger | Trigger en `auth.users`: crea el perfil con nombre, apellido y foto de Google. *(security definer)* |
 | `fn_corrida_usuario()` | trigger | Trigger de `cli_corrida` e `informe_mkt_corrida`: completa `iniciado_por` / `iniciado_por_nombre` al insertar y los protege en updates. *(security definer)* |
 | `fn_ind_corrida_usuario()` | trigger | Igual que el anterior, para `ind_corrida`. *(security definer)* |
