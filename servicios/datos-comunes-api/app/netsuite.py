@@ -105,24 +105,50 @@ def obtener_token():
     return _token_cache["access_token"]
 
 
+# Reintentos cuando NetSuite rechaza por exceso de pedidos simultaneos (el
+# limite de concurrencia se comparte entre todos los servicios y los dos
+# ambientes) o falla la conexion. Misma regla que indicadores-api y
+# clientes-api: espera de 2, 4, 8, 16 y 32 segundos (29/12/2026).
+REINTENTOS = 5
+ESPERA_BASE_SEG = 2
+_ERRORES_REINTENTABLES = ("CONCURRENCY_LIMIT_EXCEEDED", "SSS_REQUEST_LIMIT_EXCEEDED", "REQUEST_LIMIT_EXCEEDED")
+
+
+def _pedir_pagina(consulta, offset):
+    """Una pagina de SuiteQL, con reintentos."""
+    for intento in range(REINTENTOS + 1):
+        try:
+            resp = requests.post(
+                _suiteql_url(),
+                headers={
+                    "Authorization": f"Bearer {obtener_token()}",
+                    "Content-Type": "application/json",
+                    "Accept": "application/json",
+                    "Prefer": "transient",
+                },
+                params={"limit": TAMANO_PAGINA, "offset": offset},
+                json={"q": consulta},
+                timeout=120,
+            )
+        except requests.RequestException as e:
+            if intento == REINTENTOS:
+                raise RuntimeError(f"SuiteQL sin respuesta: {e}") from e
+            time.sleep(ESPERA_BASE_SEG * 2 ** intento)
+            continue
+        if resp.status_code == 200:
+            return resp
+        reintentable = (resp.status_code in (429, 502, 503, 504)
+                        or any(e in resp.text for e in _ERRORES_REINTENTABLES))
+        if not reintentable or intento == REINTENTOS:
+            raise RuntimeError(f"SuiteQL respondio {resp.status_code}: {resp.text[:500]}")
+        time.sleep(ESPERA_BASE_SEG * 2 ** intento)
+
+
 def suiteql(consulta):
     """Ejecuta una consulta SuiteQL y devuelve todas las filas (pagina sola)."""
     filas, offset = [], 0
     while True:
-        resp = requests.post(
-            _suiteql_url(),
-            headers={
-                "Authorization": f"Bearer {obtener_token()}",
-                "Content-Type": "application/json",
-                "Accept": "application/json",
-                "Prefer": "transient",
-            },
-            params={"limit": TAMANO_PAGINA, "offset": offset},
-            json={"q": consulta},
-            timeout=120,
-        )
-        if resp.status_code != 200:
-            raise RuntimeError(f"SuiteQL respondio {resp.status_code}: {resp.text[:500]}")
+        resp = _pedir_pagina(consulta, offset)
         data = resp.json()
         for item in data.get("items", []):
             item.pop("links", None)
