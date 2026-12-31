@@ -23,19 +23,23 @@
   const GRUPOS = [
     {
       id: 'comercial', label: 'Comercial', items: [
-        { s: 'mapa-servicios', label: 'Mapa de Servicios', href: '/pages/mapa-servicios.html', desc: 'Servicios por segmento, transversales y glosario', icon: 'ti-map-2' },
-        { s: 'sector-comunicaciones', label: 'Sector Comunicaciones', href: '/pages/sector-comunicaciones.html', desc: 'Piloto de migración a comodato', icon: 'ti-antenna' },
-        { s: 'clientes-activos', label: 'Clientes activos', href: '/pages/clientes-activos.html', desc: 'Base de clientes, bajas y segmentación', icon: 'ti-users-group' },
         { s: 'informes-mkt', label: 'Informes de MKT', href: '/pages/informes-mkt.html', desc: 'Informe mensual de ventas y orígenes', icon: 'ti-report-analytics' },
+        { s: 'mapa-servicios', label: 'Mapa de Servicios', href: '/pages/mapa-servicios.html', desc: 'Servicios por segmento, transversales y glosario', icon: 'ti-map-2' },
+        { s: 'clientes-activos', label: 'Clientes activos', href: '/pages/clientes-activos.html', desc: 'Base de clientes, bajas y segmentación', icon: 'ti-users-group' },
         { s: 'comisiones', label: 'Comisiones', href: '/pages/comisiones.html', desc: 'Comisiones de vendedores', icon: 'ti-coin' }
       ]
     },
     {
       id: 'operaciones', label: 'Operaciones', items: [
-        { s: 'comunicacion-receptoras', label: 'Comunicación Receptoras', href: '/pages/comunicacion-receptoras.html', desc: 'Señales y clientes por receptora', icon: 'ti-phone-call' },
-        { s: 'procesos-operativos', label: 'Procesos Operativos', href: '/pages/procesos-operativos.html', desc: 'Diagramas BPMN, documentos y minutas', icon: 'ti-sitemap' },
         { s: 'indicadores-area', label: 'Indicadores por Área', href: '/pages/indicadores-area.html', desc: 'Posventa, instalaciones, servicio técnico', icon: 'ti-chart-bar' },
-        { s: 'monitor-areas', label: 'Seguimiento de Transacciones Operativas', href: '/pages/monitor-areas.html', rutas: ['/pages/integracion-ghl-ns'], desc: 'Estado y trazabilidad por área', icon: 'ti-activity-heartbeat' }
+        { s: 'comunicacion-receptoras', label: 'Comunicación Receptoras', href: '/pages/comunicacion-receptoras.html', desc: 'Señales y clientes por receptora', icon: 'ti-phone-call' },
+        { s: 'sector-comunicaciones', label: 'Sector Comunicaciones', href: '/pages/sector-comunicaciones.html', desc: 'Piloto de migración a comodato', icon: 'ti-antenna' }
+      ]
+    },
+    {
+      id: 'procesos', label: 'Procesos', items: [
+        { s: 'monitor-areas', label: 'Seguimiento de Transacciones Operativas', href: '/pages/monitor-areas.html', rutas: ['/pages/integracion-ghl-ns'], desc: 'Estado y trazabilidad por área', icon: 'ti-activity-heartbeat' },
+        { s: 'procesos-operativos', label: 'Procesos Operativos', href: '/pages/procesos-operativos.html', desc: 'Diagramas BPMN, documentos y minutas', icon: 'ti-sitemap' }
       ]
     },
     {
