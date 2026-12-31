@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Integración NetSuite ↔ GHL — SP Seguridad</title>
+  <title>Comercial · Seguimiento de Transacciones Operativas — SP Seguridad</title>
 
   <!-- Iconografía -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
@@ -24,7 +24,7 @@
 
   <!-- HEADER compartido -->
   <div id="site-header"
-    data-breadcrumb='[{"label":"Inicio","href":"/index.html"},{"label":"Integración NetSuite ↔ GHL"}]'>
+    data-breadcrumb='[{"label":"Inicio","href":"/index.html"},{"label":"Seguimiento de Transacciones Operativas","href":"/pages/monitor-areas.html"},{"label":"Comercial"}]'>
   </div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="/js/config.js"></script>
@@ -33,9 +33,12 @@
   <script>window.SP_SECCION_ID = 'integracion-ghl-ns';</script>
   <script src="/js/page-guard.js"></script>
   <script src="/components/header/header.js"></script>
-  <script src="/js/sp-ui.js?v=2026122402"></script>
+  <script src="/js/sp-ui.js?v=2026123001"></script>
 
   <!-- ══════════════════════════════════════════════════════════
+       Seguimiento de Transacciones Operativas → Comercial. El mosaico general es
+       pages/monitor-areas.html; esta página conserva su dirección y su
+       permiso ('integracion-ghl-ns').
        Consola de la integración NetSuite ↔ GHL (migración 15).
        Consulta de contactos y oportunidades con paginación, búsqueda
        y filtros del lado del servidor. Los registros que llegan desde
@@ -47,9 +50,9 @@
   <main class="admin-wrap ig-wrap" role="main">
 
     <div class="admin-page-header">
-      <p class="section-label">Consola de la integración</p>
-      <h1 class="admin-page-title">Integración NetSuite ↔ GHL</h1>
-      <p class="admin-page-subtitle">Contactos y oportunidades de la integración, con sus IDs en GHL y en NetSuite. Los registros que vienen de GHL o de NetSuite son de consulta; la carga manual queda para casos puntuales.</p>
+      <p class="section-label">Seguimiento de Transacciones Operativas</p>
+      <h1 class="admin-page-title">Comercial</h1>
+      <p class="admin-page-subtitle">Contactos y oportunidades de la integración entre GHL y NetSuite, con sus IDs en cada sistema. Los registros que vienen de GHL o de NetSuite son de consulta; la carga manual queda para casos puntuales.</p>
     </div>
 
     <!-- Pestañas: Auditoría (cruce por vendedor, la que abre por defecto) / En vivo (registro de eventos) / Consola (consulta y carga manual) -->
