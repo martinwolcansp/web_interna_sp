@@ -33,7 +33,7 @@ Documentación de la estructura de la base de datos de la Web Interna de SP Segu
 3. `permisos_area_seccion` dice qué área puede `ver` o `editar` cada sección.
 4. Las políticas RLS llaman a `fn_tiene_permiso('<seccion>', 'ver'|'editar')`. Superadmin activo = acceso total; usuario inactivo = sin acceso.
 
-Secciones definidas (según seeds y migraciones; no todas tienen tablas propias): `pizarra`, `mapa-servicios`, `sector-comunicaciones`, `organigrama`, `procesos-operativos`, `permisos-area`, `integracion-ghl-ns`, `informes-mkt`, `comisiones`, `comunicacion-receptoras`, `clientes-activos`, `clientes-segmentacion`, `clientes-bajas`, `clientes-contactos`, `indicadores-area`, `indicadores-posventa`, `indicadores-instalaciones`, `indicadores-ampliaciones`, `indicadores-comunicaciones`, `indicadores-servicio-tecnico`.
+Secciones definidas (según seeds y migraciones; no todas tienen tablas propias): `pizarra`, `mapa-servicios`, `sector-comunicaciones`, `organigrama`, `procesos-operativos`, `permisos-area`, `monitor-areas`, `integracion-ghl-ns`, `monitor-nuevos-clientes`, `informes-mkt`, `comisiones`, `comunicacion-receptoras`, `clientes-activos`, `clientes-segmentacion`, `clientes-bajas`, `clientes-contactos`, `indicadores-area`, `indicadores-posventa`, `indicadores-instalaciones`, `indicadores-ampliaciones`, `indicadores-comunicaciones`, `indicadores-servicio-tecnico`.
 
 ## Índice de tablas
 

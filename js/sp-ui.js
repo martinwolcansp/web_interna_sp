@@ -19,6 +19,7 @@
 
   // ── Mapa del sitio ────────────────────────────────────────────────
   // s = id de la sección (tabla secciones) que da permiso para verla.
+  // rutas = (opcional) otras páginas que marcan este ítem como activo.
   const GRUPOS = [
     {
       id: 'comercial', label: 'Comercial', items: [
@@ -33,12 +34,8 @@
       id: 'operaciones', label: 'Operaciones', items: [
         { s: 'comunicacion-receptoras', label: 'Comunicación Receptoras', href: '/pages/comunicacion-receptoras.html', desc: 'Señales y clientes por receptora', icon: 'ti-phone-call' },
         { s: 'procesos-operativos', label: 'Procesos Operativos', href: '/pages/procesos-operativos.html', desc: 'Diagramas BPMN, documentos y minutas', icon: 'ti-sitemap' },
-        { s: 'indicadores-area', label: 'Indicadores por Área', href: '/pages/indicadores-area.html', desc: 'Posventa, instalaciones, servicio técnico', icon: 'ti-chart-bar' }
-      ]
-    },
-    {
-      id: 'integraciones', label: 'Integraciones', items: [
-        { s: 'integracion-ghl-ns', label: 'Integración NetSuite ↔ GHL', href: '/pages/integracion-ghl-ns.html', desc: 'Contactos y oportunidades sincronizados', icon: 'ti-plug-connected' }
+        { s: 'indicadores-area', label: 'Indicadores por Área', href: '/pages/indicadores-area.html', desc: 'Posventa, instalaciones, servicio técnico', icon: 'ti-chart-bar' },
+        { s: 'monitor-areas', label: 'Seguimiento de Transacciones Operativas', href: '/pages/monitor-areas.html', rutas: ['/pages/integracion-ghl-ns'], desc: 'Estado y trazabilidad por área', icon: 'ti-activity-heartbeat' }
       ]
     },
     {
@@ -90,8 +87,8 @@
     const ruta = location.pathname;
     for (const g of GRUPOS) {
       for (const it of g.items) {
-        const base = it.href.replace(/\.html.*$/, '');
-        if (ruta.startsWith(base)) return { g: g.id, s: it.s };
+        const bases = [it.href.replace(/\.html.*$/, '')].concat(it.rutas || []);
+        if (bases.some(b => ruta.startsWith(b))) return { g: g.id, s: it.s };
       }
     }
     return null;
