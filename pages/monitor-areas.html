@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Seguimiento de Transacciones Operativas — SP Seguridad</title>
+
+  <!-- Iconografía -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+
+  <!-- Estilos: tokens → base → componentes → página (comparte encabezado con Indicadores por Área) -->
+  <link rel="stylesheet" href="../css/tokens.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/indicadores-area.css">
+  <link rel="stylesheet" href="/css/sp-ui.css?v=2026122402">
+  <link rel="icon" type="image/png" sizes="64x64" href="/assets/images/favicon-64.png">
+  <link rel="apple-touch-icon" href="/assets/images/favicon-180.png">
+</head>
+<body>
+
+  <!-- HEADER compartido -->
+  <div id="site-header"
+    data-breadcrumb='[{"label":"Inicio","href":"/index.html"},{"label":"Seguimiento de Transacciones Operativas"}]'>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/js/config.js"></script>
+  <script src="/js/supabase-client.js"></script>
+  <script src="/js/auth.js"></script>
+  <script>window.SP_SECCION_ID = 'monitor-areas';</script>
+  <script src="/js/page-guard.js"></script>
+  <script src="/components/header/header.js"></script>
+  <script src="/js/sp-ui.js?v=2026123001"></script>
+
+  <main class="indicadores-wrap indicadores-wrap--angosta" role="main">
+
+    <div class="ind-intro">
+      <p class="ind-intro__eyebrow">Monitores por área</p>
+      <h1 class="ind-intro__title">Seguimiento de Transacciones Operativas</h1>
+      <p class="ind-intro__desc">
+        Permite seguir la evolución de las transacciones operativas a través de las etapas de cada proceso, con su estado y trazabilidad entre sistemas.
+      </p>
+    </div>
+
+    <p class="ind-section-label">Áreas</p>
+    <p class="indicadores-vacio" id="monitor-cargando">Cargando…</p>
+    <p class="indicadores-vacio" id="monitor-vacio" hidden>
+      Todavía no tenés el monitor de ninguna área habilitado. Pedile a un administrador que te lo asigne.
+    </p>
+    <nav class="home-grid" id="monitor-grid" aria-label="Áreas con monitor">
+      <!-- Mosaicos renderizados por js/monitor-areas.js según permisos -->
+    </nav>
+
+    <footer class="site-footer" role="contentinfo">
+      <div>SP Seguridad Privada SA &nbsp;&middot;&nbsp; Av. 13 N 716, La Plata &nbsp;&middot;&nbsp; CUIT 30-64256032-4</div>
+      <div>
+        <a href="mailto:ventas@spseguridad.com.ar">ventas@spseguridad.com.ar</a>
+        &nbsp;&middot;&nbsp;
+        <a href="tel:08102224141">0810-222-4141</a>
+      </div>
+    </footer>
+  </main>
+
+  <script src="../js/monitor-areas.js"></script>
+
+</body>
+</html>
